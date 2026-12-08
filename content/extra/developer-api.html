@@ -1,0 +1,213 @@
+<style>
+  .mof-api{padding-top:8px}
+  .mof-api *{box-sizing:border-box}
+  .mof-api-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+  .mof-api-side{position:sticky;top:120px;max-height:calc(100vh - 140px);overflow-y:auto;background:#fff;border:1px solid #E3E9F2;border-radius:14px;padding:16px 12px}
+  .mof-api-side-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4B5568;margin:0 0 10px;padding:0 8px}
+  .mof-api .mof-standalone-nav{list-style:none;margin:0;padding:0}
+  .mof-api .mof-standalone-nav li{margin:0 0 2px}
+  .mof-api .mof-standalone-nav a{display:block;padding:6px 8px;border-radius:8px;font-size:.88rem;line-height:1.4;color:#2E3A4F;text-decoration:none}
+  .mof-api .mof-standalone-nav a:hover{background:#E6F1FF;color:#0023AD}
+  .mof-api-main{background:#fff;border:1px solid #E3E9F2;border-radius:16px;padding:40px}
+  .mof-api .mof-standalone-section{margin:0 0 40px;padding:0;scroll-margin-top:120px}
+  .mof-api .mof-standalone-section:last-child{margin-bottom:0}
+  .mof-api .mof-standalone-section h2{font-size:1.35rem;line-height:1.3;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid #E3E9F2}
+  .mof-api .mof-standalone-section p{margin:0 0 14px;line-height:1.7}
+  .mof-api .mof-standalone-section a{overflow-wrap:anywhere}
+  .mof-api .mof-standalone-list{list-style:none;margin:0 0 14px;padding:0}
+  .mof-api .mof-standalone-list li{margin:0 0 8px;line-height:1.6}
+  .mof-api .mof-standalone-code{font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:.85em;background:#F2F8FF;color:#001A82;border:1px solid #D0E8FF;border-radius:6px;padding:2px 6px;word-break:break-all}
+  .mof-api .mof-standalone-address-box{margin-top:14px;padding:16px 20px;background:#F2F8FF;border:1px solid #E3E9F2;border-radius:10px;line-height:1.6}
+  .mof-api-hero-sub{font-size:1.1rem;font-weight:600;color:#2E3A4F;margin:0 0 4px}
+  .mof-api-hero-sub2{font-size:.98rem;color:#4B5568;margin:0 0 4px}
+  .mof-api-hero-aud{font-size:.95rem;font-style:italic;color:#4B5568;margin:12px 0 0}
+  @media (max-width:992px){
+    .mof-api-layout{grid-template-columns:1fr;gap:24px}
+    .mof-api-side{position:static;max-height:none}
+    .mof-api .mof-standalone-nav{columns:2;column-gap:16px}
+    .mof-api-main{padding:28px}
+  }
+  @media (max-width:576px){
+    .mof-api-side{display:none}
+    .mof-api-main{padding:20px 16px}
+  }
+</style>
+<section class="page-hero" style="padding-bottom:40px">
+  <div class="wrap">
+    <div class="hero-text">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">Developer API</li>
+        </ol>
+      </nav>
+      <h1>Medical Office Force — API Documentation</h1>
+      <p class="mof-api-hero-sub">§170.315(g)(10) Standardized API for Patient and Population Services</p>
+      <p class="mof-api-hero-sub2">(also serves §170.315(g)(7) Application Access — Patient Selection)</p>
+      <p class="mof-api-hero-aud">Intended audience: application developers.</p>
+    </div>
+  </div>
+</section>
+<section class="mof-api">
+  <div class="wrap">
+    <div class="mof-api-layout">
+      <nav class="mof-api-side" aria-label="Sections Outline">
+        <div class="mof-api-side-title">Sections Outline</div>
+            <ul class="mof-standalone-nav">
+                <li><a href="#mof-st-1">1. Overview</a></li>
+                <li><a href="#mof-st-2">2. Service Base URLs</a></li>
+                <li><a href="#mof-st-3">3. Standards &amp; Versions</a></li>
+                <li><a href="#mof-st-4">4. API Syntax &amp; Functions</a></li>
+                <li><a href="#mof-st-5">5. Authentication &amp; Auth</a></li>
+                <li><a href="#mof-st-6">6. Registration</a></li>
+                <li><a href="#mof-st-7">7. Supported Scopes</a></li>
+                <li><a href="#mof-st-8">8. Refresh Tokens</a></li>
+                <li><a href="#mof-st-9">9. US Core / USCDI Data</a></li>
+                <li><a href="#mof-st-10">10. Bulk Data</a></li>
+                <li><a href="#mof-st-11">11. Errors &amp; Handling</a></li>
+                <li><a href="#mof-st-12">12. Mandatory Components</a></li>
+                <li><a href="#mof-st-13">13. Security — TLS</a></li>
+                <li><a href="#mof-st-14">14. Additional Data</a></li>
+                <li><a href="#mof-st-15">15. Terms &amp; Conditions</a></li>
+                <li><a href="#mof-st-16">16. Technical Support</a></li>
+            </ul>
+      </nav>
+      <div class="mof-api-main">
+            <section id="mof-st-1" class="mof-standalone-section">
+                <h2>1. Overview</h2>
+                <p>The Medical Office Force Standardized API is an HL7® FHIR® Release 4 API secured with the HL7 SMART App Launch Framework v2. Registered patient- and provider-facing applications authenticate and retrieve electronic health information consistent with USCDI and the US Core Implementation Guide. Population-level access is provided via FHIR Bulk Data.</p>
+            </section>
+
+            <section id="mof-st-2" class="mof-standalone-section">
+                <h2>2. Service Base URLs</h2>
+                <ul class="mof-standalone-list">
+                    <li>• <strong>FHIR base URL:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir</span></li>
+                    <li>• <strong>Capability Statement:</strong> <span class="mof-standalone-code">GET https://mofapi.medicalofficeforce.co/fhir/metadata</span></li>
+                    <li>• <strong>SMART discovery document:</strong> <span class="mof-standalone-code">GET https://mofapi.medicalofficeforce.co/fhir/.well-known/smart-configuration</span></li>
+                    <li>• <strong>Service Base URL bundle:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/service-base-url-bundle</span></li>
+                </ul>
+            </section>
+
+            <section id="mof-st-3" class="mof-standalone-section">
+                <h2>3. Standards and Versions</h2>
+                <ul class="mof-standalone-list">
+                    <li>• <strong>FHIR:</strong> HL7 FHIR Release 4, version 4.0.1</li>
+                    <li>• <strong>US Core Implementation Guide:</strong> STU 6.1.0</li>
+                    <li>• <strong>USCDI:</strong> Version 3 (October 2022 Errata)</li>
+                    <li>• <strong>SMART App Launch Framework:</strong> Release 2.0.0</li>
+                    <li>• <strong>FHIR Bulk Data Access (Flat FHIR):</strong> v1.0.0 (STU 1)</li>
+                    <li>• <strong>OpenID Connect:</strong> Core 1.0 (errata set 1)</li>
+                </ul>
+            </section>
+
+            <section id="mof-st-4" class="mof-standalone-section">
+                <h2>4. API Syntax, Interactions, and Function Names</h2>
+                <p><strong>RESTful syntax:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir/[ResourceType]?[parameter=value]&amp;...</span></p>
+                <p><strong>Supported interactions:</strong></p>
+                <ul class="mof-standalone-list" style="margin-left: 1rem;">
+                    <li>- <strong>read:</strong> <span class="mof-standalone-code">GET /fhir/[ResourceType]/[id]</span></li>
+                    <li>- <strong>search-type:</strong> <span class="mof-standalone-code">GET /fhir/[ResourceType]?[search parameters]</span></li>
+                    <li>- <strong>capabilities:</strong> <span class="mof-standalone-code">GET /fhir/metadata</span></li>
+                    <li>- <strong>Bulk $export:</strong> <span class="mof-standalone-code">GET /fhir/$export | /fhir/Group/[id]/$export | /fhir/Patient/$export</span></li>
+                </ul>
+                <p>Content negotiation: default <span class="mof-standalone-code">application/fhir+json</span>; use the Accept header for <span class="mof-standalone-code">application/fhir+xml</span>.</p>
+
+                <p style="margin-top: 1.25rem;"><strong>Common search parameters and their data types</strong> (the complete list per resource is in the Capability Statement):</p>
+                <ul class="mof-standalone-list" style="margin-left: 1rem; font-size: 0.95rem;">
+                    <li style="margin-bottom:0.5rem;">• <strong>Path:</strong> [id] (string; required for read).</li>
+                    <li style="margin-bottom:0.5rem;">• <strong>Patient:</strong> identifier(token), name(string), family(string), given(string), birthdate(date), gender(token), address(string), email(token), phone(token), _id(token), _lastUpdated(date)</li>
+                    <li style="margin-bottom:0.5rem;">• <strong>Condition:</strong> patient(reference), category(token), clinical-status(token), code(token), onset-date(date), recorded-date(date), _id(token)</li>
+                    <li style="margin-bottom:0.5rem;">• <strong>Observation:</strong> patient(reference), category(token), code(token), date(date), value-quantity(quantity), status(token), _id(token)</li>
+                    <li style="margin-bottom:0.5rem;">• <strong>MedicationRequest:</strong> patient(reference), intent(token), status(token), authoredon(date), code(token), _id(token)</li>
+                </ul>
+
+                <p style="margin-top: 1.25rem;"><strong>Return variables / structures:</strong></p>
+                <ul class="mof-standalone-list" style="margin-left: 1rem;">
+                    <li>- <span class="mof-standalone-code">search-type</span> returns a searchset Bundle (resourceType "Bundle") of matching resources.</li>
+                    <li>- <span class="mof-standalone-code">read</span> returns a single FHIR R4 resource instance.</li>
+                    <li>- <span class="mof-standalone-code">$export</span> returns 202 Accepted with a Content-Location polling URL, then a manifest of NDJSON files.</li>
+                </ul>
+            </section>
+
+            <section id="mof-st-5" class="mof-standalone-section">
+                <h2>5. Authentication and Authorization (SMART App Launch v2.0.0)</h2>
+                <p>OAuth 2.0 via SMART App Launch v2. Endpoints (also in the smart-configuration document, §2):</p>
+                <ul class="mof-standalone-list" style="margin-left: 1rem;">
+                    <li>• <strong>authorization_endpoint:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir/auth/authorize</span></li>
+                    <li>• <strong>token_endpoint:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir/auth/token</span></li>
+                    <li>• <strong>introspection_endpoint:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir/auth/introspect</span></li>
+                    <li>• <strong>jwks_uri:</strong> <span class="mof-standalone-code">https://mofapi.medicalofficeforce.co/fhir/auth/jwks</span></li>
+                </ul>
+                <p><strong>Supported:</strong> response_type=code; grant_type=authorization_code; PKCE (code_challenge_method S256); launch contexts launch-standalone and launch-ehr; OpenID Connect (sso-openid-connect).</p>
+                <p><strong>Client types:</strong> public; confidential-symmetric (client_secret_basic / client_secret_post); confidential-asymmetric (private_key_jwt via jwks_uri).</p>
+                <p><strong>Standalone-launch flow:</strong> the application calls /fhir/auth/authorize with response_type=code, client_id, redirect_uri, scope, state, aud=https://mofapi.medicalofficeforce.co/fhir, code_challenge, and code_challenge_method=S256; the user authenticates and authorizes; the server redirects back with an authorization code; the application POSTs to /fhir/auth/token with grant_type=authorization_code, code, redirect_uri, code_verifier, and client authentication; and receives an access_token, id_token, and (if offline_access was granted) a refresh_token.</p>
+            </section>
+
+            <section id="mof-st-6" class="mof-standalone-section">
+                <h2>6. Registration</h2>
+                <p>Applications must be registered before production use. The API does not support dynamic client registration; to request registration, contact Medical Office Force at <a href="mailto:info@medicalofficeforce.com">info@medicalofficeforce.com</a> and provide: application name and description; application type (public or confidential); redirect URI(s); requested scopes; and a technical contact. Medical Office Force issues a client_id (and, for confidential-symmetric clients, a client_secret; confidential-asymmetric clients register a public JWKS reachable by the server).</p>
+            </section>
+
+            <section id="mof-st-7" class="mof-standalone-section">
+                <h2>7. Supported Scopes</h2>
+                <p>openid, profile, fhirUser, launch, patient/*.read, user/*.read, offline_access. Both SMART v1 and SMART v2 (granular, resource-level) scopes are supported. patient/*.read and user/*.read grant read access to the authorized patient's or user's data; offline_access requests a refresh token.</p>
+            </section>
+
+            <section id="mof-st-8" class="mof-standalone-section">
+                <h2>8. Refresh Tokens (including native applications)</h2>
+                <p>Refresh tokens are issued to applications granted the offline_access scope. Public and native applications obtain the initial refresh token through the PKCE-protected (S256) authorization_code flow — no client secret is required, and the code_verifier binds the token request to the original authorization request. The refresh token is returned in the token response alongside the access token.</p>
+            </section>
+
+            <section id="mof-st-9" class="mof-standalone-section">
+                <h2>9. US Core / USCDI Data</h2>
+                <p>The API exposes USCDI v3 data via the US Core Implementation Guide STU 6.1.0 over FHIR R4 (4.0.1). Data is available through US Core resource types including: Patient, AllergyIntolerance, CarePlan, CareTeam, Condition, Coverage, Device, DiagnosticReport, DocumentReference, Encounter, Goal, Immunization, Location, Medication, MedicationRequest, Observation (vital signs, laboratory, smoking status, and clinical results), Organization, Practitioner, PractitionerRole, Procedure, Provenance, RelatedPerson, ServiceRequest, and Specimen. The US Core Choices and References supported by the API are those defined by the US Core Implementation Guide STU 6.1.0. The machine-readable list of supported resources and search parameters is the Capability Statement at <a href="https://mofapi.medicalofficeforce.co/fhir/metadata" target="_blank">https://mofapi.medicalofficeforce.co/fhir/metadata</a>.</p>
+            </section>
+
+            <section id="mof-st-10" class="mof-standalone-section">
+                <h2>10. Bulk Data / Population Services</h2>
+                <p>Population-level access uses FHIR Bulk Data Access v1.0.0 via the $export operations in §4. The published list of service base URLs is at <a href="https://mofapi.medicalofficeforce.co/service-base-url-bundle" target="_blank">https://mofapi.medicalofficeforce.co/service-base-url-bundle</a>.</p>
+            </section>
+
+            <section id="mof-st-11" class="mof-standalone-section">
+                <h2>11. Errors and Exception Handling</h2>
+                <p>Errors return a standard HTTP status code with a FHIR OperationOutcome in the body:</p>
+                <ul class="mof-standalone-list" style="margin-left:1rem;">
+                    <li>• <strong>400 Bad Request</strong> — malformed request or invalid parameter</li>
+                    <li>• <strong>401 Unauthorized</strong> — missing, invalid, or expired access token</li>
+                    <li>• <strong>403 Forbidden</strong> — token lacks the required scope</li>
+                    <li>• <strong>404 Not Found</strong> — resource or endpoint does not exist</li>
+                    <li>• <strong>429 Too Many Requests</strong> — rate limit exceeded; retry with exponential backoff</li>
+                    <li>• <strong>500 Internal Server Error</strong> — unexpected server error</li>
+                </ul>
+                <p>Inspect OperationOutcome.issue (severity, code, diagnostics) for handling.</p>
+            </section>
+
+            <section id="mof-st-12" class="mof-standalone-section">
+                <h2>12. Mandatory Software Components and Configurations</h2>
+                <p>A consuming application must support: TLS 1.2 or higher; OAuth 2.0 / SMART App Launch v2 with PKCE (S256); FHIR R4 JSON parsing (XML optional); and OpenID Connect for identity. Public and native applications must implement PKCE; confidential-asymmetric applications must publish a reachable JWKS. Required request configuration: Authorization: Bearer &lt;access_token&gt;; Accept: application/fhir+json; and aud set to the FHIR base URL during authorization.</p>
+            </section>
+
+            <section id="mof-st-13" class="mof-standalone-section">
+                <h2>13. Security — TLS</h2>
+                <p>All API and authorization traffic is served exclusively over HTTPS and requires TLS 1.2 or higher. The server negotiates only TLS 1.2 and TLS 1.3; TLS 1.1, TLS 1.0, SSL 3.0, and SSL 2.0 are disabled and are not accepted. Connections use ECDHE key exchange with forward secrecy (TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 for TLS 1.2; TLS_AES_128_GCM_SHA256 for TLS 1.3).</p>
+            </section>
+
+            <section id="mof-st-14" class="mof-standalone-section">
+                <h2>14. Additional Data</h2>
+                <p>Access for API Users is limited to the USCDI v3 / US Core data authorized by the granted SMART scopes; no data classes beyond US Core are exposed to API Users.</p>
+            </section>
+
+            <section id="mof-st-15" class="mof-standalone-section">
+                <h2>15. API Terms and Conditions</h2>
+                <p><a href="https://emr.medicalofficeforce.co/api/terms-of-conditions" target="_blank">https://emr.medicalofficeforce.co/api/terms-of-conditions</a></p>
+            </section>
+
+            <section id="mof-st-16" class="mof-standalone-section">
+                <h2>16. Support</h2>
+                <p><a href="mailto:info@medicalofficeforce.com">info@medicalofficeforce.com</a> · +1 (877) 581-8810</p>
+                <div class="mof-standalone-address-box">Medical Office Force, LLC.<br>2005 Prince Ave.<br>Athens, GA 30606</div>
+            </section>
+      </div>
+    </div>
+  </div>
+</section>

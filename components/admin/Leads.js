@@ -1,0 +1,47 @@
+"use client";
+import { Fragment, useEffect, useState } from "react";
+import { api, fmtDate } from "./api";
+import { Msg, useMsg } from "./ui";
+
+const ST = ["new", "contacted", "booked", "won", "lost", "spam"];
+
+export default function Leads() {
+  const [rows, setRows] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [msg, say] = useMsg();
+  useEffect(() => { api("leads").then((d) => setRows(d.leads)).catch((e) => say("err", e.message)); }, []);
+  async function setStatus(l, status) {
+    try { await api("leads", { method: "PUT", data: { id: l.id, status } }); setRows(rows.map((r) => (r.id === l.id ? { ...r, status } : r))); } catch (e) { say("err", e.message); }
+  }
+  const delivered = (d) => Object.entries(d || {}).map(([k, v]) => `${k}: ${v.ok ? "sent" : "failed"}`).join(", ") || "Saved here only";
+  return (
+    <>
+      <div className="a-head"><div><h1>Demo requests</h1><p>Every request from the Book a Demo form. Also forwarded to Monday CRM and Jotform when those keys are set.</p></div><a className="a-btn" href="/api/admin/leads?format=csv">Download CSV</a></div>
+      <Msg msg={msg} />
+      {!rows ? <p>Loading…</p> : (
+        <table className="a-table"><thead><tr><th>Contact</th><th>Practice</th><th>Service</th><th>Preferred time</th><th>Status</th><th>Received</th></tr></thead><tbody>
+          {rows.map((l) => (
+            <Fragment key={l.id}>
+              <tr>
+                <td><button className="a-btn sm" onClick={() => setOpen(open === l.id ? null : l.id)}>{open === l.id ? "▾" : "▸"}</button> <b>{l.name}</b><br /><a href={`mailto:${l.email}`}>{l.email}</a><br />{l.phone}</td>
+                <td>{l.practice}<div className="a-muted">{l.data.specialty}</div></td>
+                <td>{l.service}</td>
+                <td>{l.data.slotET}</td>
+                <td><select className="a-in" value={l.status} onChange={(e) => setStatus(l, e.target.value)}>{ST.map((s) => <option key={s}>{s}</option>)}</select></td>
+                <td className="a-muted">{fmtDate(l.created_at)}<div style={{ fontSize: ".75rem" }}>{delivered(l.delivery)}</div></td>
+              </tr>
+              {open === l.id ? (
+                <tr><td colSpan={6} style={{ background: "#F8FAFC" }}>
+                  <b>Role:</b> {l.data.role} · <b>Providers:</b> {l.data.providers} · <b>Billing today:</b> {l.data.billing} · <b>Monthly collections:</b> {l.data.collectionsLabel} · <b>Plan:</b> {l.data.plan}<br />
+                  <b>Slowing them down:</b> {(l.data.bottlenecks || []).join(", ")}<br />
+                  <b>Notes:</b> {l.data.notes || "—"}<br /><b>Page:</b> {l.page}
+                </td></tr>
+              ) : null}
+            </Fragment>
+          ))}
+          {!rows.length ? <tr><td colSpan={6} className="a-muted">No demo requests yet.</td></tr> : null}
+        </tbody></table>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,486 @@
+{
+ "topbar": {
+  "phone": "877-581-8810",
+  "phoneHref": "tel:+1-877-581-8810",
+  "email": "contact@medicalofficeforce.com",
+  "right": [
+   {
+    "label": "Client login (ARIA)",
+    "href": "https://aria.medicalofficeforce.co/"
+   },
+   {
+    "label": "Book a free consultation →",
+    "href": "/book-demo"
+   }
+  ]
+ },
+ "header": {
+  "logo": "https://www.medicalofficeforce.com/wp-content/uploads/2025/02/Group-451.png",
+  "logoAlt": "Medical Office Force, LLC logo",
+  "items": [
+   {
+    "type": "mega",
+    "label": "Services",
+    "id": "dd-services",
+    "columns": [
+     {
+      "title": "Revenue Cycle Management",
+      "href": "/revenue-cycle-management",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 17l6-6 4 4 8-8\"/><path d=\"M14 7h7v7\"/></svg>",
+      "links": [
+       {
+        "label": "AI Revenue Cycle Management",
+        "href": "/revenue-cycle-management"
+       },
+       {
+        "label": "AI Eligibility Verification",
+        "href": "/ai-eligibility-verification"
+       },
+       {
+        "label": "Predictive Prior Authorization",
+        "href": "/prior-authorization"
+       },
+       {
+        "label": "Patient Cost Estimates",
+        "href": "/patient-cost-estimates"
+       },
+       {
+        "label": "Patient Collections",
+        "href": "/patient-collections"
+       },
+       {
+        "label": "Denial Management",
+        "href": "/denial-management"
+       },
+       {
+        "label": "Provider Credentialing",
+        "href": "/provider-credentialing-enrollment-solutions"
+       },
+       {
+        "label": "ARIA AI Platform",
+        "href": "/ai-technology"
+       }
+      ]
+     },
+     {
+      "title": "AI Receptionist",
+      "href": "/ai-voice-agent-for-healthcare",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z\"/></svg>",
+      "links": [
+       {
+        "label": "AI Receptionist",
+        "href": "/ai-voice-agent-for-healthcare"
+       },
+       {
+        "label": "High Call Volume",
+        "href": "/high-call-volume-management-for-medical-practices"
+       },
+       {
+        "label": "After-Hours Answering",
+        "href": "/after-hours-support-ai-receptionist"
+       },
+       {
+        "label": "30-Day Pilot Program",
+        "href": "/ai-receptionist-pilot-program"
+       }
+      ]
+     },
+     {
+      "title": "Care Management & Monitoring",
+      "href": "/chronic-care-management",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z\"/><path d=\"M3.5 12h4l2-3 3 6 2-3h6\"/></svg>",
+      "links": [
+       {
+        "label": "Chronic Care Management",
+        "href": "/chronic-care-management"
+       },
+       {
+        "label": "Remote Patient Monitoring",
+        "href": "/remote-patient-monitoring"
+       },
+       {
+        "label": "Remote Therapeutic Monitoring",
+        "href": "/remote-therapeutic-monitoring"
+       },
+       {
+        "label": "Telehealth",
+        "href": "/telehealth"
+       },
+       {
+        "label": "Health Devices",
+        "href": "/health-devices"
+       }
+      ]
+     },
+     {
+      "title": "Virtual Staffing",
+      "href": "/virtual-staffing-solutions",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8\"/></svg>",
+      "links": [
+       {
+        "label": "Virtual Staffing",
+        "href": "/virtual-staffing-solutions"
+       }
+      ]
+     },
+     {
+      "title": "Healthcare IT",
+      "href": "/healthcare-it",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3\"/></svg>",
+      "links": [
+       {
+        "label": "Healthcare IT",
+        "href": "/healthcare-it"
+       },
+       {
+        "label": "Practice Management Software",
+        "href": "/practice-management-software"
+       },
+       {
+        "label": "Electronic Health Record",
+        "href": "/electronic-health-record"
+       },
+       {
+        "label": "HL7 Lab Interfaces",
+        "href": "/hl7"
+       },
+       {
+        "label": "Data Automation",
+        "href": "/data-automation"
+       }
+      ]
+     },
+     {
+      "title": "Digital Marketing",
+      "href": "/digital-marketing-solutions",
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/><path d=\"M8 9h8M8 13h5\"/></svg>",
+      "links": [
+       {
+        "label": "Digital Marketing",
+        "href": "/digital-marketing-solutions"
+       }
+      ]
+     }
+    ],
+    "allLink": {
+     "label": "See all services on one page →",
+     "href": "/our-services"
+    }
+   },
+   {
+    "type": "link",
+    "label": "Revenue Cycle",
+    "href": "/revenue-cycle-management"
+   },
+   {
+    "type": "link",
+    "label": "AI Receptionist",
+    "href": "/ai-voice-agent-for-healthcare"
+   },
+   {
+    "type": "link",
+    "label": "Pricing",
+    "href": "/pricing"
+   },
+   {
+    "type": "dropdown",
+    "label": "Resources",
+    "id": "dd-resources",
+    "links": [
+     {
+      "label": "Blog",
+      "desc": "Guides on billing, CMS rules and care management",
+      "href": "/blog"
+     },
+     {
+      "label": "All Services",
+      "desc": "Every Medical Office Force service on one page",
+      "href": "/our-services"
+     },
+     {
+      "label": "Pricing",
+      "desc": "Clear pricing for every service",
+      "href": "/pricing"
+     },
+     {
+      "label": "FAQ",
+      "desc": "Straight answers for practice owners",
+      "href": "/faq"
+     },
+     {
+      "label": "Glossary",
+      "desc": "Plain-English billing and care-management terms",
+      "href": "/rcm-glossary"
+     },
+     {
+      "label": "Specialties",
+      "desc": "Built for cardiology, sleep, primary care and more",
+      "href": "/specialties"
+     },
+     {
+      "label": "Switch Billing Companies",
+      "desc": "Traditional billing vs. AI revenue velocity",
+      "href": "/switch-billing-company"
+     },
+     {
+      "label": "Careers",
+      "desc": "Open roles at Medical Office Force",
+      "href": "/careers"
+     }
+    ]
+   },
+   {
+    "type": "link",
+    "label": "About",
+    "href": "/about-us"
+   },
+   {
+    "type": "link",
+    "label": "Contact",
+    "href": "/contact-us"
+   }
+  ],
+  "cta": {
+   "label": "Book a Demo",
+   "href": "/book-demo"
+  }
+ },
+ "footer": {
+  "logo": "https://www.medicalofficeforce.com/wp-content/uploads/2024/11/2mof-logo-white.png",
+  "about": "Physician-led business services for independent medical practices: AI revenue cycle management, AI receptionist, care management, staffing, healthcare IT and marketing.",
+  "badges": [
+   "HIPAA-compliant workflows",
+   "BAA with every client",
+   "Encrypted data"
+  ],
+  "address": "2005 Prince Ave, Athens, GA 30606",
+  "cta": {
+   "label": "Book a Free Consultation",
+   "href": "/book-demo"
+  },
+  "columns": [
+   [
+    {
+     "title": "Revenue Cycle",
+     "links": [
+      {
+       "label": "AI Revenue Cycle Management",
+       "href": "/revenue-cycle-management"
+      },
+      {
+       "label": "AI Eligibility Verification",
+       "href": "/ai-eligibility-verification"
+      },
+      {
+       "label": "Predictive Prior Authorization",
+       "href": "/prior-authorization"
+      },
+      {
+       "label": "Patient Cost Estimates",
+       "href": "/patient-cost-estimates"
+      },
+      {
+       "label": "Patient Collections",
+       "href": "/patient-collections"
+      },
+      {
+       "label": "Denial Management",
+       "href": "/denial-management"
+      },
+      {
+       "label": "Provider Credentialing",
+       "href": "/provider-credentialing-enrollment-solutions"
+      },
+      {
+       "label": "ARIA AI Platform",
+       "href": "/ai-technology"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "title": "AI Receptionist",
+     "links": [
+      {
+       "label": "AI Receptionist",
+       "href": "/ai-voice-agent-for-healthcare"
+      },
+      {
+       "label": "High Call Volume",
+       "href": "/high-call-volume-management-for-medical-practices"
+      },
+      {
+       "label": "After-Hours Answering",
+       "href": "/after-hours-support-ai-receptionist"
+      },
+      {
+       "label": "30-Day Pilot Program",
+       "href": "/ai-receptionist-pilot-program"
+      }
+     ]
+    },
+    {
+     "title": "Care Management",
+     "links": [
+      {
+       "label": "Chronic Care Management",
+       "href": "/chronic-care-management"
+      },
+      {
+       "label": "Remote Patient Monitoring",
+       "href": "/remote-patient-monitoring"
+      },
+      {
+       "label": "Remote Therapeutic Monitoring",
+       "href": "/remote-therapeutic-monitoring"
+      },
+      {
+       "label": "Telehealth",
+       "href": "/telehealth"
+      },
+      {
+       "label": "Health Devices",
+       "href": "/health-devices"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "title": "Healthcare IT",
+     "links": [
+      {
+       "label": "Healthcare IT",
+       "href": "/healthcare-it"
+      },
+      {
+       "label": "Practice Management Software",
+       "href": "/practice-management-software"
+      },
+      {
+       "label": "Electronic Health Record",
+       "href": "/electronic-health-record"
+      },
+      {
+       "label": "HL7 Lab Interfaces",
+       "href": "/hl7"
+      },
+      {
+       "label": "Data Automation",
+       "href": "/data-automation"
+      }
+     ]
+    },
+    {
+     "title": "Staffing & Marketing",
+     "links": [
+      {
+       "label": "Virtual Staffing",
+       "href": "/virtual-staffing-solutions"
+      },
+      {
+       "label": "Digital Marketing",
+       "href": "/digital-marketing-solutions"
+      }
+     ]
+    }
+   ],
+   [
+    {
+     "title": "Company",
+     "links": [
+      {
+       "label": "About Us",
+       "href": "/about-us"
+      },
+      {
+       "label": "Contact Us",
+       "href": "/contact-us"
+      },
+      {
+       "label": "Book a Demo",
+       "href": "/book-demo"
+      },
+      {
+       "label": "Pricing",
+       "href": "/pricing"
+      },
+      {
+       "label": "Blog",
+       "href": "/blog"
+      },
+      {
+       "label": "Careers",
+       "href": "/careers"
+      },
+      {
+       "label": "FAQ",
+       "href": "/faq"
+      },
+      {
+       "label": "Glossary",
+       "href": "/rcm-glossary"
+      },
+      {
+       "label": "Specialties",
+       "href": "/specialties"
+      },
+      {
+       "label": "Client Login (ARIA)",
+       "href": "https://aria.medicalofficeforce.co/"
+      }
+     ]
+    }
+   ]
+  ],
+  "legal": [
+   {
+    "label": "Privacy Policy",
+    "href": "/privacy-policy"
+   },
+   {
+    "label": "Terms of Use",
+    "href": "/terms-of-use"
+   },
+   {
+    "label": "Business Associate Agreement",
+    "href": "/business-associate-agreement"
+   },
+   {
+    "label": "Cookies Policy",
+    "href": "/cookies-policy"
+   },
+   {
+    "label": "Disclaimer",
+    "href": "/disclaimer"
+   },
+   {
+    "label": "Careers",
+    "href": "/careers"
+   },
+   {
+    "label": "Blog",
+    "href": "/blog"
+   },
+   {
+    "label": "Developer API",
+    "href": "/developer-api"
+   },
+   {
+    "label": "Sitemap",
+    "href": "/sitemap"
+   }
+  ],
+  "copyright": "Medical Office Force, LLC · Athens, Georgia · Fully HIPAA-compliant and secure data architecture."
+ },
+ "floating": {
+  "label": "Book a Live Demo",
+  "href": "/book-demo"
+ },
+ "mobileBar": {
+  "callLabel": "Call",
+  "ctaLabel": "Book a Demo",
+  "ctaHref": "/book-demo"
+ }
+}
