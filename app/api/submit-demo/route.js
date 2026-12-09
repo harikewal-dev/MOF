@@ -1,10 +1,11 @@
 import { normalizeAndValidate, safeProviderError, isValidRequestId } from "@/lib/demo/core.mjs";
 import { submitToJotform } from "@/lib/demo/providers.mjs";
-import { getMondayConfig, sendLeadToMonday } from "@/lib/monday";
+import { after } from "next/server";
+import { getMondayConfig, sendLeadToMonday, keepInGroup } from "@/lib/monday";
 import { one, query } from "@/lib/db";
 import { json } from "@/lib/api";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 /**
  * Demo enquiry from the site's two-step form. The lead is always saved to the dashboard first,
@@ -41,6 +42,7 @@ export async function POST(request) {
   }
   await Promise.all(tasks);
   await query("UPDATE leads SET delivery = $1 WHERE id = $2", [JSON.stringify(delivery), saved.id]);
+  if (delivery.monday?.ok) after(() => keepInGroup(delivery.monday.id, monday));
 
   return json({
     ok: true,

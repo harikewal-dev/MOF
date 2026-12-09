@@ -1,7 +1,8 @@
 import { requireApiUser, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { one, query } from "@/lib/db";
-import { getMondayConfig, describeMapping, sendLeadToMonday, moveItemsToGroup, TEST_LEAD } from "@/lib/monday";
+import { after } from "next/server";
+import { getMondayConfig, describeMapping, sendLeadToMonday, moveItemsToGroup, keepInGroup, TEST_LEAD } from "@/lib/monday";
 import { many } from "@/lib/db";
 
 export const maxDuration = 60;
@@ -20,6 +21,7 @@ export const POST = handler(async (request) => {
     const r = await sendLeadToMonday(lead.data, cfg);
     const delivery = { ...(lead.delivery || {}), monday: { ok: true, id: r.itemId, url: r.url } };
     await query("UPDATE leads SET delivery = $2 WHERE id = $1", [lead.id, JSON.stringify(delivery)]);
+    after(() => keepInGroup(r.itemId, cfg));
     return json({ ok: true, ...r });
   }
   if (b.action === "move-all") {
@@ -32,7 +34,9 @@ export const POST = handler(async (request) => {
   if (!token) throw new HttpError(400, "Paste your monday.com API token.");
   if (!/^\d+$/.test(boardId)) throw new HttpError(400, "Enter the board ID (the number in the board's web address).");
   if (b.action === "test") {
-    const r = await sendLeadToMonday(TEST_LEAD, { token, boardId, groupId: b.groupId ?? cfg.groupId, statusLabel: cfg.statusLabel || "New", enabled: true });
+    const tcfg = { token, boardId, groupId: b.groupId ?? cfg.groupId, statusLabel: cfg.statusLabel || "New", enabled: true };
+    const r = await sendLeadToMonday(TEST_LEAD, tcfg);
+    after(() => keepInGroup(r.itemId, tcfg));
     return json({ ok: true, ...r });
   }
   return json({ ok: true, ...(await describeMapping(token, boardId, b.groupId ?? cfg.groupId)) });
