@@ -132,3 +132,5 @@
 .jump-grid a b{display:block;color:var(--green);font-family:var(--font-head)}
 @media (max-width:900px){.pf,.next-grid{grid-template-columns:1fr}.why-grid{grid-template-columns:1fr 1fr}.jump-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.why-grid,.jump-grid{grid-template-columns:1fr}}
+.page-hero h1 .accent{color:var(--blue)}
+.pf{align-items:start}
