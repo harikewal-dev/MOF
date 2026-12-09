@@ -42,9 +42,9 @@ export function ImageField({ value, onChange, api }) {
     if (!file) return;
     setBusy(true); setErr("");
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const { url } = await api("upload", { method: "POST", form: fd });
+      if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+      const { uploadFile } = await import("./uploadFile");
+      const { url } = await uploadFile(file);
       onChange(url);
     } catch (x) { setErr(x.message); } finally { setBusy(false); e.target.value = ""; }
   }
@@ -54,6 +54,7 @@ export function ImageField({ value, onChange, api }) {
       <input className="a-in" value={value || ""} onChange={(e) => onChange(e.target.value)} placeholder="https://… or upload" />
       <div className="a-row" style={{ marginTop: 6 }}>
         <label className="a-btn sm">{busy ? "Uploading…" : "Upload image"}<input type="file" accept="image/*" hidden onChange={upload} disabled={busy} /></label>
+        <a className="a-btn sm" href="/admin/media" target="_blank" rel="noopener">Files & media</a>
         {value ? <button type="button" className="a-btn sm" onClick={() => onChange("")}>Remove</button> : null}
       </div>
       {err ? <p className="a-msg err" style={{ marginTop: 6 }}>{err}</p> : null}
