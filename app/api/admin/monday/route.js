@@ -1,7 +1,8 @@
 import { requireApiUser, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { one, query } from "@/lib/db";
-import { getMondayConfig, describeMapping, sendLeadToMonday, TEST_LEAD } from "@/lib/monday";
+import { getMondayConfig, describeMapping, sendLeadToMonday, moveItemsToGroup, TEST_LEAD } from "@/lib/monday";
+import { many } from "@/lib/db";
 
 export const maxDuration = 60;
 
@@ -20,6 +21,12 @@ export const POST = handler(async (request) => {
     const delivery = { ...(lead.delivery || {}), monday: { ok: true, id: r.itemId, url: r.url } };
     await query("UPDATE leads SET delivery = $2 WHERE id = $1", [lead.id, JSON.stringify(delivery)]);
     return json({ ok: true, ...r });
+  }
+  if (b.action === "move-all") {
+    await requireApiUser(request, "admin");
+    if (!cfg.enabled) throw new HttpError(400, "Connect monday.com in Settings first.");
+    const rows = await many("SELECT delivery->'monday'->>'id' AS id FROM leads WHERE delivery->'monday'->>'ok' = 'true'");
+    return json({ ok: true, ...(await moveItemsToGroup(rows.map((r) => r.id).filter(Boolean), cfg)) });
   }
   await requireApiUser(request, "admin");
   if (!token) throw new HttpError(400, "Paste your monday.com API token.");

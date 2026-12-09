@@ -160,6 +160,7 @@ function MondaySettings() {
           <button className="a-btn" disabled={!!busy} onClick={() => run("test")}>{busy === "test" ? "Sending…" : "2. Send a test lead"}</button>
           <button className="a-btn primary" disabled={!!busy} onClick={() => save(false)}>3. Save</button>
           {v.tokenSource === "dashboard" ? <button className="a-btn danger" disabled={!!busy} onClick={() => save(true)}>Disconnect</button> : null}
+          {v.connected ? <button className="a-btn" disabled={!!busy} onClick={async () => { setBusy("move"); try { const o = await api("monday", { method: "POST", data: { action: "move-all" } }); say("ok", `Moved ${o.moved.length} website leads into “${o.group}”.`); } catch (e) { say("err", e.message); } finally { setBusy(""); } }}>Move all website leads into the group</button> : null}
         </div>
         {map?.groups?.length ? (
           <Field label="Put new leads in this group"><select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
