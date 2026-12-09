@@ -25,8 +25,8 @@ export const POST = handler(async (request) => {
   if (!token) throw new HttpError(400, "Paste your monday.com API token.");
   if (!/^\d+$/.test(boardId)) throw new HttpError(400, "Enter the board ID (the number in the board's web address).");
   if (b.action === "test") {
-    const r = await sendLeadToMonday(TEST_LEAD, { token, boardId, statusLabel: cfg.statusLabel || "New", enabled: true });
+    const r = await sendLeadToMonday(TEST_LEAD, { token, boardId, groupId: b.groupId ?? cfg.groupId, statusLabel: cfg.statusLabel || "New", enabled: true });
     return json({ ok: true, ...r });
   }
-  return json({ ok: true, ...(await describeMapping(token, boardId)) });
+  return json({ ok: true, ...(await describeMapping(token, boardId, b.groupId ?? cfg.groupId)) });
 });

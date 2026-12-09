@@ -127,22 +127,23 @@ function MondaySettings() {
   const [token, setToken] = useState("");
   const [boardId, setBoardId] = useState("");
   const [statusLabel, setStatusLabel] = useState("New");
+  const [groupId, setGroupId] = useState("");
   const [map, setMap] = useState(null);
   const [msg, say] = useMsg();
   const [busy, setBusy] = useState("");
-  const load = () => api("settings/monday").then((d) => { setV(d.value); setBoardId(d.value.boardId || ""); setStatusLabel(d.value.statusLabel || "New"); }).catch((e) => say("err", e.message));
+  const load = () => api("settings/monday").then((d) => { setV(d.value); setBoardId(d.value.boardId || ""); setGroupId(d.value.groupId || ""); setStatusLabel(d.value.statusLabel || "New"); }).catch((e) => say("err", e.message));
   useEffect(() => { load(); }, []);
   async function run(action) {
     setBusy(action); say(); if (action === "check") setMap(null);
     try {
-      const out = await api("monday", { method: "POST", data: { action, token, boardId } });
-      if (action === "check") { setMap(out); say("ok", `Connected to the board “${out.board.name}”.`); }
+      const out = await api("monday", { method: "POST", data: { action, token, boardId, groupId } });
+      if (action === "check") { setMap(out); if (!groupId && out.group) setGroupId(out.group.id); say("ok", `Connected to the board “${out.board.name}”.`); }
       else say("ok", `Test lead created in monday.com with ${out.columns} columns filled. Open the board to check it, then delete it.`);
     } catch (e) { say("err", e.message); } finally { setBusy(""); }
   }
   async function save(disconnect) {
     setBusy("save");
-    try { await api("settings/monday", { method: "PUT", data: disconnect ? { disconnect: true, boardId, statusLabel } : { token, boardId, statusLabel } }); setToken(""); say("ok", disconnect ? "Disconnected. Demo requests are still saved in the dashboard." : "Saved. New demo requests now go to monday.com."); load(); } catch (e) { say("err", e.message); } finally { setBusy(""); }
+    try { await api("settings/monday", { method: "PUT", data: disconnect ? { disconnect: true, boardId, groupId, statusLabel } : { token, boardId, groupId, statusLabel } }); setToken(""); say("ok", disconnect ? "Disconnected. Demo requests are still saved in the dashboard." : "Saved. New demo requests now go to monday.com."); load(); } catch (e) { say("err", e.message); } finally { setBusy(""); }
   }
   if (!v) return <><Msg msg={msg} /><p>Loading…</p></>;
   return (
@@ -160,6 +161,12 @@ function MondaySettings() {
           <button className="a-btn primary" disabled={!!busy} onClick={() => save(false)}>3. Save</button>
           {v.tokenSource === "dashboard" ? <button className="a-btn danger" disabled={!!busy} onClick={() => save(true)}>Disconnect</button> : null}
         </div>
+        {map?.groups?.length ? (
+          <Field label="Put new leads in this group"><select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+            <option value="">Automatic ({map.group ? map.group.title : "board's top group"})</option>
+            {map.groups.map((g) => <option key={g.id} value={g.id}>{g.title}</option>)}
+          </select></Field>
+        ) : null}
         {map ? (
           <div style={{ marginTop: 14 }}>
             <h3>How each form field lands on “{map.board.name}”</h3>

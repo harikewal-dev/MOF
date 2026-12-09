@@ -15,7 +15,7 @@ export const GET = handler(async (request, { params }) => {
   const value = await getSetting(key);
   if (key === "monday") {
     const m = await getMondayConfig();
-    return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
+    return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", groupId: value.groupId || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
   }
   if (key === "ai") {
     const cfg = await getAIConfig();
@@ -31,7 +31,7 @@ export const PUT = handler(async (request, { params }) => {
   const b = await body(request);
   const cur = await getSetting(key);
   if (key === "monday") {
-    const next = { ...cur, boardId: String(b.boardId || "").replace(/\D/g, ""), statusLabel: String(b.statusLabel || "New").slice(0, 40) };
+    const next = { ...cur, boardId: String(b.boardId || "").replace(/\D/g, ""), groupId: String(b.groupId || "").replace(/[^A-Za-z0-9_]/g, ""), statusLabel: String(b.statusLabel || "New").slice(0, 40) };
     if (b.disconnect) next.tokenEnc = "";
     else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
     if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
