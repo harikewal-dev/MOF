@@ -9,7 +9,7 @@
   };
   var PLANS = {
     standard: { name: "Standard AI", pct: 4.5, ar: 45 },
-    velocity: { name: "Velocity AI", pct: 6.0, ar: 30 },
+    velocity: { name: "Velocity AI", pct: 5.0, ar: 30 },
     enterprise: { name: "Complete Enterprise AI", pct: 7.5, ar: 30 }
   };
   var CONTACT_EMAIL = "contact@medicalofficeforce.com";
