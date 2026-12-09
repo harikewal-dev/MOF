@@ -138,7 +138,7 @@ function MondaySettings() {
     try {
       const out = await api("monday", { method: "POST", data: { action, token, boardId, groupId } });
       if (action === "check") { setMap(out); if (!groupId && out.group) setGroupId(out.group.id); say("ok", `Connected to the board “${out.board.name}”.`); }
-      else say("ok", `Test lead created in monday.com with ${out.columns} columns filled. Open the board to check it, then delete it.`);
+      else say("ok", `Test lead created in monday.com${out.group ? ` in “${out.group}”` : ""} with ${out.columns} columns filled. Open the board to check it, then delete it.`);
     } catch (e) { say("err", e.message); } finally { setBusy(""); }
   }
   async function save(disconnect) {
