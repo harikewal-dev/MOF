@@ -106,36 +106,67 @@ function TrackingSettings() {
   );
 }
 
+const GUIDE_ICONS = [["money", "Money"], ["phone", "Phone"], ["heart", "Care"], ["chip", "Technology"], ["users", "People"], ["tag", "Price tag"], ["chat", "Chat"]];
+
 function GuideSettings() {
   const { v, setV, msg, save, busy } = useSetting("guide");
+  const [openG, setOpenG] = useState(0);
   if (!v) return <p>Loading…</p>;
-  const opts = v.options || [];
-  const setOpt = (i, k, val) => setV({ ...v, options: opts.map((o, j) => (j === i ? { ...o, [k]: val } : o)) });
-  const move = (i, d) => { const n = [...opts]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); setV({ ...v, options: n }); };
+  const groups = v.groups || [];
+  const setGroups = (g) => setV({ ...v, groups: g });
+  const setG = (i, k, val) => setGroups(groups.map((g, j) => (j === i ? { ...g, [k]: val } : g)));
+  const setItem = (i, k2, k, val) => setG(i, "items", groups[i].items.map((it, j) => (j === k2 ? { ...it, [k]: val } : it)));
+  const moveIn = (arr, i, d) => { const n = [...arr]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); return n; };
   return (
-    <div className="a-card" style={{ maxWidth: 820 }}>
+    <div className="a-card" style={{ maxWidth: 900 }}>
       <Msg msg={msg} />
-      <p className="a-muted">A small card at the bottom right that asks first-time visitors what they need and takes them straight there. Visitors who skip or pick an option don't see it again for 30 days. Each choice is sent to Google Analytics as the event <code>welcome_guide_choice</code>, so you can see what people look for.</p>
+      <p className="a-muted">Opens by itself for first-time visitors (a centred window on computers, a sheet from the bottom on phones). Step 1 asks what they need help with; step 2 lists the services in that area. Visitors who skip or pick a service don't see it again for 30 days. Choices are sent to Google Analytics as <code>welcome_guide_choice</code>.</p>
       <label style={{ display: "block", margin: "6px 0 12px" }}><input type="checkbox" checked={v.enabled !== false} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /> Show the welcome guide</label>
-      <Field label="Question"><input value={v.greeting || ""} onChange={(e) => setV({ ...v, greeting: e.target.value })} /></Field>
-      <Field label="Line under the question"><input value={v.subtitle || ""} onChange={(e) => setV({ ...v, subtitle: e.target.value })} /></Field>
-      <h3 style={{ margin: "16px 0 6px", fontSize: "1rem" }}>Choices</h3>
-      <p className="a-muted" style={{ fontSize: ".85rem", marginTop: 0 }}>Link to a page (/pricing/), another site (https://…), or <code>#talk-to-daisy</code> to open the Daisy voice widget.</p>
-      {opts.map((o, i) => (
-        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
-          <input className="a-in" value={o.label} placeholder="Button text" onChange={(e) => setOpt(i, "label", e.target.value)} />
-          <input className="a-in" value={o.url} placeholder="/page-address/" onChange={(e) => setOpt(i, "url", e.target.value)} />
-          <span style={{ whiteSpace: "nowrap" }}>
-            <button className="a-btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>{" "}
-            <button className="a-btn sm" disabled={i === opts.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>{" "}
-            <button className="a-btn sm" onClick={() => setV({ ...v, options: opts.filter((_, j) => j !== i) })}>Remove</button>
-          </span>
+      <div className="a-grid a-g2">
+        <Field label="Welcome title"><input value={v.greeting || ""} onChange={(e) => setV({ ...v, greeting: e.target.value })} /></Field>
+        <Field label="Question"><input value={v.subtitle || ""} onChange={(e) => setV({ ...v, subtitle: e.target.value })} /></Field>
+      </div>
+      <h3 style={{ margin: "16px 0 4px", fontSize: "1rem" }}>Topics and services</h3>
+      <p className="a-muted" style={{ fontSize: ".85rem", marginTop: 0 }}>A topic either opens its list of services, or (with a link and no services) goes straight to a page, like Pricing. Links: a page on this site (/pricing/), https://…, or <code>#talk-to-daisy</code> to open Daisy.</p>
+      {groups.map((g, i) => (
+        <div key={i} style={{ border: "1px solid #E2E8F0", borderRadius: 10, padding: 12, marginBottom: 10 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "120px 1fr 1fr auto", gap: 8, alignItems: "center" }}>
+            <select className="a-in" value={g.icon || "chat"} onChange={(e) => setG(i, "icon", e.target.value)}>{GUIDE_ICONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <input className="a-in" value={g.label} placeholder="Topic" onChange={(e) => setG(i, "label", e.target.value)} />
+            <input className="a-in" value={g.blurb || ""} placeholder="Short line under it" onChange={(e) => setG(i, "blurb", e.target.value)} />
+            <span style={{ whiteSpace: "nowrap" }}>
+              <button className="a-btn sm" disabled={i === 0} onClick={() => setGroups(moveIn(groups, i, -1))}>↑</button>{" "}
+              <button className="a-btn sm" disabled={i === groups.length - 1} onClick={() => setGroups(moveIn(groups, i, 1))}>↓</button>{" "}
+              <button className="a-btn sm" onClick={() => setOpenG(openG === i ? -1 : i)}>{openG === i ? "Hide services" : `Services (${(g.items || []).length})`}</button>{" "}
+              <button className="a-btn sm" onClick={() => setGroups(groups.filter((_, j) => j !== i))}>Remove</button>
+            </span>
+          </div>
+          {openG === i ? (
+            <div style={{ marginTop: 10 }}>
+              <Field label="Go straight to this link" hint="(only when the topic has no services)"><input value={g.url || ""} placeholder="/pricing/" onChange={(e) => setG(i, "url", e.target.value)} /></Field>
+              {(g.items || []).map((it, k) => (
+                <div key={k} style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr 1fr auto", gap: 6, marginBottom: 6 }}>
+                  <input className="a-in" value={it.label} placeholder="Service" onChange={(e) => setItem(i, k, "label", e.target.value)} />
+                  <input className="a-in" value={it.blurb || ""} placeholder="One line" onChange={(e) => setItem(i, k, "blurb", e.target.value)} />
+                  <input className="a-in" value={it.url} placeholder="/page-address/" onChange={(e) => setItem(i, k, "url", e.target.value)} />
+                  <span style={{ whiteSpace: "nowrap" }}>
+                    <button className="a-btn sm" disabled={k === 0} onClick={() => setG(i, "items", moveIn(g.items, k, -1))}>↑</button>{" "}
+                    <button className="a-btn sm" onClick={() => setG(i, "items", g.items.filter((_, j) => j !== k))}>✕</button>
+                  </span>
+                </div>
+              ))}
+              <button className="a-btn sm" onClick={() => setG(i, "items", [...(g.items || []), { label: "", blurb: "", url: "/" }])}>+ Add a service</button>
+            </div>
+          ) : null}
         </div>
       ))}
-      {opts.length < 8 ? <button className="a-btn sm" onClick={() => setV({ ...v, options: [...opts, { label: "", url: "/" }] })}>+ Add a choice</button> : null}
-      <Field label="Skip link text"><input value={v.skipLabel || ""} onChange={(e) => setV({ ...v, skipLabel: e.target.value })} /></Field>
-      <Field label="Show after (seconds)"><input type="number" min="0" max="60" value={v.delaySeconds ?? 4} onChange={(e) => setV({ ...v, delaySeconds: e.target.value })} /></Field>
-      <Field label="Don't show on these pages" hint="(addresses separated by spaces; covers pages under them too)"><input value={v.hideOn || ""} onChange={(e) => setV({ ...v, hideOn: e.target.value })} /></Field>
+      {groups.length < 8 ? <button className="a-btn sm" onClick={() => { setGroups([...groups, { icon: "chat", label: "", blurb: "", url: "", items: [] }]); setOpenG(groups.length); }}>+ Add a topic</button> : null}
+      <div className="a-grid a-g2" style={{ marginTop: 12 }}>
+        <Field label="Trust line (bottom)"><input value={v.trustLine || ""} onChange={(e) => setV({ ...v, trustLine: e.target.value })} /></Field>
+        <Field label="Skip link text"><input value={v.skipLabel || ""} onChange={(e) => setV({ ...v, skipLabel: e.target.value })} /></Field>
+        <Field label="Open after (seconds)"><input type="number" min="0" max="60" value={v.delaySeconds ?? 3} onChange={(e) => setV({ ...v, delaySeconds: e.target.value })} /></Field>
+        <Field label="Don't show on these pages" hint="(addresses separated by spaces)"><input value={v.hideOn || ""} onChange={(e) => setV({ ...v, hideOn: e.target.value })} /></Field>
+      </div>
       <button className="a-btn primary" disabled={busy} onClick={save}>Save</button>
     </div>
   );

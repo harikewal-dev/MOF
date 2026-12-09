@@ -40,20 +40,30 @@ export const PUT = handler(async (request, { params }) => {
   }
   if (key === "guide") {
     const okUrl = (u) => /^(\/|https:\/\/|#talk-to-daisy$)/.test(u);
-    const options = (Array.isArray(b.options) ? b.options : [])
-      .map((o) => ({ label: String(o?.label || "").trim().slice(0, 80), url: String(o?.url || "").trim().slice(0, 300) }))
-      .filter((o) => o.label && o.url);
-    const bad = options.find((o) => !okUrl(o.url));
-    if (bad) throw new HttpError(400, `"${bad.label}": the link must start with / (a page on this site), https:// or be #talk-to-daisy.`);
-    if (options.length > 8) throw new HttpError(400, "Keep it to 8 choices or fewer.");
+    const str = (v, n) => String(v ?? "").trim().slice(0, n);
+    const groups = (Array.isArray(b.groups) ? b.groups : []).slice(0, 8).map((g) => ({
+      icon: str(g?.icon, 20) || "chat",
+      label: str(g?.label, 60),
+      blurb: str(g?.blurb, 80),
+      url: str(g?.url, 300),
+      items: (Array.isArray(g?.items) ? g.items : []).slice(0, 12)
+        .map((i) => ({ label: str(i?.label, 80), blurb: str(i?.blurb, 100), url: str(i?.url, 300) }))
+        .filter((i) => i.label && i.url),
+    })).filter((g) => g.label);
+    for (const g of groups) {
+      if (!g.url && !g.items.length) throw new HttpError(400, `"${g.label}" needs a link or at least one service.`);
+      const bad = [g, ...g.items].find((x) => x.url && !okUrl(x.url));
+      if (bad) throw new HttpError(400, `"${bad.label}": a link must start with / (a page on this site), https:// or be #talk-to-daisy.`);
+    }
     await setSetting("guide", {
       enabled: !!b.enabled,
-      greeting: String(b.greeting || "").slice(0, 120),
-      subtitle: String(b.subtitle || "").slice(0, 200),
-      skipLabel: String(b.skipLabel || "").slice(0, 60),
+      greeting: str(b.greeting, 120),
+      subtitle: str(b.subtitle, 200),
+      skipLabel: str(b.skipLabel, 60),
+      trustLine: str(b.trustLine, 120),
       delaySeconds: Math.min(60, Math.max(0, Number(b.delaySeconds) || 0)),
-      hideOn: String(b.hideOn || "").slice(0, 1000),
-      options,
+      hideOn: str(b.hideOn, 1000),
+      groups,
     });
     return json({ ok: true });
   }
