@@ -67,3 +67,7 @@ npm run dev                  # http://localhost:3000 and /admin
 - Do not paste patient information into Claude prompts or the demo form; the forms say so.
 - Page HTML cannot contain `<script>` tags (removed on save). Third-party tags go in Settings → Tracking.
 - Code map: `app/(site)` public pages, `app/admin` dashboard, `app/api` endpoints, `lib` database/auth/Claude/WordPress helpers, `db/schema.sql` tables, `content/` seed pages and menus, `public/assets` the template's CSS, JS and illustrations.
+
+## monday.com CRM
+
+Dashboard → Settings → **monday.com CRM**: paste an API token (monday.com → profile picture → Developers → My access tokens) and the board ID (the number after `/boards/` in the board's address). Columns are matched by name: Email, Phone, Practice, Service, Specialty, Monthly collections, Providers, Current billing, Billing plan, Role, Preferred time, Challenges, Notes, Source page, Date received, Status. Use **Check board** to see the matching and **Send a test lead** before saving. Failed sends can be retried from Demo requests.

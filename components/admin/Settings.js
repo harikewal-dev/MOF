@@ -8,8 +8,8 @@ export default function Settings() {
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
-      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
-      {tab === "ai" ? <AiSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
+      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -118,6 +118,68 @@ function SeoSettings() {
       <label><input type="checkbox" checked={!!v.noindex} onChange={(e) => setV({ ...v, noindex: e.target.checked })} /> Emergency switch: hide the whole site from search engines even in production</label>
       <div style={{ marginTop: 12 }}><button className="a-btn primary" disabled={busy} onClick={save}>Save</button></div>
       <p className="a-muted" style={{ fontSize: ".85rem" }}>Uploads: {env.blob ? "Vercel Blob connected." : "Vercel Blob not connected; image uploads are off."}</p>
+    </div>
+  );
+}
+
+function MondaySettings() {
+  const [v, setV] = useState(null);
+  const [token, setToken] = useState("");
+  const [boardId, setBoardId] = useState("");
+  const [statusLabel, setStatusLabel] = useState("New");
+  const [map, setMap] = useState(null);
+  const [msg, say] = useMsg();
+  const [busy, setBusy] = useState("");
+  const load = () => api("settings/monday").then((d) => { setV(d.value); setBoardId(d.value.boardId || ""); setStatusLabel(d.value.statusLabel || "New"); }).catch((e) => say("err", e.message));
+  useEffect(() => { load(); }, []);
+  async function run(action) {
+    setBusy(action); say(); if (action === "check") setMap(null);
+    try {
+      const out = await api("monday", { method: "POST", data: { action, token, boardId } });
+      if (action === "check") { setMap(out); say("ok", `Connected to the board “${out.board.name}”.`); }
+      else say("ok", `Test lead created in monday.com with ${out.columns} columns filled. Open the board to check it, then delete it.`);
+    } catch (e) { say("err", e.message); } finally { setBusy(""); }
+  }
+  async function save(disconnect) {
+    setBusy("save");
+    try { await api("settings/monday", { method: "PUT", data: disconnect ? { disconnect: true, boardId, statusLabel } : { token, boardId, statusLabel } }); setToken(""); say("ok", disconnect ? "Disconnected. Demo requests are still saved in the dashboard." : "Saved. New demo requests now go to monday.com."); load(); } catch (e) { say("err", e.message); } finally { setBusy(""); }
+  }
+  if (!v) return <><Msg msg={msg} /><p>Loading…</p></>;
+  return (
+    <div className="a-grid a-g2">
+      <div className="a-card">
+        <h2>Send demo requests to monday.com</h2>
+        <Msg msg={msg} />
+        <p>Status: <b>{v.connected ? `Connected (token from ${v.tokenSource})` : "Not connected"}</b></p>
+        <Field label="monday.com API token" hint="(stored encrypted)"><input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder={v.connected ? "Paste a new token to replace the current one" : "eyJhbGciOi…"} /></Field>
+        <Field label="Board ID" hint="(the number in the board's web address)"><input value={boardId} onChange={(e) => setBoardId(e.target.value)} placeholder="1234567890" /></Field>
+        <Field label="Status label for new leads" hint="(used if the board has a Status column)"><input value={statusLabel} onChange={(e) => setStatusLabel(e.target.value)} /></Field>
+        <div className="a-row">
+          <button className="a-btn" disabled={!!busy} onClick={() => run("check")}>{busy === "check" ? "Checking…" : "1. Check board"}</button>
+          <button className="a-btn" disabled={!!busy} onClick={() => run("test")}>{busy === "test" ? "Sending…" : "2. Send a test lead"}</button>
+          <button className="a-btn primary" disabled={!!busy} onClick={() => save(false)}>3. Save</button>
+          {v.tokenSource === "dashboard" ? <button className="a-btn danger" disabled={!!busy} onClick={() => save(true)}>Disconnect</button> : null}
+        </div>
+        {map ? (
+          <div style={{ marginTop: 14 }}>
+            <h3>How each form field lands on “{map.board.name}”</h3>
+            <table className="a-table"><thead><tr><th>Form field</th><th>monday.com column</th></tr></thead><tbody>
+              {map.matched.map((m) => <tr key={m.field}><td>{m.field}</td><td><b>{m.column}</b> <span className="a-muted">({m.type})</span></td></tr>)}
+            </tbody></table>
+            {map.unmatched.length ? <p className="a-muted" style={{ fontSize: ".85rem" }}>Not on this board yet: {map.unmatched.join(", ")}. Add a column with that name to capture it.</p> : null}
+          </div>
+        ) : null}
+      </div>
+      <div className="a-card">
+        <h3>Set up in 3 minutes</h3>
+        <ol style={{ paddingLeft: 18 }}>
+          <li><b>Token:</b> in monday.com click your profile picture → <b>Developers</b> → <b>My access tokens</b> → <b>Show</b> → copy.</li>
+          <li><b>Board ID:</b> open the leads board; it is the number after <code>/boards/</code> in the address.</li>
+          <li><b>Columns:</b> name them so they match: <i>Email</i> (Email type), <i>Phone</i> (Phone), <i>Practice</i>, <i>Service</i>, <i>Specialty</i>, <i>Monthly collections</i>, <i>Providers</i>, <i>Current billing</i>, <i>Billing plan</i>, <i>Role</i>, <i>Preferred time</i> (Date), <i>Challenges</i>, <i>Notes</i> (Long text), <i>Source page</i>, <i>Date received</i> (Date), <i>Status</i> (Status). Missing ones are skipped.</li>
+          <li>Click <b>Check board</b>, then <b>Send a test lead</b>, then <b>Save</b>.</li>
+        </ol>
+        <p className="a-muted" style={{ fontSize: ".85rem" }}>Every request is also kept in Demo requests here, so nothing is lost if monday.com is down. The form asks visitors not to enter patient information.</p>
+      </div>
     </div>
   );
 }

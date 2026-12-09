@@ -14,9 +14,12 @@ export default function Leads() {
     try { await api("leads", { method: "PUT", data: { id: l.id, status } }); setRows(rows.map((r) => (r.id === l.id ? { ...r, status } : r))); } catch (e) { say("err", e.message); }
   }
   const delivered = (d) => Object.entries(d || {}).map(([k, v]) => `${k}: ${v.ok ? "sent" : "failed"}`).join(", ") || "Saved here only";
+  async function resend(l) {
+    try { await api("monday", { method: "POST", data: { action: "resend", id: l.id } }); say("ok", `Sent ${l.name} to monday.com.`); setRows(rows.map((r) => (r.id === l.id ? { ...r, delivery: { ...(r.delivery || {}), monday: { ok: true } } } : r))); } catch (e) { say("err", e.message); }
+  }
   return (
     <>
-      <div className="a-head"><div><h1>Demo requests</h1><p>Every request from the Book a Demo form. Also forwarded to Monday CRM and Jotform when those keys are set.</p></div><a className="a-btn" href="/api/admin/leads?format=csv">Download CSV</a></div>
+      <div className="a-head"><div><h1>Demo requests</h1><p>Every request from the Book a Demo form. Also sent to monday.com when it is connected in Settings.</p></div><a className="a-btn" href="/api/admin/leads?format=csv">Download CSV</a></div>
       <Msg msg={msg} />
       {!rows ? <p>Loading…</p> : (
         <table className="a-table"><thead><tr><th>Contact</th><th>Practice</th><th>Service</th><th>Preferred time</th><th>Status</th><th>Received</th></tr></thead><tbody>
@@ -28,7 +31,7 @@ export default function Leads() {
                 <td>{l.service}</td>
                 <td>{l.data.slotET}</td>
                 <td><select className="a-in" value={l.status} onChange={(e) => setStatus(l, e.target.value)}>{ST.map((s) => <option key={s}>{s}</option>)}</select></td>
-                <td className="a-muted">{fmtDate(l.created_at)}<div style={{ fontSize: ".75rem" }}>{delivered(l.delivery)}</div></td>
+                <td className="a-muted">{fmtDate(l.created_at)}<div style={{ fontSize: ".75rem" }}>{delivered(l.delivery)}</div>{!l.delivery?.monday?.ok ? <button className="a-btn sm" onClick={() => resend(l)}>Send to monday.com</button> : l.delivery.monday.url ? <a href={l.delivery.monday.url} target="_blank" rel="noopener" style={{ fontSize: ".75rem" }}>Open in monday.com</a> : null}</td>
               </tr>
               {open === l.id ? (
                 <tr><td colSpan={6} style={{ background: "#F8FAFC" }}>

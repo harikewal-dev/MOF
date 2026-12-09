@@ -1,0 +1,32 @@
+import { requireApiUser, HttpError } from "@/lib/auth";
+import { handler, json, body } from "@/lib/api";
+import { one, query } from "@/lib/db";
+import { getMondayConfig, describeMapping, sendLeadToMonday, TEST_LEAD } from "@/lib/monday";
+
+export const maxDuration = 60;
+
+/** action: "check" (show board + column matching), "test" (create a test lead), "resend" (send a saved lead again) */
+export const POST = handler(async (request) => {
+  const b = await body(request);
+  const cfg = await getMondayConfig();
+  const token = (b.token || "").trim() || cfg.token;
+  const boardId = String(b.boardId || cfg.boardId || "").replace(/\D/g, "");
+  if (b.action === "resend") {
+    await requireApiUser(request, "editor");
+    if (!cfg.enabled) throw new HttpError(400, "Connect monday.com in Settings first.");
+    const lead = await one("SELECT id, data, delivery FROM leads WHERE id = $1", [b.id]);
+    if (!lead) throw new HttpError(404, "Lead not found.");
+    const r = await sendLeadToMonday(lead.data, cfg);
+    const delivery = { ...(lead.delivery || {}), monday: { ok: true, id: r.itemId, url: r.url } };
+    await query("UPDATE leads SET delivery = $2 WHERE id = $1", [lead.id, JSON.stringify(delivery)]);
+    return json({ ok: true, ...r });
+  }
+  await requireApiUser(request, "admin");
+  if (!token) throw new HttpError(400, "Paste your monday.com API token.");
+  if (!/^\d+$/.test(boardId)) throw new HttpError(400, "Enter the board ID (the number in the board's web address).");
+  if (b.action === "test") {
+    const r = await sendLeadToMonday(TEST_LEAD, { token, boardId, statusLabel: cfg.statusLabel || "New", enabled: true });
+    return json({ ok: true, ...r });
+  }
+  return json({ ok: true, ...(await describeMapping(token, boardId)) });
+});

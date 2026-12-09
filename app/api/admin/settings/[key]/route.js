@@ -4,14 +4,19 @@ import { getSetting, setSetting } from "@/lib/settings";
 import { encrypt } from "@/lib/crypto";
 import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
+import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai"];
+const KEYS = ["tracking", "seo", "ai", "monday"];
 
 export const GET = handler(async (request, { params }) => {
   await requireApiUser(request, "admin");
   const { key } = await params;
   if (!KEYS.includes(key)) throw new HttpError(404, "Unknown setting.");
   const value = await getSetting(key);
+  if (key === "monday") {
+    const m = await getMondayConfig();
+    return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
+  }
   if (key === "ai") {
     const cfg = await getAIConfig();
     return json({ value: { model: value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env: { blob: blobEnabled(), indexable: process.env.SITE_INDEXABLE === "true", siteUrl: process.env.SITE_URL || "" } });
@@ -25,6 +30,14 @@ export const PUT = handler(async (request, { params }) => {
   if (!KEYS.includes(key)) throw new HttpError(404, "Unknown setting.");
   const b = await body(request);
   const cur = await getSetting(key);
+  if (key === "monday") {
+    const next = { ...cur, boardId: String(b.boardId || "").replace(/\D/g, ""), statusLabel: String(b.statusLabel || "New").slice(0, 40) };
+    if (b.disconnect) next.tokenEnc = "";
+    else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
+    if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
+    await setSetting("monday", next);
+    return json({ ok: true });
+  }
   if (key === "ai") {
     const next = { ...cur, model: String(b.model || "").trim().slice(0, 80) };
     if (b.disconnect) next.apiKeyEnc = "";

@@ -1,5 +1,6 @@
 import { normalizeAndValidate, safeProviderError, isValidRequestId } from "@/lib/demo/core.mjs";
-import { submitToMonday, submitToJotform } from "@/lib/demo/providers.mjs";
+import { submitToJotform } from "@/lib/demo/providers.mjs";
+import { getMondayConfig, sendLeadToMonday } from "@/lib/monday";
 import { one, query } from "@/lib/db";
 import { json } from "@/lib/api";
 
@@ -31,8 +32,9 @@ export async function POST(request) {
 
   const delivery = {};
   const tasks = [];
-  if (process.env.MONDAY_API_TOKEN && process.env.MONDAY_BOARD_ID) {
-    tasks.push(submitToMonday(lead).then((r) => (delivery.monday = { ok: true, id: r?.itemId || null })).catch((e) => (delivery.monday = { ok: false, error: safeProviderError(e) })));
+  const monday = await getMondayConfig().catch(() => ({ enabled: false }));
+  if (monday.enabled) {
+    tasks.push(sendLeadToMonday(lead, monday).then((r) => (delivery.monday = { ok: true, id: r.itemId, url: r.url })).catch((e) => (delivery.monday = { ok: false, error: String(e.message || e).slice(0, 300) })));
   }
   if (process.env.JOTFORM_API_KEY && process.env.JOTFORM_FORM_ID) {
     tasks.push(submitToJotform(lead).then((r) => (delivery.jotform = { ok: true, id: r?.submissionId || null })).catch((e) => (delivery.jotform = { ok: false, error: safeProviderError(e) })));
