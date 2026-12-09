@@ -120,7 +120,7 @@ export default function NavigationEditor() {
             <Field label="Header button label"><input value={nav.header.cta.label} onChange={(e) => patch((n) => { n.header.cta.label = e.target.value; })} /></Field>
             <Field label="Header button link"><input value={nav.header.cta.href} onChange={(e) => patch((n) => { n.header.cta.href = e.target.value; })} /></Field>
             <Field label="Floating button label"><input value={nav.floating.label} onChange={(e) => patch((n) => { n.floating.label = e.target.value; })} /></Field>
-            <Field label="Floating button link"><input value={nav.floating.href} onChange={(e) => patch((n) => { n.floating.href = e.target.value; })} /></Field>
+            <Field label="Floating button link" hint="(leave empty to hide the button)"><input value={nav.floating.href} onChange={(e) => patch((n) => { n.floating.href = e.target.value; })} /></Field>
           </div>
         </div>
       ) : null}

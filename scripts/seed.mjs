@@ -77,6 +77,16 @@ const LIVE_TRACKING = {
   }
 }
 
+// The floating "Book a Live Demo" button (desktop, under Talk to Daisy) is removed; an empty link hides it.
+{
+  const row = (await db.query("SELECT value FROM settings WHERE key = 'navigation'")).rows[0];
+  if (row?.value && !row.value.floatingRemoved) {
+    const next = { ...row.value, floating: { ...(row.value.floating || {}), href: "" }, floatingRemoved: true };
+    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE key = 'navigation'", [JSON.stringify(next)]);
+    console.log("[seed] floating Book a Live Demo button removed.");
+  }
+}
+
 const email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
 if (email && password) {
   const exists = await db.query("SELECT 1 FROM users WHERE lower(email) = lower($1)", [email]);

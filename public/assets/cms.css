@@ -139,8 +139,8 @@
 #mof-daisy .mof-daisy__panel{padding:0}
 /* Daisy voice widget: sit above the floating "Book a demo" button (desktop) and the bottom call bar (mobile). */
 @media (min-width:861px){
-  body.show-float:not(.no-float) #mof-daisy .mof-daisy__launcher{bottom:92px}
-  body.show-float:not(.no-float) #mof-daisy .mof-daisy__panel{bottom:160px;max-height:calc(100vh - 180px)}
+  body.show-float:not(.no-float):has(.float-demo) #mof-daisy .mof-daisy__launcher{bottom:92px}
+  body.show-float:not(.no-float):has(.float-demo) #mof-daisy .mof-daisy__panel{bottom:160px;max-height:calc(100vh - 180px)}
 }
 @media (max-width:860px){
   body:not(.no-float) #mof-daisy .mof-daisy__launcher{bottom:96px}
@@ -173,7 +173,7 @@
 .wg-opt-live:hover,.wg-opt-live:focus-visible{background:#001b87;border-color:#001b87}
 .wg-skip{display:block;margin:10px auto 0;padding:6px 8px;border:0;background:none;color:#5a6484;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .wg-skip:hover{color:#0023ad}
-@media (min-width:861px){body.show-float:not(.no-float) .wg{bottom:160px;max-height:calc(100vh - 180px)}}
+@media (min-width:861px){body.show-float:not(.no-float):has(.float-demo) .wg{bottom:160px;max-height:calc(100vh - 180px)}}
 @media (max-width:860px){
   .wg{left:12px;right:12px;width:auto;bottom:160px;padding:16px 14px 10px;max-height:calc(100vh - 176px);max-height:calc(100dvh - 176px)}
   body.no-float .wg{bottom:84px}
