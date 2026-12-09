@@ -13,6 +13,8 @@ export default async function sitemap() {
     many("SELECT slug, updated_at FROM jobs WHERE status='open'"),
     many("SELECT c AS name, max(updated_at) AS updated_at FROM posts, unnest(categories) c WHERE status='published' GROUP BY c"),
   ]);
+  const proof = await many("SELECT value FROM settings WHERE key = 'proof'").catch(() => []);
+  const hasCases = (proof[0]?.value?.caseStudies || []).some((c) => c.published);
   const pageSlugs = new Set(pages.map((p) => p.slug));
   return [
     ...pages.map((p) => ({ url: base + pageUrl(p.slug), lastModified: p.updated_at, priority: p.slug === "home" ? 1 : 0.7 })),
@@ -20,6 +22,7 @@ export default async function sitemap() {
     ...(pageSlugs.has("careers") ? [] : [{ url: `${base}/careers/`, lastModified: new Date(), priority: 0.4 }]),
     ...posts.filter((p) => !pageSlugs.has(p.slug)).map((p) => ({ url: base + postUrl(p.slug), lastModified: p.updated_at, priority: 0.5 })),
     ...cats.map((c) => ({ url: base + categoryUrl(c.name), lastModified: c.updated_at, priority: 0.3 })),
+    ...(hasCases ? [{ url: `${base}/case-studies/`, lastModified: new Date(), priority: 0.6 }] : []),
     ...jobs.map((j) => ({ url: `${base}/jobs/${j.slug}/`, lastModified: j.updated_at, priority: 0.4 })),
   ];
 }

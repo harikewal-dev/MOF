@@ -1,0 +1,43 @@
+{
+ "heading": "Trusted by physicians and practice owners",
+ "intro": "Independent practices rely on Medical Office Force for billing, claims and patient care programs. Here is what they say.",
+ "testimonials": [
+  {
+   "name": "Michelle Ruhnke, NP",
+   "role": "My Health Family Practice",
+   "tags": "rcm",
+   "quote": "Medical Office Force has been a valued partner in managing our practice’s revenue cycle, providing consistent support with billing and claims follow-up. We appreciate their team’s attention to detail and clear communication, which allow us to spend more time focused on our patients.",
+   "photo": "https://media.licdn.com/dms/image/v2/D5603AQFycNL6VPT2yw/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1681868159536?e=1796860800&v=beta&t=ch2rudlOVC8tqSOaZeJNI4atHB5vH9aJdm0Uq3wUYb8",
+   "profileUrl": "https://www.linkedin.com/in/michelle-ruhnke-65357440/",
+   "profileLabel": "LinkedIn"
+  },
+  {
+   "name": "Federico Ng, MD, JD, RPh",
+   "role": "Physician & MOF Partner",
+   "tags": "rcm",
+   "quote": "Having Medical Office Force on my team, I never knew that life could be so good. Their RCM services are top-notch. Glad to be part of the MOF family.",
+   "photo": "https://www.medicalofficeforce.com/wp-content/uploads/2026/11/dr-fadrigo.png",
+   "profileUrl": "https://www.patientfusion.com/doctor/federico-ng-md-90194",
+   "profileLabel": "Patient Fusion"
+  },
+  {
+   "name": "Dr. Melissa Cooley, DNP, FNP-C",
+   "role": "Doctor of Nursing Practice · Certified Family Nurse Practitioner · Board Certified in Anti-Aging Medicine",
+   "tags": "rcm",
+   "quote": "We’ve really enjoyed partnering with Medical Office Force for revenue cycle management (RCM). Their team is responsive, easy to work with, and keeps us informed about our billing and claims.",
+   "photo": "https://www.medicalofficeforce.com/wp-content/uploads/2026/11/dr3.png",
+   "profileUrl": "https://www.linkedin.com/in/melissa-cooley-527a2940/",
+   "profileLabel": "LinkedIn"
+  },
+  {
+   "name": "Dr. Alicia Sue Peller, MD",
+   "role": "Board Certified Pediatrician and Adolescent Medicine Specialist",
+   "tags": "care",
+   "quote": "Medical Office Force has done an outstanding job improving our patients' health, monitoring their medical needs, and keeping us informed. They seamlessly augment our care, and we enthusiastically endorse their services to other doctors.",
+   "photo": "https://mdxvitals-res.cloudinary.com/private_images/h_150,w_150,c_fill,g_face,f_auto,dpr_auto/professionals/1787211/photo.jpg",
+   "profileUrl": "https://doctor.webmd.com/doctor/alicia-peller-8bce6c8e-15c1-4e6a-a5bc-ece1f0e5409e-overview",
+   "profileLabel": "WebMD"
+  }
+ ],
+ "caseStudies": []
+}

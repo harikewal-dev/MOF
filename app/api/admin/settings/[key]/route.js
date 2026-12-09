@@ -6,7 +6,7 @@ import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
 import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide"];
+const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof"];
 
 export const GET = handler(async (request, { params }) => {
   await requireApiUser(request, "admin");
@@ -36,6 +36,25 @@ export const PUT = handler(async (request, { params }) => {
     else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
     if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
     await setSetting("monday", next);
+    return json({ ok: true });
+  }
+  if (key === "proof") {
+    const str = (v, n) => String(v ?? "").trim().slice(0, n);
+    const url = (v) => { const u = str(v, 600); return /^(https:\/\/|\/)/.test(u) ? u : ""; };
+    const testimonials = (Array.isArray(b.testimonials) ? b.testimonials : []).slice(0, 24).map((t) => ({
+      name: str(t?.name, 120), role: str(t?.role, 200), quote: str(t?.quote, 1200), photo: url(t?.photo),
+      profileUrl: url(t?.profileUrl), profileLabel: str(t?.profileLabel, 40), tags: str(t?.tags, 60), hidden: !!t?.hidden,
+    })).filter((t) => t.name && t.quote);
+    const caseStudies = (Array.isArray(b.caseStudies) ? b.caseStudies : []).slice(0, 24).map((c) => ({
+      title: str(c?.title, 160), practiceType: str(c?.practiceType, 80), location: str(c?.location, 80), services: str(c?.services, 80),
+      challenge: str(c?.challenge, 700), solution: str(c?.solution, 700), quote: str(c?.quote, 500), quoteBy: str(c?.quoteBy, 120),
+      period: str(c?.period, 200), tags: str(c?.tags, 60), published: !!c?.published,
+      results: (Array.isArray(c?.results) ? c.results : []).slice(0, 3).map((r) => ({ value: str(r?.value, 20), label: str(r?.label, 80) })),
+    })).filter((c) => c.title);
+    for (const c of caseStudies) {
+      if (c.published && !c.results.some((r) => r.value && r.label)) throw new HttpError(400, `"${c.title}": add at least one result (for example 32% / fewer denials) before publishing.`);
+    }
+    await setSetting("proof", { heading: str(b.heading, 120), intro: str(b.intro, 300), testimonials, caseStudies });
     return json({ ok: true });
   }
   if (key === "guide") {

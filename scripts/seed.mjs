@@ -87,6 +87,61 @@ const LIVE_TRACKING = {
   }
 }
 
+// Testimonials & case studies: add the section to key pages once, and keep copies of the testimonial photos.
+const PROOF_PAGES = {
+  home: "", "about-us": "", "our-services": "", "request-a-demo": "rcm", pricing: "rcm",
+  "revenue-cycle-management": "rcm", "denial-management": "rcm", "patient-collection-solutions-improve-healthcare-revenue-recovery": "rcm",
+  "provider-credentialing-enrollment-solutions": "rcm", "ai-eligibility-verification": "rcm", "prior-authorization": "rcm", "switch-billing-company": "rcm",
+  "chronic-care-management": "care", "remote-patient-monitoring": "care", "remote-therapeutic-monitoring": "care", "independent-practices": "care",
+};
+function insertProof(html, focus) {
+  if (/data-block="mof-proof"/.test(html)) return html;
+  const marker = `<section data-block="mof-proof"${focus ? ` data-focus="${focus}"` : ""}></section>`;
+  for (const re of [/<section id="faq"/, /<section[^>]*data-block="mof-why"/, /<section class="related"/]) {
+    const m = html.match(re);
+    if (m) return html.slice(0, m.index) + marker + html.slice(m.index);
+  }
+  return html + marker;
+}
+{
+  const flag = (await db.query("SELECT value FROM settings WHERE key = 'proof_setup'")).rows[0]?.value;
+  if (!flag?.pages) {
+    let n = 0;
+    for (const [slug, focus] of Object.entries(PROOF_PAGES)) {
+      const row = (await db.query("SELECT id, html FROM pages WHERE slug = $1", [slug])).rows[0];
+      if (!row) continue;
+      const html = insertProof(row.html, focus);
+      if (html !== row.html) { await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]); n++; }
+    }
+    await db.query("INSERT INTO settings (key, value) VALUES ('proof_setup', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ ...(flag || {}), pages: true })]);
+    console.log(`[seed] testimonials section added to ${n} pages.`);
+  }
+  // Copy testimonial photos into this site's storage (the WordPress and LinkedIn copies will disappear).
+  if (!flag?.photos && process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import("@vercel/blob");
+    const stored = (await db.query("SELECT value FROM settings WHERE key = 'proof'")).rows[0]?.value;
+    const proof = stored || JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../content/proof.json", import.meta.url), "utf8"));
+    if (proof?.testimonials) {
+      for (const t of proof.testimonials) {
+        if (!t.photo || /blob\.vercel-storage\.com/.test(t.photo)) continue;
+        try {
+          const res = await fetch(t.photo);
+          if (!res.ok) continue;
+          const type = res.headers.get("content-type") || "image/jpeg";
+          const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+          const name = t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const blob = await put(`uploads/testimonials/${name}.${ext}`, Buffer.from(await res.arrayBuffer()), { access: "public", contentType: type, addRandomSuffix: true });
+          await db.query("INSERT INTO media (url, filename, title, content_type) VALUES ($1, $2, $3, $4)", [blob.url, `${name}.${ext}`, `Testimonial photo: ${t.name}`, type]).catch(() => {});
+          t.photo = blob.url;
+        } catch {}
+      }
+      await db.query("INSERT INTO settings (key, value) VALUES ('proof', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(proof)]);
+      await db.query("UPDATE settings SET value = value || '{\"photos\": true}'::jsonb WHERE key = 'proof_setup'");
+      console.log("[seed] testimonial photos copied to file storage.");
+    }
+  }
+}
+
 const email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
 if (email && password) {
   const exists = await db.query("SELECT 1 FROM users WHERE lower(email) = lower($1)", [email]);
