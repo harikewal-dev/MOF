@@ -10,6 +10,8 @@ const sql = fs.readFileSync(path.join(process.cwd(), "db", "schema.sql"), "utf8"
 import { sslConfig } from "./pg-ssl.mjs";
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await client.connect();
+// Several containers may start at once (ECS runs 2+): only one updates the database at a time; the others wait, then find nothing to do.
+await client.query("SELECT pg_advisory_lock(727001)");
 await client.query(sql);
 
 // Keep the exact WordPress URL structure (safe to run on every build; does nothing once applied).

@@ -12,6 +12,7 @@ const root = process.cwd();
 import { sslConfig } from "./pg-ssl.mjs";
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await db.connect();
+await db.query("SELECT pg_advisory_lock(727001)"); // one container at a time
 
 const pages = JSON.parse(fs.readFileSync(path.join(root, "content", "pages.json"), "utf8"));
 const extra = [
