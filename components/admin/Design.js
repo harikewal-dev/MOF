@@ -10,6 +10,8 @@ export default function Design() {
   const [tab, setTab] = useState("css");
   const [busy, setBusy] = useState(false);
   const [msg, say] = useMsg();
+  const [ask, setAsk] = useState("");
+  const [asking, setAsking] = useState(false);
   useEffect(() => { api("design").then((x) => { setD(x); setT(x.theme); }).catch((e) => say("err", e.message)); }, []);
   if (!d) return <><h1>Design</h1><Msg msg={msg} /><p>Loading…</p></>;
   if (d.site.mode !== "custom") {
@@ -18,6 +20,17 @@ export default function Design() {
   async function save() {
     setBusy(true);
     try { await api("design", { method: "PUT", data: t }); say("ok", "Saved. Open the site (or Preview) to see it."); } catch (e) { say("err", e.message); } finally { setBusy(false); }
+  }
+  async function restyle(e) {
+    e.preventDefault();
+    setAsking(true);
+    say("info", "Claude is reworking the design…");
+    try {
+      const r = await api("ai/site-build", { method: "POST", data: { step: "restyle", instruction: ask, css: t.css, headerHtml: t.headerHtml, footerHtml: t.footerHtml } });
+      setT({ ...t, ...r.theme });
+      setAsk("");
+      say("ok", "Done. Check it with Preview after saving, or press Save design to keep it. Reload the page to throw it away.");
+    } catch (x) { say("err", x.message); } finally { setAsking(false); }
   }
   const code = (k, rows = 18, ph = "") => <textarea className="a-code" rows={rows} spellCheck={false} value={t[k] || ""} placeholder={ph} onChange={(e) => setT({ ...t, [k]: e.target.value })} />;
   const tabs = [["css", "Stylesheet (CSS)"], ["header", "Header"], ["footer", "Footer"], ["brand", "Fonts & icon"], ...(d.canEditCode ? [["code", "Code snippets"]] : [])];
@@ -31,6 +44,13 @@ export default function Design() {
         </div>
       </div>
       <Msg msg={msg} />
+      <form className="a-card a-ai-box" onSubmit={restyle}>
+        <label htmlFor="ds-ask"><b>✦ Ask Claude to change the design</b></label>
+        <div className="a-row" style={{ marginTop: 6 }}>
+          <input id="ds-ask" className="a-in" style={{ flex: 1 }} value={ask} placeholder="e.g. make it feel warmer, use a green accent, bigger headings, sticky header with phone number" onChange={(e) => setAsk(e.target.value)} />
+          <button className="a-btn ai" disabled={asking || !ask.trim()}>{asking ? "Working…" : "Change design"}</button>
+        </div>
+      </form>
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       <div className="a-card">
         {tab === "css" ? <>{code("css", 26)}<p className="a-muted" style={{ fontSize: ".85rem" }}>Tip: set colors and fonts once at the top in <code>:root</code> (for example <code>--brand</code>, <code>--font-body</code>); the built-in blog, careers and form pages use them too.</p></> : null}

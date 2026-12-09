@@ -6,7 +6,7 @@ import { createSite, listSitesWithStats } from "@/lib/site-admin";
 export const GET = handler(async (request) => {
   const user = await requireApiUser(request, "editor");
   const sites = (await listSitesWithStats()).filter((s) => canUseSite(user, s.id));
-  return json({ sites: sites.map((s) => ({ ...s, theme: { mode: s.theme?.mode || "mof" } })) });
+  return json({ sites: sites.map((s) => ({ ...s, theme: { mode: s.theme?.mode || "mof", about: s.theme?.about || "", domainCheck: s.theme?.domainCheck || null } })) });
 });
 
 export const POST = handler(async (request) => {

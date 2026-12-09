@@ -18,8 +18,44 @@ const LINKS = [
     ["/admin/seo-migration", "SEO migration check", { role: "admin" }], ["/admin/redirects", "Redirects"],
     ["/admin/import", "Import from WordPress", { role: "admin" }], ["/admin/settings", "Settings", { role: "admin" }],
   ]],
-  ["All websites", [["/admin/sites", "Sites", { team: true }], ["/admin/users", "Users", { team: true, role: "admin" }]]],
+  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }]]],
 ];
+
+/** Website picker: a searchable list, so it stays usable with hundreds of sites. */
+function SiteSwitcher({ site, sites, onPick, busy, team }) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const t = q.trim().toLowerCase();
+  const list = sites.filter((s) => !t || s.name.toLowerCase().includes(t) || (s.domain || "").includes(t)).slice(0, 50);
+  return (
+    <div className="a-site">
+      <label>Website</label>
+      {sites.length > 1 ? (
+        <>
+          <button type="button" className="a-site-btn" aria-expanded={open} disabled={busy} onClick={() => setOpen(!open)}>
+            <span>{site.name}</span><span aria-hidden="true">▾</span>
+          </button>
+          {open ? (
+            <div className="a-site-pop" role="dialog" aria-label="Switch website">
+              <input autoFocus type="search" placeholder={`Search ${sites.length} websites`} value={q} onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); if (e.key === "Enter" && list[0]) onPick(list[0].id); }} />
+              <ul>
+                {list.map((s) => (
+                  <li key={s.id}><button type="button" aria-current={s.id === site.id ? "true" : undefined} onClick={() => onPick(s.id)}>
+                    <b>{s.name}</b><small>{s.domain || "no domain yet"}</small>
+                  </button></li>
+                ))}
+                {!list.length ? <li className="a-muted" style={{ padding: 8 }}>No match</li> : null}
+              </ul>
+              {team ? <a className="a-site-all" href="/admin/sites">All websites →</a> : null}
+            </div>
+          ) : null}
+        </>
+      ) : <div className="a-site-one">{site.name}</div>}
+      {site.domain ? <small>{site.domain}</small> : null}
+    </div>
+  );
+}
 
 export default function AdminNav({ user, site, sites = [] }) {
   if (typeof window !== "undefined") window.__MOF_SITE = site;
@@ -46,19 +82,7 @@ export default function AdminNav({ user, site, sites = [] }) {
   return (
     <aside className="a-side">
       <a className="a-brand" href="/admin">{user.team ? "MOF Websites" : site?.name || "Website"}<small>Website dashboard</small></a>
-      {site ? (
-        <div className="a-site">
-          <label htmlFor="a-site-sel">Website</label>
-          {sites.length > 1 ? (
-            <select id="a-site-sel" value={site.id} disabled={switching} onChange={(e) => switchTo(e.target.value)}>
-              {sites.map((s) => <option key={s.id} value={s.id}>{s.name}{s.domain ? ` · ${s.domain}` : ""}</option>)}
-            </select>
-          ) : (
-            <div className="a-site-one">{site.name}</div>
-          )}
-          {site.domain ? <small>{site.domain}</small> : null}
-        </div>
-      ) : null}
+      {site ? <SiteSwitcher site={site} sites={sites} onPick={switchTo} busy={switching} team={user.team} /> : null}
       <nav className="a-nav" aria-label="Dashboard">
         {LINKS.map(([sec, items]) => {
           const list = items.filter(([, , o]) => allowed(o));

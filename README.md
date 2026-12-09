@@ -83,3 +83,10 @@ One dashboard runs several websites. Medical Office Force is site 1 (the main si
 - **Design** (sites with their own design): stylesheet, header and footer HTML, fonts, favicon. Code snippets are for the MOF team only.
 - **Users**: team members (all sites) or client logins limited to chosen sites. Client admins manage their own site only; they can't see other sites, users or the Claude connection.
 - Going live: add the domain on the site, add it in Vercel → Project → Domains, set the DNS records at the registrar, then set the site to Live.
+
+### Building and hosting client websites
+
+- **Build a website with AI** (Websites → ✦ Build a website with AI): describe the business, review Claude's plan (pages, colors, fonts), then Claude writes the design and every page, one step at a time. Only facts from the brief are used; missing details appear as [Add: …] placeholders.
+- **Contact forms** on any site post to `/api/contact` (no JavaScript needed). Leads land in that site's Leads list and its monday.com board.
+- **Domains**: Settings → Hosting (team) stores a Vercel access token and the project name (or set `VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`). Then Websites → Connect domain adds the domain and its www/bare redirect to Vercel and shows the exact DNS records to set at the registrar, with a live status check.
+- **Design** → "Ask Claude to change the design" revises a site's stylesheet, header and footer from a sentence.

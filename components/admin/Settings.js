@@ -10,13 +10,46 @@ export default function Settings() {
   if (!ctx) return <p>Loading…</p>;
   const team = ctx.canEditCode;
   const mofLook = ctx.site?.mode !== "custom";
-  const tabs = [team && ["ai", "Claude AI"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
+  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
-      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
+  );
+}
+
+function HostingSettings() {
+  const [v, setV] = useState(null);
+  const [token, setToken] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, say] = useMsg();
+  const load = () => api("hosting").then(setV).catch((e) => say("err", e.message));
+  useEffect(() => { load(); }, []);
+  if (!v) return <p>Loading…</p>;
+  async function save(disconnect) {
+    setBusy(true);
+    try {
+      const r = await api("hosting", { method: "PUT", data: { project: v.project, teamId: v.teamId, token, disconnect } });
+      setToken("");
+      say("ok", disconnect ? "Disconnected." : r.project ? `Connected to the Vercel project "${r.project.name}". New domains can now be connected from the Websites page.` : "Saved.");
+      load();
+    } catch (e) { say("err", e.message); } finally { setBusy(false); }
+  }
+  return (
+    <div className="a-card" style={{ maxWidth: 760 }}>
+      <Msg msg={msg} />
+      <p>With Vercel connected, <b>Websites → Connect domain</b> adds each client domain to this project for you and shows the exact DNS records to send the client. No one needs to open Vercel.</p>
+      <p>Status: {v.connected ? <span className="a-badge ok">Connected ({v.source === "environment" ? "from Vercel environment variables" : "saved here"})</span> : <span className="a-badge warn">Not connected</span>}</p>
+      <Field label="Vercel access token" hint="(Vercel → Account Settings → Tokens → Create; scope: your team; paste it here yourself)"><input type="password" autoComplete="off" value={token} placeholder={v.connected ? "•••••••• saved. Paste a new one to replace it" : "Paste the token"} onChange={(e) => setToken(e.target.value)} /></Field>
+      <div className="a-grid a-g2">
+        <Field label="Project name or ID" hint="(the project this site runs on, e.g. mof)"><input value={v.project || ""} onChange={(e) => setV({ ...v, project: e.target.value })} /></Field>
+        <Field label="Team ID" hint="(Vercel → Team Settings → General → Team ID; leave empty for a personal account)"><input value={v.teamId || ""} onChange={(e) => setV({ ...v, teamId: e.target.value })} /></Field>
+      </div>
+      <div className="a-row"><button className="a-btn primary" disabled={busy} onClick={() => save(false)}>{busy ? "Checking…" : "Save and test"}</button>{v.connected && v.source === "dashboard" ? <button className="a-btn" disabled={busy} onClick={() => save(true)}>Disconnect</button> : null}</div>
+      <p className="a-muted" style={{ fontSize: ".85rem" }}>The token is stored encrypted. It's only used to add, check and remove domains on this one project.</p>
+    </div>
   );
 }
 
