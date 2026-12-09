@@ -31,26 +31,45 @@ for (const p of pages) {
 }
 console.log(`[seed] pages: ${added} added, ${pages.length - added} already present.`);
 
+// Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
-  ["/request-a-demo", "/book-demo"],
-  ["/technology-solutions", "/our-services"],
-  ["/aws", "/healthcare-it"],
-  ["/lena-ai-voice-receptionist", "/ai-voice-agent-for-healthcare"],
-  ["/30-day-bespoke-ai-receptionist-pilot-program", "/ai-receptionist-pilot-program"],
-  ["/30-day-bespoke-pilot-program-for-ai-receptionist", "/ai-receptionist-pilot-program"],
-  ["/patient-collection-solutions-improve-healthcare-revenue-recovery", "/patient-collections"],
-  ["/patient-collection-solutions", "/patient-collections"],
-  ["/category/rcm", "/blog?category=RCM"],
-  ["/category/rpm", "/blog?category=RPM"],
-  ["/category/rtm", "/blog?category=RTM"],
-  ["/category/ccm", "/blog?category=CCM"],
-  ["/category/ai", "/blog?category=AI"],
-  ["/category/cms", "/blog?category=CMS"],
-  ["/category/hhm", "/blog?category=HHM"],
+  ["/book-demo", "/request-a-demo/"],
+  ["/patient-collections", "/patient-collection-solutions-improve-healthcare-revenue-recovery/"],
+  ["/patient-collection-solutions", "/patient-collection-solutions-improve-healthcare-revenue-recovery/"],
+  ["/ai-receptionist-pilot-program", "/30-day-bespoke-ai-receptionist-pilot-program/"],
+  ["/30-day-bespoke-pilot-program-for-ai-receptionist", "/30-day-bespoke-ai-receptionist-pilot-program/"],
+  ["/technology-solutions", "/our-services/"],
+  ["/aws", "/healthcare-it/"],
+  ["/lena-ai-voice-receptionist", "/ai-voice-agent-for-healthcare/"],
 ];
 let r = 0;
 for (const [s, d] of redirects) r += (await db.query("INSERT INTO redirects (source, destination) VALUES ($1,$2) ON CONFLICT (source) DO NOTHING", [s, d])).rowCount;
 console.log(`[seed] redirects: ${r} added.`);
+
+// Tracking codes and verification tags copied from the WordPress site (filled once, only where empty).
+const LIVE_TRACKING = {
+  gtmId: "GTM-P89W89LC",
+  ga4Id: "G-HTMY53C3S8",
+  googleAdsId: "AW-482097239",
+  clarityId: "wnc7u3vybr",
+  cookieyesSrc: "https://cdn-cookieyes.com/client_data/1823c92bd8f15c9a8786d8a857e47d58/script.js",
+  googleVerification: "nWnx7VP9CHIGvfUHEulipz6OubVJd_3aQL99uLk4Qp4",
+  bingVerification: "BE9C8029DB278B049DEA6D8EDE59FAAB",
+  facebookVerification: "hngud60lqqy77e6nxi4f4l8v46qoqu",
+  ahrefsVerification: "49e7c7eb6ac7cb8c84d78280ed935b1d43520a70aed5010a6302223f41193786",
+  bodyHtml: `<script src="https://unpkg.com/@vapi-ai/client-sdk-react/dist/embed/widget.umd.js" async></script>
+<vapi-widget public-key="f1ca3f90-d99f-4a18-82e5-fded027e73ca" assistant-id="7ecd3790-7e56-46a1-9b61-fab5797ec906" mode="voice" theme='{"primaryColor":"#2563eb", "font":"Poppins"}' main-label="Talk to MOF AI" empty-voice-message="Medical Office Force is a digital health services provider specializing in Remote Patient Monitoring, Chronic Care Management, AI Reception and Revenue Cycle Management."></vapi-widget>`,
+};
+{
+  const row = (await db.query("SELECT value FROM settings WHERE key = 'tracking'")).rows[0];
+  const cur = row?.value || {};
+  if (!cur.wpImported) {
+    const next = { ...cur, wpImported: true };
+    for (const [k, v] of Object.entries(LIVE_TRACKING)) if (!cur[k]) next[k] = v;
+    await db.query("INSERT INTO settings (key, value) VALUES ('tracking', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(next)]);
+    console.log("[seed] tracking codes from the WordPress site filled in.");
+  }
+}
 
 const email = process.env.ADMIN_EMAIL, password = process.env.ADMIN_PASSWORD;
 if (email && password) {

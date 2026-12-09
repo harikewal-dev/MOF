@@ -86,6 +86,8 @@ function TrackingSettings() {
           {f("metaPixelId", "Meta Pixel ID", "digits only")}
           {f("clarityId", "Microsoft Clarity ID", "wnc7u3vybr")}
           {f("cookieyesSrc", "CookieYes script URL", "https://cdn-cookieyes.com/client_data/…/script.js")}
+          <label style={{ display: "block", margin: "6px 0" }}><input type="checkbox" checked={v.consentMode !== false} onChange={(e) => setV({ ...v, consentMode: e.target.checked })} /> Google consent mode: analytics and ad cookies wait for the visitor's cookie choice (same as the WordPress site)</label>
+          <label style={{ display: "block", margin: "6px 0 12px" }}><input type="checkbox" checked={!!v.testOnStaging} onChange={(e) => setV({ ...v, testOnStaging: e.target.checked })} /> Also load these tags before launch (staging). Leave off so test visits don't count in Google Analytics, Ads or Clarity.</label>
           <Field label="No ad pixels on these paths" hint="(one per line; patient-facing pages)"><textarea rows={3} value={v.adPixelExcludedPaths || ""} onChange={(e) => setV({ ...v, adPixelExcludedPaths: e.target.value })} /></Field>
         </div>
         <div className="a-card">
@@ -93,6 +95,7 @@ function TrackingSettings() {
           {f("googleVerification", "Google Search Console", "content value only")}
           {f("facebookVerification", "Facebook domain verification", "content value only")}
           {f("ahrefsVerification", "Ahrefs site verification", "content value only")}
+          {f("bingVerification", "Bing Webmaster Tools (msvalidate.01)", "content value only")}
           <h3 style={{ marginTop: 16 }}>Other code</h3>
           <Field label="Extra code in <head>" hint="(vendor tags; scripts run)"><textarea className="a-code" rows={4} value={v.headHtml || ""} onChange={(e) => setV({ ...v, headHtml: e.target.value })} /></Field>
           <Field label="Extra code before </body>" hint="(e.g. the Vapi voice widget)"><textarea className="a-code" rows={4} value={v.bodyHtml || ""} onChange={(e) => setV({ ...v, bodyHtml: e.target.value })} /></Field>

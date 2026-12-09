@@ -13,7 +13,7 @@ Next.js 16 (App Router) site built from the MOF staging template, with a built-i
 | Approval workflow | Dashboard → Blog posts | Draft → Pending review → Published. Only **publisher** and **admin** roles can publish. Publishing checks title, slug, author, category, meta title/description, featured image. |
 | Jobs | `/careers`, `/jobs/[slug]` | Open / Closed / Draft, department, Remote/Hybrid/On-site, employment type, rich description, built-in application form (CV upload) or external link. JobPosting schema for Google Jobs. |
 | Applications | Dashboard → Applications | CVs, LinkedIn, status (new → hired). |
-| Demo requests | `/book-demo` form → Dashboard → Demo requests | Always saved in the database; also sent to Monday CRM and Jotform when their keys are set. CSV export. |
+| Demo requests | `/request-a-demo/` form → Dashboard → Demo requests | Always saved in the database; also sent to Monday CRM and Jotform when their keys are set. CSV export. |
 | Header & footer | Dashboard → Header & footer | Mega menu, dropdowns, links, top bar, footer columns, legal links. |
 | Redirects | Dashboard → Redirects | 301/302, bulk paste, hit counts. Old WordPress addresses are pre-loaded. |
 | WordPress import | Dashboard → Import from WordPress | Posts (with Yoast SEO, categories, author, featured image), job openings, any WP pages (legal pages pre-selected), and copying WordPress images to Vercel Blob. |

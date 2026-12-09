@@ -10,7 +10,7 @@
    },
    {
     "label": "Book a free consultation →",
-    "href": "/book-demo"
+    "href": "/request-a-demo/"
    }
   ]
  },
@@ -46,7 +46,7 @@
        },
        {
         "label": "Patient Collections",
-        "href": "/patient-collections"
+        "href": "/patient-collection-solutions-improve-healthcare-revenue-recovery/"
        },
        {
         "label": "Denial Management",
@@ -81,7 +81,7 @@
        },
        {
         "label": "30-Day Pilot Program",
-        "href": "/ai-receptionist-pilot-program"
+        "href": "/30-day-bespoke-ai-receptionist-pilot-program/"
        }
       ]
      },
@@ -242,7 +242,7 @@
   ],
   "cta": {
    "label": "Book a Demo",
-   "href": "/book-demo"
+   "href": "/request-a-demo/"
   }
  },
  "footer": {
@@ -256,7 +256,7 @@
   "address": "2005 Prince Ave, Athens, GA 30606",
   "cta": {
    "label": "Book a Free Consultation",
-   "href": "/book-demo"
+   "href": "/request-a-demo/"
   },
   "columns": [
    [
@@ -281,7 +281,7 @@
       },
       {
        "label": "Patient Collections",
-       "href": "/patient-collections"
+       "href": "/patient-collection-solutions-improve-healthcare-revenue-recovery/"
       },
       {
        "label": "Denial Management",
@@ -316,7 +316,7 @@
       },
       {
        "label": "30-Day Pilot Program",
-       "href": "/ai-receptionist-pilot-program"
+       "href": "/30-day-bespoke-ai-receptionist-pilot-program/"
       }
      ]
     },
@@ -400,7 +400,7 @@
       },
       {
        "label": "Book a Demo",
-       "href": "/book-demo"
+       "href": "/request-a-demo/"
       },
       {
        "label": "Pricing",
@@ -476,11 +476,11 @@
  },
  "floating": {
   "label": "Book a Live Demo",
-  "href": "/book-demo"
+  "href": "/request-a-demo/"
  },
  "mobileBar": {
   "callLabel": "Call",
   "ctaLabel": "Book a Demo",
-  "ctaHref": "/book-demo"
+  "ctaHref": "/request-a-demo/"
  }
 }

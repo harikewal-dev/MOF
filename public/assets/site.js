@@ -122,7 +122,7 @@
         if (o.mathAr) o.mathAr.textContent = D + " → " + P.ar + " days";
         if (o.mathPct) o.mathPct.textContent = P.pct.toFixed(1) + "%";
         var bucket = R < 50000 ? "lt50" : R < 150000 ? "50-150" : R < 300000 ? "150-300" : "300plus";
-        o.cta.setAttribute("href", "book-demo.html?plan=" + planKey + "&collections=" + bucket + "#book");
+        o.cta.setAttribute("href", "/request-a-demo/?plan=" + planKey + "&collections=" + bucket + "#book");
         rev.setAttribute("aria-valuetext", money(R) + " per month");
         fee.setAttribute("aria-valuetext", F.toFixed(1) + " percent");
       }

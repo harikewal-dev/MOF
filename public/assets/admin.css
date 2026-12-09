@@ -42,6 +42,7 @@ h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 10px}h3{font-
 .a-badge.published,.a-badge.open,.a-badge.won,.a-badge.hired{background:#DCFCE7;color:#166534}
 .a-badge.pending,.a-badge.reviewing,.a-badge.interview,.a-badge.contacted,.a-badge.booked{background:#FEF3C7;color:#92400E}
 .a-badge.draft,.a-badge.new{background:#E0E7FF;color:#3730A3}
+.a-badge.ok{background:#DCFCE7;color:#166534}.a-badge.warn{background:#FEF3C7;color:#92400E}.a-badge.err{background:#FEE2E2;color:#991B1B}
 .a-badge.closed,.a-badge.lost,.a-badge.rejected,.a-badge.spam{background:#FEE2E2;color:#991B1B}
 .a-badge.ai{background:#FFEDD5;color:#9A3412}.a-badge.wordpress{background:#E0F2FE;color:#075985}
 .a-msg{border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:.9rem}

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const r = await loadJob(slug);
   if (!r) return {};
-  return pageMetadata({ title: `${r.job.title} | Careers at Medical Office Force`, description: r.job.summary || stripTags(r.job.description_html).slice(0, 155), path: `/jobs/${r.job.slug}`, noindex: r.job.status !== "open" });
+  return pageMetadata({ title: `${r.job.title} | Careers at Medical Office Force`, description: r.job.summary || stripTags(r.job.description_html).slice(0, 155), path: `/jobs/${r.job.slug}/`, noindex: r.job.status !== "open" });
 }
 
 export default async function JobPage({ params }) {
@@ -47,7 +47,7 @@ export default async function JobPage({ params }) {
       <section className="page-hero" style={{ paddingBottom: 32 }}>
         <div className="wrap">
           <div className="hero-text">
-            <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/careers">Careers</a></li><li aria-current="page">{job.title}</li></ol></nav>
+            <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/careers/">Careers</a></li><li aria-current="page">{job.title}</li></ol></nav>
             {job.department ? <span className="eyebrow">{job.department}</span> : null}
             <h1>{job.title}</h1>
             <p className="job-tags">
@@ -64,7 +64,7 @@ export default async function JobPage({ params }) {
           <aside className="blog-aside" id="apply">
             <div className="side-card">
               {!open ? (
-                <><h3>This role is closed</h3><p className="muted">See <a href="/careers">current openings</a>.</p></>
+                <><h3>This role is closed</h3><p className="muted">See <a href="/careers/">current openings</a>.</p></>
               ) : job.apply_method === "link" && job.apply_url ? (
                 <><h3>Apply for this role</h3><a className="btn btn-primary btn-block" href={job.apply_url} target="_blank" rel="noopener">Apply now</a></>
               ) : (

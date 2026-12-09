@@ -2,7 +2,7 @@ import { many } from "@/lib/db";
 import { pageMetadata } from "@/lib/content";
 
 export async function generateMetadata() {
-  return pageMetadata({ title: "Careers at Medical Office Force | Remote and Athens, GA Jobs", description: "Open roles at Medical Office Force: care managers, billing, contact center, IT and sales. Remote, hybrid and on-site positions.", path: "/careers" });
+  return pageMetadata({ title: "Careers at Medical Office Force | Remote and Athens, GA Jobs", description: "Open roles at Medical Office Force: care managers, billing, contact center, IT and sales. Remote, hybrid and on-site positions.", path: "/careers/" });
 }
 
 export default async function Careers() {
@@ -31,7 +31,7 @@ export default async function Careers() {
                 {jobs.map((j) => (
                   <article className="job-card" key={j.id}>
                     <div>
-                      <h2><a href={`/jobs/${j.slug}`}>{j.title}</a></h2>
+                      <h2><a href={`/jobs/${j.slug}/`}>{j.title}</a></h2>
                       <p className="job-tags">
                         {j.department ? <span>{j.department}</span> : null}
                         <span>{j.location_type}{j.location ? ` · ${j.location}` : ""}</span>
@@ -39,7 +39,7 @@ export default async function Careers() {
                       </p>
                       {j.summary ? <p className="muted">{j.summary}</p> : null}
                     </div>
-                    <a className="btn btn-primary" href={`/jobs/${j.slug}`}>View and apply</a>
+                    <a className="btn btn-primary" href={`/jobs/${j.slug}/`}>View and apply</a>
                   </article>
                 ))}
               </div>

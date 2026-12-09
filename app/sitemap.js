@@ -1,20 +1,25 @@
 import { many } from "@/lib/db";
 import { siteUrl } from "@/lib/settings";
+import { pageUrl, postUrl, categoryUrl } from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
 
+/** Every public address, in the same trailing-slash form the WordPress site used. */
 export default async function sitemap() {
   const base = siteUrl();
-  const [pages, posts, jobs] = await Promise.all([
+  const [pages, posts, jobs, cats] = await Promise.all([
     many("SELECT slug, updated_at FROM pages WHERE status='published' AND noindex = false AND slug NOT IN ('404','thank-you')"),
     many("SELECT slug, updated_at FROM posts WHERE status='published' AND (published_at IS NULL OR published_at <= now())"),
     many("SELECT slug, updated_at FROM jobs WHERE status='open'"),
+    many("SELECT c AS name, max(updated_at) AS updated_at FROM posts, unnest(categories) c WHERE status='published' GROUP BY c"),
   ]);
+  const pageSlugs = new Set(pages.map((p) => p.slug));
   return [
-    ...pages.map((p) => ({ url: p.slug === "home" ? base : `${base}/${p.slug}`, lastModified: p.updated_at, priority: p.slug === "home" ? 1 : 0.7 })),
-    { url: `${base}/blog`, lastModified: new Date(), priority: 0.6 },
-    ...posts.map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: p.updated_at, priority: 0.5 })),
-    { url: `${base}/careers`, lastModified: new Date(), priority: 0.4 },
-    ...jobs.map((j) => ({ url: `${base}/jobs/${j.slug}`, lastModified: j.updated_at, priority: 0.4 })),
+    ...pages.map((p) => ({ url: base + pageUrl(p.slug), lastModified: p.updated_at, priority: p.slug === "home" ? 1 : 0.7 })),
+    ...(pageSlugs.has("blog") ? [] : [{ url: `${base}/blog/`, lastModified: new Date(), priority: 0.6 }]),
+    ...(pageSlugs.has("careers") ? [] : [{ url: `${base}/careers/`, lastModified: new Date(), priority: 0.4 }]),
+    ...posts.filter((p) => !pageSlugs.has(p.slug)).map((p) => ({ url: base + postUrl(p.slug), lastModified: p.updated_at, priority: 0.5 })),
+    ...cats.map((c) => ({ url: base + categoryUrl(c.name), lastModified: c.updated_at, priority: 0.3 })),
+    ...jobs.map((j) => ({ url: `${base}/jobs/${j.slug}/`, lastModified: j.updated_at, priority: 0.4 })),
   ];
 }

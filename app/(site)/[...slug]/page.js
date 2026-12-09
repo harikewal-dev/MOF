@@ -1,8 +1,11 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import CmsPage from "@/components/site/CmsPage";
+import BlogPostView, { loadPost, postMetadata } from "@/components/site/BlogPostView";
 import { getPage, pageMetadata, findRedirect } from "@/lib/content";
 import { getUser } from "@/lib/auth";
+import { pageUrl } from "@/lib/urls";
 
+/** /<slug>/ is a page or, as on the old WordPress site, a blog post. Pages win if both exist. */
 async function load(slugParts) {
   const path = slugParts.map(decodeURIComponent).join("/");
   const slug = path;
@@ -10,23 +13,27 @@ async function load(slugParts) {
     const page = await getPage(slug);
     if (page && page.status === "published") return { page };
     if (page && page.status === "draft" && (await getUser())) return { page };
+    const post = await loadPost(slug);
+    if (post) return { post };
   }
   return { path };
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const { page } = await load(slug);
+  const { page, post } = await load(slug);
+  if (post) return postMetadata(post);
   if (!page) return {};
-  return pageMetadata({ title: page.meta_title || page.title, description: page.meta_description, path: "/" + page.slug, noindex: page.noindex || page.status !== "published" });
+  return pageMetadata({ title: page.meta_title || page.title, description: page.meta_description, path: pageUrl(page.slug), noindex: page.noindex || page.status !== "published" });
 }
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const { page, path } = await load(slug);
+  const { page, post, path } = await load(slug);
   if (page) return <CmsPage page={page} />;
+  if (post) return <BlogPostView r={post} />;
   const r = await findRedirect(path);
   if (r) (r.code === 302 ? redirect : permanentRedirect)(r.destination);
-  if (path.endsWith(".html")) permanentRedirect("/" + path.replace(/\.html$/, "").replace(/^index$/, ""));
+  if (path.endsWith(".html")) permanentRedirect(pageUrl(path.replace(/\.html$/, "").replace(/^index$/, "")));
   notFound();
 }

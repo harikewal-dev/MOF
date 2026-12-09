@@ -1,3 +1,4 @@
+import { withSlash } from "@/lib/urls";
 import { PhoneIcon, MailIcon, PinIcon, CalendarIcon } from "./Icons";
 
 function Group({ g }) {
@@ -6,7 +7,7 @@ function Group({ g }) {
       <h3 className="f-title">{g.title}</h3>
       <ul className="f-list">
         {(g.links || []).map((l, i) => (
-          <li key={i}><a href={l.href} rel={/^https?:/.test(l.href) ? "noopener" : undefined}>{l.label}</a></li>
+          <li key={i}><a href={withSlash(l.href)} rel={/^https?:/.test(l.href) ? "noopener" : undefined}>{l.label}</a></li>
         ))}
       </ul>
     </div>
@@ -34,7 +35,7 @@ export default function Footer({ nav }) {
                 {t.email ? <li><span className="f-ico"><MailIcon /></span><span><a href={`mailto:${t.email}`}>{t.email}</a></span></li> : null}
                 {f.address ? <li><span className="f-ico"><PinIcon /></span><span>{f.address}</span></li> : null}
               </ul>
-              {f.cta?.href ? <a className="btn btn-primary" href={f.cta.href}>{f.cta.label}</a> : null}
+              {f.cta?.href ? <a className="btn btn-primary" href={withSlash(f.cta.href)}>{f.cta.label}</a> : null}
             </div>
           </div>
           <div className="f-links">
@@ -45,17 +46,17 @@ export default function Footer({ nav }) {
             )}
           </div>
           <div className="f-bottom">
-            <ul className="f-legal">{(f.legal || []).map((l, i) => <li key={i}><a href={l.href}>{l.label}</a></li>)}</ul>
+            <ul className="f-legal">{(f.legal || []).map((l, i) => <li key={i}><a href={withSlash(l.href)}>{l.label}</a></li>)}</ul>
             <p className="f-copy">&copy; {year} {f.copyright}</p>
           </div>
         </div>
       </footer>
       {nav.floating?.href ? (
-        <div className="float-demo"><a className="btn btn-primary" href={nav.floating.href}><CalendarIcon /> {nav.floating.label}</a></div>
+        <div className="float-demo"><a className="btn btn-primary" href={withSlash(nav.floating.href)}><CalendarIcon /> {nav.floating.label}</a></div>
       ) : null}
       <div className="mobile-bar">
         <a className="btn btn-ghost" href={t.phoneHref || `tel:${t.phone}`}><PhoneIcon size={18} /> {nav.mobileBar?.callLabel || "Call"}</a>
-        <a className="btn btn-primary" href={nav.mobileBar?.ctaHref || "/book-demo"}>{nav.mobileBar?.ctaLabel || "Book a Demo"}</a>
+        <a className="btn btn-primary" href={withSlash(nav.mobileBar?.ctaHref || "/request-a-demo/")}>{nav.mobileBar?.ctaLabel || "Book a Demo"}</a>
       </div>
     </>
   );

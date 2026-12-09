@@ -7,7 +7,7 @@ const QUICK = [
   "Make the text simpler and easier to read",
   "Tighten the hero: shorter headline and one-sentence lead",
   "Add three FAQ questions practice owners ask about this service",
-  "Add a call-to-action section at the end linking to /book-demo",
+  "Add a call-to-action section at the end linking to /request-a-demo/",
   "Fix spacing and alignment so cards line up evenly",
 ];
 

@@ -26,7 +26,7 @@ Return ONLY a JSON object with these keys:
  "body_markdown": "the full article in Markdown"}
 
 Body rules: start with a 2-3 sentence answer to the reader's main question; use ## and ### headings; short paragraphs; bullet lists where useful;
-a short FAQ section with 3 questions (### per question); end with a one-paragraph call to action to book a free consultation at /book-demo.
+a short FAQ section with 3 questions (### per question); end with a one-paragraph call to action to book a free consultation at /request-a-demo/.
 Do not include the title as a heading in body_markdown.`;
   const { text, model } = await callClaude({ system: BRAND_RULES, prompt, maxTokens: 12000 });
   const out = extractJson(text);

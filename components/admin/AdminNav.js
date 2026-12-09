@@ -6,11 +6,11 @@ const LINKS = [
   ["Content", [["/admin/pages", "Pages"], ["/admin/posts", "Blog posts"], ["/admin/posts/new", "✦ New post (AI or manual)"], ["/admin/navigation", "Header & footer"]]],
   ["Careers", [["/admin/jobs", "Job postings"], ["/admin/applications", "Applications"]]],
   ["Leads", [["/admin/leads", "Demo requests"]]],
-  ["Site", [["/admin/redirects", "Redirects"], ["/admin/import", "Import from WordPress"], ["/admin/settings", "Settings & Claude AI"], ["/admin/users", "Users"]]],
+  ["Site", [["/admin/seo-migration", "SEO migration check"], ["/admin/redirects", "Redirects"], ["/admin/import", "Import from WordPress"], ["/admin/settings", "Settings & Claude AI"], ["/admin/users", "Users"]]],
 ];
 
 export default function AdminNav({ user }) {
-  const path = usePathname();
+  const path = (usePathname() || "/").replace(/(.)\/$/, "$1");
   async function logout() {
     await fetch("/api/admin/auth/logout", { method: "POST", headers: { "x-mof-admin": "1" } });
     window.location.href = "/admin/login";
