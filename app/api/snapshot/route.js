@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  * page runs in a sandbox, so the imported site's code can never act on the dashboard.
  */
 const PREVIEW_CSP = "sandbox allow-forms allow-popups allow-popups-to-escape-sandbox; script-src 'none'; object-src 'none'; base-uri 'none'";
-const PREVIEW_STYLE = `<style id="mof-preview">.elementor-invisible{visibility:visible!important;opacity:1!important}[data-mof-hide-preview]{display:none!important}</style>`;
+const PREVIEW_STYLE = `<style id="mof-preview">.elementor-invisible,.wow{visibility:visible!important;opacity:1!important}.wpr-grid,.wpr-grid-item,.eael-post-grid,[data-aos]{opacity:1!important;transform:none!important}[data-mof-hide-preview]{display:none!important}</style>`;
 const previewBar = (name) => `<div style="position:sticky;top:0;z-index:2147483647;background:#111827;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Preview of <b>${name.replace(/[<>&]/g, "")}</b> (scripts are off in preview). <a style="color:#93c5fd" href="/api/admin/sites/preview?id=0" target="_top">Back to the dashboard site</a></div>`;
 
 function html(body, status = 200, extra = {}) {
