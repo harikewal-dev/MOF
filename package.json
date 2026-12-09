@@ -10,7 +10,8 @@
     "db:seed": "node scripts/seed.mjs",
     "setup": "node scripts/migrate.mjs && node scripts/seed.mjs",
     "build:app": "next build",
-    "start:aws": "node scripts/migrate.mjs && node scripts/seed.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}"
+    "start:aws": "node scripts/migrate.mjs && node scripts/seed.mjs && next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "move-files": "node scripts/move-files-to-s3.mjs"
   },
   "engines": {
     "node": ">=20"

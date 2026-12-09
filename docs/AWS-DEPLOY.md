@@ -95,7 +95,7 @@ Not set in production: `BLOB_READ_WRITE_TOKEN`, `VERCEL_API_TOKEN`, `ANTHROPIC_A
 7. **ALB**: HTTP→HTTPS redirect; HTTPS listener with the certificate for `medicalofficeforce.com` + `www`; WAF web ACL attached; access logs to S3.
 8. **Bedrock**: request access to the Claude model in the region; set `BEDROCK_MODEL_ID`.
 9. **DNS**: point `www.medicalofficeforce.com` and `sites.medicalofficeforce.com` to the ALB (Route 53 alias).
-10. **Move the data**: `pg_dump` from the staging database → `pg_restore` into RDS; copy files with the importer or `aws s3 sync`.
+10. **Move the data**: `pg_dump` from the staging database → `pg_restore` into RDS; then `npm run move-files` (dry run) and `npm run move-files -- --apply`: copies every file from Vercel Blob to S3 (CVs to the private area) and switches the links in the database.
 11. Sign in, open **Settings → Hosting**: it should show AWS as ready. Connect client domains from **Websites**.
 
 ## HIPAA checklist for this platform
