@@ -57,6 +57,8 @@ export async function GET(request) {
   function finish(doc, status, noindex) {
     let out = String(doc);
     if (preview) {
+      // The sandboxed preview has no origin, so the browser sends it no cookies: its files are asked for by site number instead.
+      out = out.replace(/(^|["'(\s,=])\/(wp-content|wp-includes)\//g, `$1/api/site-asset/${site.id}/$2/`);
       out = out.replace(/<head([^>]*)>/i, `<head$1>${PREVIEW_STYLE}`).replace(/<body([^>]*)>/i, `<body$1>${previewBar(site.name)}`);
       return html(out, status, { noindex: true, headers: { "content-security-policy": PREVIEW_CSP, "cache-control": "private, no-store" } });
     }
