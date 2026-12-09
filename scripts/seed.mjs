@@ -24,7 +24,7 @@ let added = 0;
 for (const p of pages) {
   const r = await db.query(
     `INSERT INTO pages (slug, title, meta_title, meta_description, html, status, noindex, source)
-     VALUES ($1,$2,$2,$3,$4,'published',$5,'template') ON CONFLICT (slug) DO NOTHING`,
+     VALUES ($1,$2,$2,$3,$4,'published',$5,'template') ON CONFLICT (site_id, slug) DO NOTHING`,
     [p.slug, p.title, p.meta_description || "", p.html, !!p.noindex]
   );
   added += r.rowCount;
@@ -43,7 +43,7 @@ const redirects = [
   ["/lena-ai-voice-receptionist", "/ai-voice-agent-for-healthcare/"],
 ];
 let r = 0;
-for (const [s, d] of redirects) r += (await db.query("INSERT INTO redirects (source, destination) VALUES ($1,$2) ON CONFLICT (source) DO NOTHING", [s, d])).rowCount;
+for (const [s, d] of redirects) r += (await db.query("INSERT INTO redirects (source, destination) VALUES ($1,$2) ON CONFLICT (site_id, source) DO NOTHING", [s, d])).rowCount;
 console.log(`[seed] redirects: ${r} added.`);
 
 // Tracking codes and verification tags copied from the WordPress site (filled once, only where empty).
@@ -61,28 +61,28 @@ const LIVE_TRACKING = {
 <vapi-widget position="bottom-left" public-key="f1ca3f90-d99f-4a18-82e5-fded027e73ca" assistant-id="7ecd3790-7e56-46a1-9b61-fab5797ec906" mode="voice" theme='{"primaryColor":"#2563eb", "font":"Poppins"}' main-label="Talk to MOF AI" empty-voice-message="Medical Office Force is a digital health services provider specializing in Remote Patient Monitoring, Chronic Care Management, AI Reception and Revenue Cycle Management."></vapi-widget>`,
 };
 {
-  const row = (await db.query("SELECT value FROM settings WHERE key = 'tracking'")).rows[0];
+  const row = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'tracking'")).rows[0];
   const cur = row?.value || {};
   if (!cur.wpImported) {
     const next = { ...cur, wpImported: true };
     for (const [k, v] of Object.entries(LIVE_TRACKING)) if (!cur[k]) next[k] = v;
-    await db.query("INSERT INTO settings (key, value) VALUES ('tracking', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(next)]);
+    await db.query("INSERT INTO settings (key, value) VALUES ('tracking', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(next)]);
     console.log("[seed] tracking codes from the WordPress site filled in.");
   }
   // The "Talk to MOF AI" widget moves to the bottom-left, so it does not cover the Daisy widget (bottom-right).
-  const now = (await db.query("SELECT value FROM settings WHERE key = 'tracking'")).rows[0]?.value || {};
+  const now = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'tracking'")).rows[0]?.value || {};
   if (!now.vapiMovedLeft && /<vapi-widget(?![^>]*\sposition=)/.test(now.bodyHtml || "")) {
     const bodyHtml = now.bodyHtml.replace(/<vapi-widget(?![^>]*\sposition=)/, '<vapi-widget position="bottom-left"');
-    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE key = 'tracking'", [JSON.stringify({ ...now, bodyHtml, vapiMovedLeft: true })]);
+    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE site_id = 1 AND key = 'tracking'", [JSON.stringify({ ...now, bodyHtml, vapiMovedLeft: true })]);
   }
 }
 
 // The floating "Book a Live Demo" button (desktop, under Talk to Daisy) is removed; an empty link hides it.
 {
-  const row = (await db.query("SELECT value FROM settings WHERE key = 'navigation'")).rows[0];
+  const row = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'navigation'")).rows[0];
   if (row?.value && !row.value.floatingRemoved) {
     const next = { ...row.value, floating: { ...(row.value.floating || {}), href: "" }, floatingRemoved: true };
-    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE key = 'navigation'", [JSON.stringify(next)]);
+    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE site_id = 1 AND key = 'navigation'", [JSON.stringify(next)]);
     console.log("[seed] floating Book a Live Demo button removed.");
   }
 }
@@ -104,22 +104,22 @@ function insertProof(html, focus) {
   return html + marker;
 }
 {
-  const flag = (await db.query("SELECT value FROM settings WHERE key = 'proof_setup'")).rows[0]?.value;
+  const flag = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'proof_setup'")).rows[0]?.value;
   if (!flag?.pages) {
     let n = 0;
     for (const [slug, focus] of Object.entries(PROOF_PAGES)) {
-      const row = (await db.query("SELECT id, html FROM pages WHERE slug = $1", [slug])).rows[0];
+      const row = (await db.query("SELECT id, html FROM pages WHERE site_id = 1 AND slug = $1", [slug])).rows[0];
       if (!row) continue;
       const html = insertProof(row.html, focus);
       if (html !== row.html) { await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]); n++; }
     }
-    await db.query("INSERT INTO settings (key, value) VALUES ('proof_setup', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ ...(flag || {}), pages: true })]);
+    await db.query("INSERT INTO settings (key, value) VALUES ('proof_setup', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ ...(flag || {}), pages: true })]);
     console.log(`[seed] testimonials section added to ${n} pages.`);
   }
   // Copy testimonial photos into this site's storage (the WordPress and LinkedIn copies will disappear).
   if (!flag?.photos && process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import("@vercel/blob");
-    const stored = (await db.query("SELECT value FROM settings WHERE key = 'proof'")).rows[0]?.value;
+    const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'proof'")).rows[0]?.value;
     const proof = stored || JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../content/proof.json", import.meta.url), "utf8"));
     if (proof?.testimonials) {
       for (const t of proof.testimonials) {
@@ -135,8 +135,8 @@ function insertProof(html, focus) {
           t.photo = blob.url;
         } catch {}
       }
-      await db.query("INSERT INTO settings (key, value) VALUES ('proof', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(proof)]);
-      await db.query("UPDATE settings SET value = value || '{\"photos\": true}'::jsonb WHERE key = 'proof_setup'");
+      await db.query("INSERT INTO settings (key, value) VALUES ('proof', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(proof)]);
+      await db.query("UPDATE settings SET value = value || '{\"photos\": true}'::jsonb WHERE site_id = 1 AND key = 'proof_setup'");
       console.log("[seed] testimonial photos copied to file storage.");
     }
   }

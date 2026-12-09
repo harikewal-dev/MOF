@@ -1,4 +1,5 @@
-import { isNoindex, siteUrl } from "@/lib/settings";
+import { isNoindex } from "@/lib/settings";
+import { siteUrl } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +8,6 @@ export default async function robots() {
   if (blocked) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }],
-    sitemap: `${siteUrl()}/sitemap.xml`,
+    sitemap: `${await siteUrl()}/sitemap.xml`,
   };
 }

@@ -80,3 +80,10 @@ h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 10px}h3{font-
 .a-minfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-minfo .a-muted{font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-mact{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 12px;margin-top:auto}
+/* Site switcher */
+.a-site{margin:0 12px 10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08)}
+.a-site label{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:4px}
+.a-site select{width:100%;padding:7px 8px;border-radius:8px;border:0;font:inherit;font-weight:600;color:#0F172A;background:#fff}
+.a-site-one{color:#fff;font-weight:600}
+.a-site small{display:block;margin-top:4px;color:#94A3B8;font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-code{width:100%;min-height:260px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;padding:10px;border:1px solid #CBD5E1;border-radius:8px;tab-size:2}

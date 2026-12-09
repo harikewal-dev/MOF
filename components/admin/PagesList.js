@@ -1,4 +1,5 @@
 "use client";
+import { viewUrl } from "./siteLink";
 import { useEffect, useState } from "react";
 import { api, fmtDate } from "./api";
 import { Badge, Msg, useMsg } from "./ui";
@@ -24,7 +25,7 @@ export default function PagesList() {
           {list.map((p) => (
             <tr key={p.id}>
               <td><a href={`/admin/pages/${p.id}`}><b>{p.title}</b></a></td>
-              <td><a href={p.slug === "home" ? "/" : `/${p.slug}`} target="_blank" rel="noopener">{p.slug === "home" ? "/" : `/${p.slug}`}</a></td>
+              <td><a href={viewUrl(p.slug === "home" ? "/" : `/${p.slug}/`)} target="_blank" rel="noopener">{p.slug === "home" ? "/" : `/${p.slug}/`}</a></td>
               <td><Badge v={p.status} /> {p.noindex ? <span className="a-badge">noindex</span> : null} {p.source === "wordpress" ? <Badge v="wordpress" /> : null}</td>
               <td className="a-muted">{fmtDate(p.updated_at)}{p.updated_by ? ` · ${p.updated_by}` : ""}</td>
             </tr>

@@ -1,21 +1,23 @@
 import { many, one } from "@/lib/db";
-import { getUser } from "@/lib/auth";
+import { getUser, adminSite, isTeam } from "@/lib/auth";
 import { getAIConfig } from "@/lib/claude";
 import { getSetting } from "@/lib/settings";
 import { blobEnabled } from "@/lib/blob";
 
 export default async function Overview() {
   const user = await getUser();
+  const site = await adminSite(user);
+  const S = [site.id];
   const [posts, jobs, leads, apps, pages, recentLeads, pending, ai, tracking] = await Promise.all([
-    many("SELECT status, count(*)::int AS n FROM posts GROUP BY status"),
-    one("SELECT count(*) FILTER (WHERE status='open')::int AS open, count(*)::int AS total FROM jobs"),
-    one("SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS month, count(*) FILTER (WHERE status='new')::int AS fresh FROM leads"),
-    one("SELECT count(*) FILTER (WHERE status='new')::int AS fresh, count(*)::int AS total FROM job_applications"),
-    one("SELECT count(*)::int AS total FROM pages"),
-    many("SELECT id, name, practice, service, created_at FROM leads ORDER BY created_at DESC LIMIT 5"),
-    many("SELECT id, title, updated_at, source FROM posts WHERE status='pending' ORDER BY updated_at DESC LIMIT 5"),
+    many("SELECT status, count(*)::int AS n FROM posts WHERE site_id = $1 GROUP BY status", S),
+    one("SELECT count(*) FILTER (WHERE status='open')::int AS open, count(*)::int AS total FROM jobs WHERE site_id = $1", S),
+    one("SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS month, count(*) FILTER (WHERE status='new')::int AS fresh FROM leads WHERE site_id = $1", S),
+    one("SELECT count(*) FILTER (WHERE status='new')::int AS fresh, count(*)::int AS total FROM job_applications WHERE site_id = $1", S),
+    one("SELECT count(*)::int AS total FROM pages WHERE site_id = $1", S),
+    many("SELECT id, name, practice, service, created_at FROM leads WHERE site_id = $1 ORDER BY created_at DESC LIMIT 5", S),
+    many("SELECT id, title, updated_at, source FROM posts WHERE site_id = $1 AND status='pending' ORDER BY updated_at DESC LIMIT 5", S),
     getAIConfig(),
-    getSetting("tracking"),
+    getSetting("tracking", site.id),
   ]);
   const ps = Object.fromEntries(posts.map((p) => [p.status, p.n]));
   const checks = [
@@ -25,11 +27,11 @@ export default async function Overview() {
     [!!tracking.gtmId || !!tracking.ga4Id, "Analytics (GTM or GA4) set up", "/admin/settings"],
     [!!tracking.googleVerification, "Google Search Console verification tag", "/admin/settings"],
     [blobEnabled(), "Vercel Blob connected for image uploads", "/admin/settings"],
-    [process.env.SITE_INDEXABLE === "true", "Site open to search engines (launch day only)", "/admin/settings"],
-  ];
+    [site.is_default ? process.env.SITE_INDEXABLE === "true" : site.status === "live" && site.domains?.length > 0, site.is_default ? "Site open to search engines (launch day only)" : "Site live on its own domain", isTeam(user) ? "/admin/sites" : "/admin/settings"],
+  ].filter(([, label]) => site.is_default || !/Blog posts imported|Job postings/.test(label));
   return (
     <>
-      <div className="a-head"><div><h1>Welcome, {user.name || user.email}</h1><p>Everything on the website, in one place.</p></div>
+      <div className="a-head"><div><h1>Welcome, {user.name || user.email}</h1><p>Everything on <b>{site.name}</b>, in one place.</p></div>
         <div className="a-row"><a className="a-btn ai" href="/admin/posts/new">✦ Write a post with Claude</a><a className="a-btn" href="/admin/pages">Edit a page</a></div></div>
       <div className="a-grid a-g4">
         <a className="a-card" href="/admin/leads" style={{ textDecoration: "none", color: "inherit" }}><div className="a-stat">{leads.month}</div><div className="a-stat-l">Demo requests, last 30 days ({leads.fresh} new)</div></a>

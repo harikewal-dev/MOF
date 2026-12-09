@@ -1,11 +1,16 @@
-import { requireApiUser, hashPassword, HttpError } from "@/lib/auth";
+import { requireTeam, hashPassword, HttpError } from "@/lib/auth";
+import { cleanSiteIds } from "@/lib/users";
 import { handler, json, body } from "@/lib/api";
 import { one, query } from "@/lib/db";
 
 export const PUT = handler(async (request, { params }) => {
-  const me = await requireApiUser(request, "admin");
+  const me = await requireTeam(request, "admin");
   const { id } = await params;
   const b = await body(request);
+  if (b.siteIds !== undefined) {
+    if (Number(id) === me.id && b.siteIds !== null) throw new HttpError(400, "You cannot limit your own access.");
+    await query("UPDATE users SET site_ids = $2 WHERE id = $1", [id, await cleanSiteIds(b.siteIds)]);
+  }
   if (b.role) {
     if (!["admin", "publisher", "editor"].includes(b.role)) throw new HttpError(400, "Unknown role.");
     if (Number(id) === me.id && b.role !== "admin") throw new HttpError(400, "You cannot remove your own admin role.");
@@ -20,10 +25,10 @@ export const PUT = handler(async (request, { params }) => {
 });
 
 export const DELETE = handler(async (request, { params }) => {
-  const me = await requireApiUser(request, "admin");
+  const me = await requireTeam(request, "admin");
   const { id } = await params;
   if (Number(id) === me.id) throw new HttpError(400, "You cannot delete your own account.");
-  const admins = await one("SELECT count(*)::int AS n FROM users WHERE role = 'admin' AND id <> $1", [id]);
+  const admins = await one("SELECT count(*)::int AS n FROM users WHERE role = 'admin' AND site_ids IS NULL AND id <> $1", [id]);
   if (!admins.n) throw new HttpError(400, "Keep at least one admin.");
   await query("DELETE FROM users WHERE id = $1", [id]);
   return json({ ok: true });

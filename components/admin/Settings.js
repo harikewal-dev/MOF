@@ -4,11 +4,17 @@ import { api } from "./api";
 import { Field, Msg, useMsg, Tabs } from "./ui";
 
 export default function Settings() {
-  const [tab, setTab] = useState("ai");
+  const [ctx, setCtx] = useState(null);
+  const [tab, setTab] = useState("");
+  useEffect(() => { api("design").then((d) => { setCtx(d); setTab(d.canEditCode ? "ai" : "tracking"); }).catch(() => { setCtx({ canEditCode: false, site: {} }); setTab("tracking"); }); }, []);
+  if (!ctx) return <p>Loading…</p>;
+  const team = ctx.canEditCode;
+  const mofLook = ctx.site?.mode !== "custom";
+  const tabs = [team && ["ai", "Claude AI"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
-      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["guide", "Welcome guide"], ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
+      <Tabs value={tab} onChange={setTab} tabs={tabs} />
       {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );

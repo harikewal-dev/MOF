@@ -6,20 +6,12 @@ import DaisyWidget from "./DaisyWidget";
 import WelcomeGuide from "./WelcomeGuide";
 import { getSetting } from "@/lib/settings";
 import { getNavigation, getTracking } from "@/lib/content";
-import { siteUrl } from "@/lib/settings";
+import { siteUrl } from "@/lib/content";
+import { currentSite, siteIndexable } from "@/lib/site";
+import CustomShell from "./CustomShell";
 
-export default async function SiteShell({ children }) {
-  const [nav, tracking, guide] = await Promise.all([getNavigation(), getTracking(), getSetting("guide").catch(() => null)]);
-  // Analytics and ad tags run only on the live site (SITE_INDEXABLE=true), so staging visits are not counted.
-  const live = process.env.SITE_INDEXABLE === "true";
-  const tags = live || tracking.testOnStaging;
-  // Google consent mode, as on the WordPress site: cookies are denied until CookieYes records the visitor's choice.
-  // Inline in the HTML so it runs before Google's tags load.
-  const consent = tags && tracking.consentMode !== false
-    ? "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=window.gtag||gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});"
-    : "";
-  const base = siteUrl();
-  const org = {
+/** Medical Office Force company details for Google (as on the WordPress site). */
+const MOF_ORG = (base, nav) => ({
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": base + "/#organization",
@@ -39,8 +31,25 @@ export default async function SiteShell({ children }) {
       "https://www.linkedin.com/company/medical-office-force-llc/",
     ],
     contactPoint: { "@type": "ContactPoint", telephone: "+1-877-581-8810", contactType: "Customer Support", areaServed: "US", availableLanguage: "English" },
-  };
-  const website = { "@context": "https://schema.org", "@type": "WebSite", "@id": base + "/#website", url: base + "/", name: "Medical Office Force", publisher: { "@id": base + "/#organization" }, inLanguage: "en-US" };
+  });
+
+export default async function SiteShell({ children }) {
+  const site = await currentSite();
+  // Sites with their own design get their own header, footer and stylesheet.
+  if (site.theme?.mode === "custom") return <CustomShell site={site}>{children}</CustomShell>;
+  const [nav, tracking, guide] = await Promise.all([getNavigation(), getTracking(), getSetting("guide").catch(() => null)]);
+  // Analytics and ad tags run only on the live site, so staging and preview visits are not counted.
+  const live = siteIndexable(site);
+  // Never in a dashboard preview of another site, so that site's code can't run on the dashboard address.
+  const tags = !site.previewing && (live || tracking.testOnStaging);
+  // Google consent mode, as on the WordPress site: cookies are denied until CookieYes records the visitor's choice.
+  // Inline in the HTML so it runs before Google's tags load.
+  const consent = tags && tracking.consentMode !== false
+    ? "window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=window.gtag||gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});"
+    : "";
+  const base = await siteUrl();
+  const org = site.is_default ? MOF_ORG(base, nav) : { "@context": "https://schema.org", "@type": "Organization", "@id": base + "/#organization", name: site.name, url: base + "/" };
+  const website = { "@context": "https://schema.org", "@type": "WebSite", "@id": base + "/#website", url: base + "/", name: site.name, publisher: { "@id": base + "/#organization" }, inLanguage: "en-US" };
 
   return (
     <>
@@ -55,6 +64,7 @@ export default async function SiteShell({ children }) {
       {tracking.bingVerification ? <meta name="msvalidate.01" content={tracking.bingVerification} /> : null}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
+      {site.previewing ? <div className="site-preview-bar" style={{ position: "sticky", top: 0, zIndex: 1000, background: "#111827", color: "#fff", fontSize: 14, padding: "8px 16px", textAlign: "center" }}>Preview of <b>{site.name}</b>. Only signed-in team members see this. <a style={{ color: "#93c5fd" }} href="/api/admin/sites/preview?id=0">Back to Medical Office Force</a></div> : null}
       <Header nav={nav} />
       {children}
       <Footer nav={nav} />

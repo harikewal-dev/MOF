@@ -1,4 +1,5 @@
 "use client";
+import { viewUrl } from "./siteLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { marked } from "marked";
 import { api, fmtDate } from "./api";
@@ -96,7 +97,7 @@ export default function PostEditor({ id, canPublish }) {
     <>
       <div className="a-head">
         <div><a href="/admin/posts">← Blog posts</a><h1>{p.title || "Untitled"}</h1>
-          <p><Badge v={p.status} /> {p.source !== "manual" ? <Badge v={p.source} /> : null} · /blog/{p.slug} · updated {fmtDate(p.updated_at)}  · <a href={`/blog/${p.slug}`} target="_blank" rel="noopener">{p.status === "published" ? "View live" : "Preview"}</a></p></div>
+          <p><Badge v={p.status} /> {p.source !== "manual" ? <Badge v={p.source} /> : null} · /{p.slug}/ · updated {fmtDate(p.updated_at)}  · <a href={viewUrl(`/${p.slug}/`)} target="_blank" rel="noopener">{p.status === "published" ? "View live" : "Preview"}</a></p></div>
         <div className="a-row">{dirty ? <span className="a-badge pending">Unsaved changes</span> : null}<button className="a-btn" disabled={!!busy} onClick={() => act("save")}>{busy === "save" ? "Saving…" : "Save"}</button></div>
       </div>
       <Msg msg={msg} />

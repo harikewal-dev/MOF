@@ -71,3 +71,15 @@ npm run dev                  # http://localhost:3000 and /admin
 ## monday.com CRM
 
 Dashboard → Settings → **monday.com CRM**: paste an API token (monday.com → profile picture → Developers → My access tokens) and the board ID (the number after `/boards/` in the board's address). Columns are matched by name: Email, Phone, Practice, Service, Specialty, Monthly collections, Providers, Current billing, Billing plan, Role, Preferred time, Challenges, Notes, Source page, Date received, Status. Use **Check board** to see the matching and **Send a test lead** before saving. Failed sends can be retried from Demo requests.
+
+## Multiple websites
+
+One dashboard runs several websites. Medical Office Force is site 1 (the main site); its addresses and content are unchanged.
+
+- **Sites** (MOF team only): create a site with its own design, the MOF design, or a copy of the MOF pages; set its domains and status (draft → live → archived).
+- Each site has its own pages, blog, jobs, leads, files, redirects, testimonials and settings (tracking, monday.com board, search engines). The Claude connection is shared.
+- The public site is chosen by the address it is opened on. Unknown addresses (vercel.app, localhost) show MOF. `/admin` on a client domain redirects to the MOF dashboard.
+- **Preview** shows a draft site on the dashboard address to signed-in users with access. Tracking and code snippets never run in a preview.
+- **Design** (sites with their own design): stylesheet, header and footer HTML, fonts, favicon. Code snippets are for the MOF team only.
+- **Users**: team members (all sites) or client logins limited to chosen sites. Client admins manage their own site only; they can't see other sites, users or the Claude connection.
+- Going live: add the domain on the site, add it in Vercel → Project → Domains, set the DNS records at the registrar, then set the site to Live.

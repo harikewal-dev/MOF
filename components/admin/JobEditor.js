@@ -1,4 +1,5 @@
 "use client";
+import { viewUrl } from "./siteLink";
 import { useEffect, useState } from "react";
 import { marked } from "marked";
 import { api, fmtDate } from "./api";
@@ -36,7 +37,7 @@ export default function JobEditor({ id, canPublish }) {
   return (
     <>
       <div className="a-head">
-        <div><a href="/admin/jobs">← Job postings</a><h1>{j.title}</h1><p><Badge v={j.status} /> · /jobs/{j.slug} · updated {fmtDate(j.updated_at)} · <a href={`/jobs/${j.slug}`} target="_blank" rel="noopener">{j.status === "open" ? "View live" : "Preview"}</a></p></div>
+        <div><a href="/admin/jobs">← Job postings</a><h1>{j.title}</h1><p><Badge v={j.status} /> · /jobs/{j.slug} · updated {fmtDate(j.updated_at)} · <a href={viewUrl(`/jobs/${j.slug}/`)} target="_blank" rel="noopener">{j.status === "open" ? "View live" : "Preview"}</a></p></div>
         <div className="a-row">
           <button className="a-btn" disabled={busy} onClick={() => save()}>Save</button>
           {canPublish && j.status !== "open" ? <button className="a-btn green" disabled={busy} onClick={() => save("open")}>Open role (publish)</button> : null}

@@ -1,11 +1,12 @@
 import { one, many } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { pageMetadata, formatDate } from "@/lib/content";
-import { siteUrl } from "@/lib/settings";
+import { siteUrl } from "@/lib/content";
+import { currentSiteId, currentSite } from "@/lib/site";
 import { postUrl, categoryUrl, slashLinks, pageUrl } from "@/lib/urls";
 
 export async function loadPost(slug) {
-  const post = await one("SELECT * FROM posts WHERE slug = $1", [slug]);
+  const post = await one("SELECT * FROM posts WHERE site_id = $1 AND slug = $2", [await currentSiteId(), slug]);
   if (!post) return null;
   if (post.status === "published" && (!post.published_at || new Date(post.published_at) <= new Date())) return { post, preview: false };
   if (await getUser()) return { post, preview: true };
@@ -14,19 +15,23 @@ export async function loadPost(slug) {
 
 export async function postMetadata(r) {
   const p = r.post;
-  return pageMetadata({ title: p.meta_title || `${p.title} | Medical Office Force`, description: p.meta_description || p.excerpt, path: postUrl(p.slug), image: p.featured_image || undefined, type: "article", noindex: r.preview });
+  return pageMetadata({ title: p.meta_title || `${p.title} | ${(await currentSite()).name}`, description: p.meta_description || p.excerpt, path: postUrl(p.slug), image: p.featured_image || undefined, type: "article", noindex: r.preview });
 }
 
 export default async function BlogPostView({ r }) {
   const { post, preview } = r;
-  const url = `${siteUrl()}${postUrl(post.slug)}`;
+  const base = await siteUrl();
+  const site = await currentSite();
+  const sid = post.site_id;
+  const org = site.name;
+  const url = `${base}${postUrl(post.slug)}`;
   const [newer, older] = await Promise.all([
-    one("SELECT slug, title FROM posts WHERE status='published' AND published_at > $1 ORDER BY published_at ASC LIMIT 1", [post.published_at || new Date()]),
-    one("SELECT slug, title FROM posts WHERE status='published' AND published_at < $1 ORDER BY published_at DESC LIMIT 1", [post.published_at || new Date()]),
+    one("SELECT slug, title FROM posts WHERE site_id = $2 AND status='published' AND published_at > $1 ORDER BY published_at ASC LIMIT 1", [post.published_at || new Date(), sid]),
+    one("SELECT slug, title FROM posts WHERE site_id = $2 AND status='published' AND published_at < $1 ORDER BY published_at DESC LIMIT 1", [post.published_at || new Date(), sid]),
   ]);
   const related = await many(
-    `SELECT slug, title, featured_image, published_at FROM posts WHERE status='published' AND id <> $1 AND categories && $2 ORDER BY published_at DESC LIMIT 3`,
-    [post.id, post.categories?.length ? post.categories : ["__none__"]]
+    `SELECT slug, title, featured_image, published_at FROM posts WHERE site_id = $3 AND status='published' AND id <> $1 AND categories && $2 ORDER BY published_at DESC LIMIT 3`,
+    [post.id, post.categories?.length ? post.categories : ["__none__"], sid]
   );
   const ld = {
     "@context": "https://schema.org",
@@ -36,8 +41,8 @@ export default async function BlogPostView({ r }) {
     image: post.featured_image || undefined,
     datePublished: post.published_at ? new Date(post.published_at).toISOString() : undefined,
     dateModified: new Date(post.updated_at).toISOString(),
-    author: { "@type": "Person", name: post.author_name || "Medical Office Force" },
-    publisher: { "@id": siteUrl() + "/#organization" },
+    author: { "@type": "Person", name: post.author_name || org },
+    publisher: { "@id": base + "/#organization" },
     mainEntityOfPage: url,
   };
   const share = encodeURIComponent(url);
@@ -54,7 +59,7 @@ export default async function BlogPostView({ r }) {
               {post.categories?.[0] ? <a className="eyebrow" href={categoryUrl(post.categories[0])}>{post.categories[0]}</a> : null}
               <h1>{post.title}</h1>
               <p className="blog-byline">
-                By <strong>{post.author_name || "Medical Office Force"}</strong>
+                By <strong>{post.author_name || org}</strong>
                 {post.published_at ? <> &middot; <time dateTime={new Date(post.published_at).toISOString()}>{formatDate(post.published_at)}</time></> : null}
               </p>
             </div>
@@ -81,7 +86,7 @@ export default async function BlogPostView({ r }) {
             <aside className="blog-aside">
               <div className="side-card">
                 <h3>About the author</h3>
-                <p className="muted">{post.author_name || "Medical Office Force"} writes for Medical Office Force, a physician-led partner for independent practices in Athens, Georgia.</p>
+                <p className="muted">{site.is_default ? `${post.author_name || org} writes for Medical Office Force, a physician-led partner for independent practices in Athens, Georgia.` : `${post.author_name || org} writes for ${org}.`}</p>
               </div>
               <div className="side-card">
                 <h3>Talk to our team</h3>

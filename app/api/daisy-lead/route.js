@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { one, query } from "@/lib/db";
+import { currentSiteId } from "@/lib/site";
 import { json } from "@/lib/api";
 import { getMondayConfig, sendLeadToMonday, keepInGroup } from "@/lib/monday";
 
@@ -40,9 +41,10 @@ export async function POST(request) {
 
   const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || request.headers.get("x-real-ip") || "";
   const ipHash = createHash("sha256").update(ip + (process.env.SESSION_SECRET || "")).digest("hex").slice(0, 32);
+  const siteId = await currentSiteId();
   const recent = await one(
-    `SELECT count(*)::int AS n FROM leads WHERE data->>'source' = 'daisy' AND data->>'ipHash' = $1 AND created_at > now() - ($2 || ' minutes')::interval`,
-    [ipHash, String(WINDOW_MIN)]
+    `SELECT count(*)::int AS n FROM leads WHERE site_id = $3 AND data->>'source' = 'daisy' AND data->>'ipHash' = $1 AND created_at > now() - ($2 || ' minutes')::interval`,
+    [ipHash, String(WINDOW_MIN), siteId]
   );
   if ((recent?.n || 0) >= LIMIT) return json({ message: "Too many attempts. Please wait a few minutes and try again." }, 429);
 
@@ -77,13 +79,13 @@ export async function POST(request) {
   };
   const data = { ...lead, source: "daisy", ipHash, consent: "Agreed to be contacted at this number; Daisy calls may be recorded." };
   const saved = await one(
-    "INSERT INTO leads (name, phone, service, page, data) VALUES ($1, $2, $3, $4, $5) RETURNING id",
-    [name, lead.phone, service, page, JSON.stringify(data)]
+    "INSERT INTO leads (name, phone, service, page, data, site_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id",
+    [name, lead.phone, service, page, JSON.stringify(data), siteId]
   );
 
   // Forward to monday.com after answering, so the visitor can start the call right away.
   after(async () => {
-    const monday = await getMondayConfig().catch(() => ({ enabled: false }));
+    const monday = await getMondayConfig(siteId).catch(() => ({ enabled: false }));
     if (!monday.enabled) return;
     let delivery;
     try {

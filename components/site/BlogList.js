@@ -1,3 +1,4 @@
+import { currentSite } from "@/lib/site";
 import { listPublishedPosts, formatDate } from "@/lib/content";
 import { postUrl, categoryUrl } from "@/lib/urls";
 
@@ -8,6 +9,8 @@ function href(category, page) {
 }
 
 export default async function BlogList({ category = "", page = 1, categories }) {
+  const site = await currentSite();
+  const mof = site.is_default;
   const { posts, total, pages } = await listPublishedPosts({ category, page });
   return (
     <main id="main">
@@ -16,8 +19,8 @@ export default async function BlogList({ category = "", page = 1, categories }) 
           <div className="hero-text">
             <nav className="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{category ? <><li><a href="/blog/">Blog</a></li><li aria-current="page">{category}</li></> : <li aria-current="page">Blog</li>}</ol></nav>
             <span className="eyebrow">Resources</span>
-            <h1>{category ? `${category} articles` : "The Medical Office Force blog"}</h1>
-            <p className="lead">Plain-English guides on billing, CMS rule changes, care management and AI for independent practices.</p>
+            <h1>{category ? `${category} articles` : mof ? "The Medical Office Force blog" : `The ${site.name} blog`}</h1>
+            {mof ? <p className="lead">Plain-English guides on billing, CMS rule changes, care management and AI for independent practices.</p> : null}
           </div>
         </div>
       </section>

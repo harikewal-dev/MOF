@@ -1,4 +1,4 @@
-import { requireApiUser, HttpError } from "@/lib/auth";
+import { requireSite, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { many, query } from "@/lib/db";
 
@@ -10,12 +10,12 @@ export function cleanPath(p) {
 }
 
 export const GET = handler(async (request) => {
-  await requireApiUser(request, "editor");
-  return json({ redirects: await many("SELECT * FROM redirects ORDER BY source") });
+  const { site } = await requireSite(request, "editor");
+  return json({ redirects: await many("SELECT * FROM redirects WHERE site_id = $1 ORDER BY source", [site.id]) });
 });
 
 export const POST = handler(async (request) => {
-  await requireApiUser(request, "publisher");
+  const { site } = await requireSite(request, "publisher");
   const b = await body(request);
   const rows = Array.isArray(b.bulk) ? b.bulk : [b];
   let n = 0;
@@ -25,8 +25,8 @@ export const POST = handler(async (request) => {
     if (source === "/" || !dest) continue;
     if (/^javascript:/i.test(dest)) throw new HttpError(400, "Invalid destination.");
     await query(
-      `INSERT INTO redirects (source, destination, code) VALUES ($1,$2,$3) ON CONFLICT (source) DO UPDATE SET destination = EXCLUDED.destination, code = EXCLUDED.code`,
-      [source, dest.startsWith("http") ? dest : cleanPath(dest.split("?")[0]) + (dest.includes("?") ? "?" + dest.split("?")[1] : ""), Number(r.code) === 302 ? 302 : 301]
+      `INSERT INTO redirects (source, destination, code, site_id) VALUES ($1,$2,$3,$4) ON CONFLICT (site_id, source) DO UPDATE SET destination = EXCLUDED.destination, code = EXCLUDED.code`,
+      [source, dest.startsWith("http") ? dest : cleanPath(dest.split("?")[0]) + (dest.includes("?") ? "?" + dest.split("?")[1] : ""), Number(r.code) === 302 ? 302 : 301, site.id]
     );
     n++;
   }

@@ -1,10 +1,11 @@
-import { requireApiUser, HttpError } from "@/lib/auth";
+import { requireSite, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { one, query } from "@/lib/db";
 
 export const GET = handler(async (request, { params }) => {
-  await requireApiUser(request, "editor");
+  const { site } = await requireSite(request, "editor");
   const { id } = await params;
+  if (!(await one("SELECT 1 FROM pages WHERE id = $1 AND site_id = $2", [id, site.id]))) throw new HttpError(404, "Page not found.");
   const vid = new URL(request.url).searchParams.get("version");
   const v = await one("SELECT * FROM page_versions WHERE id = $1 AND page_id = $2", [vid, id]);
   if (!v) throw new HttpError(404, "Version not found.");
@@ -12,8 +13,9 @@ export const GET = handler(async (request, { params }) => {
 });
 
 export const POST = handler(async (request, { params }) => {
-  const user = await requireApiUser(request, "publisher");
+  const { user, site } = await requireSite(request, "publisher");
   const { id } = await params;
+  if (!(await one("SELECT 1 FROM pages WHERE id = $1 AND site_id = $2", [id, site.id]))) throw new HttpError(404, "Page not found.");
   const { versionId } = await body(request);
   const v = await one("SELECT * FROM page_versions WHERE id = $1 AND page_id = $2", [versionId, id]);
   if (!v) throw new HttpError(404, "Version not found.");

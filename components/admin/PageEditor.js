@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, fmtDate } from "./api";
 import { Field, Msg, useMsg, Tabs, Badge } from "./ui";
+import { viewUrl } from "./siteLink";
 
 const QUICK = [
   "Make the text simpler and easier to read",
@@ -11,7 +12,15 @@ const QUICK = [
   "Fix spacing and alignment so cards line up evenly",
 ];
 
-export function previewDoc(html) {
+/** Preview document for the editor: the MOF stylesheet, or the site's own design (header, footer and CSS). */
+export function previewDoc(html, theme) {
+  if (theme?.mode === "custom") {
+    const strip = (s) => String(s || "").replace(/<script\b[\s\S]*?<\/script>/gi, "");
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/assets/base.css">${/^https:\/\//.test(theme.fontsHref || "") ? `<link rel="stylesheet" href="${theme.fontsHref}">` : ""}
+<style>${String(theme.css || "").replace(/<\/style/gi, "")}</style><base target="_blank"></head>
+<body>${strip(theme.headerHtml)}<main id="main">${html}</main>${strip(theme.footerHtml)}</body></html>`;
+  }
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/cms.css"><base target="_blank"></head>
@@ -27,6 +36,8 @@ export default function PageEditor({ id }) {
   const [msg, say] = useMsg();
   const [busy, setBusy] = useState("");
   const [ai, setAi] = useState({ instruction: "", proposal: "", summary: "" });
+  const [theme, setTheme] = useState(null);
+  useEffect(() => { api("design").then((d) => setTheme(d.theme)).catch(() => {}); }, []);
 
   async function load() {
     const d = await api(`pages/${id}`);
@@ -40,7 +51,7 @@ export default function PageEditor({ id }) {
   }, [dirty]);
 
   const set = (k) => (e) => { setPage({ ...page, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }); setDirty(true); };
-  const doc = useMemo(() => previewDoc(tab === "proposal" ? ai.proposal : html), [html, tab, ai.proposal]);
+  const doc = useMemo(() => previewDoc(tab === "proposal" ? ai.proposal : html, theme), [html, tab, ai.proposal, theme]);
 
   async function save(note) {
     setBusy("save"); say();
@@ -73,11 +84,12 @@ export default function PageEditor({ id }) {
   }
 
   if (!page) return <><Msg msg={msg} /><p>Loading…</p></>;
-  const href = page.slug === "home" ? "/" : `/${page.slug}`;
+  const path = page.slug === "home" ? "/" : `/${page.slug}/`;
+  const href = viewUrl(path);
   return (
     <>
       <div className="a-head">
-        <div><a href="/admin/pages">← Pages</a><h1>{page.title}</h1><p><a href={href} target="_blank" rel="noopener">{href}</a> · <Badge v={page.status} /> · updated {fmtDate(page.updated_at)}</p></div>
+        <div><a href="/admin/pages">← Pages</a><h1>{page.title}</h1><p><a href={href} target="_blank" rel="noopener">{path}</a> · <Badge v={page.status} /> · updated {fmtDate(page.updated_at)}</p></div>
         <div className="a-row">
           {dirty ? <span className="a-badge pending">Unsaved changes</span> : null}
           <button className="a-btn primary" disabled={!!busy} onClick={() => save()}>{busy === "save" ? "Saving…" : "Save & publish"}</button>

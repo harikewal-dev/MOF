@@ -1,5 +1,5 @@
 import { handleUpload } from "@vercel/blob/client";
-import { requireApiUser, HttpError } from "@/lib/auth";
+import { requireSite, HttpError } from "@/lib/auth";
 import { handler, json } from "@/lib/api";
 import { blobEnabled } from "@/lib/blob";
 import { ALL_TYPES, MAX_BYTES } from "@/lib/files";
@@ -9,7 +9,7 @@ import { ALL_TYPES, MAX_BYTES } from "@/lib/files";
  * Large files (PDFs, videos) never pass through this server, so there is no 4.5 MB request limit.
  */
 export const POST = handler(async (request) => {
-  await requireApiUser(request, "editor");
+  await requireSite(request, "editor");
   if (!blobEnabled()) throw new HttpError(400, "File uploads need Vercel Blob. Connect a Blob store in Vercel (Storage → Blob).");
   const body = await request.json();
   const result = await handleUpload({

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export default function ApplyForm({ slug }) {
+export default function ApplyForm({ slug, company = "Medical Office Force" }) {
   const [state, setState] = useState({ status: "idle", message: "" });
   async function submit(e) {
     e.preventDefault();
@@ -27,7 +27,7 @@ export default function ApplyForm({ slug }) {
       <div className="field"><label htmlFor="ap-cv">CV / resume (PDF or Word, up to 5 MB)</label><input id="ap-cv" name="resume" type="file" accept=".pdf,.doc,.docx" /></div>
       <div className="field"><label htmlFor="ap-cl">Why this role? (optional)</label><textarea id="ap-cl" name="cover_letter" rows={4} maxLength={3000} /></div>
       <div className="hp" aria-hidden="true"><label htmlFor="ap-web">Website</label><input id="ap-web" name="website" tabIndex={-1} autoComplete="off" /></div>
-      <label className="consent"><input type="checkbox" name="consent" required /> <span>I agree that Medical Office Force may store my application and contact me about this and future roles.</span></label>
+      <label className="consent"><input type="checkbox" name="consent" required /> <span>I agree that {company} may store my application and contact me about this and future roles.</span></label>
       {state.status === "error" ? <p className="err-msg" role="alert" style={{ display: "block" }}>{state.message}</p> : null}
       <button className="btn btn-primary btn-block" type="submit" disabled={state.status === "sending"}>{state.status === "sending" ? "Sending…" : "Submit application"}</button>
     </form>

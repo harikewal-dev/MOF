@@ -2,12 +2,13 @@ import { notFound } from "next/navigation";
 import { one } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { pageMetadata, formatDate } from "@/lib/content";
-import { siteUrl } from "@/lib/settings";
+import { siteUrl } from "@/lib/content";
+import { currentSite } from "@/lib/site";
 import { stripTags } from "@/lib/text";
 import ApplyForm from "@/components/site/ApplyForm";
 
 async function loadJob(slug) {
-  const job = await one("SELECT * FROM jobs WHERE slug = $1", [slug]);
+  const job = await one("SELECT * FROM jobs WHERE site_id = $1 AND slug = $2", [(await currentSite()).id, slug]);
   if (!job) return null;
   if (job.status === "open") return { job, preview: false };
   if (await getUser()) return { job, preview: true };
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const r = await loadJob(slug);
   if (!r) return {};
-  return pageMetadata({ title: `${r.job.title} | Careers at Medical Office Force`, description: r.job.summary || stripTags(r.job.description_html).slice(0, 155), path: `/jobs/${r.job.slug}/`, noindex: r.job.status !== "open" });
+  return pageMetadata({ title: `${r.job.title} | Careers at ${(await currentSite()).name}`, description: r.job.summary || stripTags(r.job.description_html).slice(0, 155), path: `/jobs/${r.job.slug}/`, noindex: r.job.status !== "open" });
 }
 
 export default async function JobPage({ params }) {
@@ -27,6 +28,7 @@ export default async function JobPage({ params }) {
   const r = await loadJob(slug);
   if (!r) notFound();
   const { job, preview } = r;
+  const site = await currentSite();
   const open = job.status === "open";
   const ld = open ? {
     "@context": "https://schema.org",
@@ -35,10 +37,12 @@ export default async function JobPage({ params }) {
     description: job.description_html,
     datePosted: new Date(job.posted_at).toISOString().slice(0, 10),
     employmentType: { "Full-time": "FULL_TIME", "Part-time": "PART_TIME", Contract: "CONTRACTOR", Temporary: "TEMPORARY", Internship: "INTERN" }[job.employment_type] || "OTHER",
-    hiringOrganization: { "@type": "Organization", name: "Medical Office Force", sameAs: siteUrl() },
+    hiringOrganization: { "@type": "Organization", name: site.name, sameAs: await siteUrl() },
     ...(job.location_type === "Remote"
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "USA" } }
-      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: "2005 Prince Ave", addressLocality: "Athens", addressRegion: "GA", postalCode: "30606", addressCountry: "US" } } }),
+      : site.is_default
+        ? { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: "2005 Prince Ave", addressLocality: "Athens", addressRegion: "GA", postalCode: "30606", addressCountry: "US" } } }
+        : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location || "", addressCountry: "US" } } }),
   } : null;
   return (
     <main id="main">
@@ -68,7 +72,7 @@ export default async function JobPage({ params }) {
               ) : job.apply_method === "link" && job.apply_url ? (
                 <><h3>Apply for this role</h3><a className="btn btn-primary btn-block" href={job.apply_url} target="_blank" rel="noopener">Apply now</a></>
               ) : (
-                <><h3>Apply for this role</h3><ApplyForm slug={job.slug} /></>
+                <><h3>Apply for this role</h3><ApplyForm slug={job.slug} company={site.name} /></>
               )}
             </div>
           </aside>

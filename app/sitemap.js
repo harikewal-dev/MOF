@@ -1,19 +1,21 @@
 import { many } from "@/lib/db";
-import { siteUrl } from "@/lib/settings";
+import { siteUrl } from "@/lib/content";
+import { currentSiteId } from "@/lib/site";
 import { pageUrl, postUrl, categoryUrl } from "@/lib/urls";
 
 export const dynamic = "force-dynamic";
 
 /** Every public address, in the same trailing-slash form the WordPress site used. */
 export default async function sitemap() {
-  const base = siteUrl();
+  const base = await siteUrl();
+  const sid = await currentSiteId();
   const [pages, posts, jobs, cats] = await Promise.all([
-    many("SELECT slug, updated_at FROM pages WHERE status='published' AND noindex = false AND slug NOT IN ('404','thank-you')"),
-    many("SELECT slug, updated_at FROM posts WHERE status='published' AND (published_at IS NULL OR published_at <= now())"),
-    many("SELECT slug, updated_at FROM jobs WHERE status='open'"),
-    many("SELECT c AS name, max(updated_at) AS updated_at FROM posts, unnest(categories) c WHERE status='published' GROUP BY c"),
+    many("SELECT slug, updated_at FROM pages WHERE site_id = $1 AND status='published' AND noindex = false AND slug NOT IN ('404','thank-you')", [sid]),
+    many("SELECT slug, updated_at FROM posts WHERE site_id = $1 AND status='published' AND (published_at IS NULL OR published_at <= now())", [sid]),
+    many("SELECT slug, updated_at FROM jobs WHERE site_id = $1 AND status='open'", [sid]),
+    many("SELECT c AS name, max(updated_at) AS updated_at FROM posts, unnest(categories) c WHERE site_id = $1 AND status='published' GROUP BY c", [sid]),
   ]);
-  const proof = await many("SELECT value FROM settings WHERE key = 'proof'").catch(() => []);
+  const proof = await many("SELECT value FROM settings WHERE site_id = $1 AND key = 'proof'", [sid]).catch(() => []);
   const hasCases = (proof[0]?.value?.caseStudies || []).some((c) => c.published);
   const pageSlugs = new Set(pages.map((p) => p.slug));
   return [

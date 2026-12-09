@@ -1,4 +1,4 @@
-import { requireApiUser, HttpError } from "@/lib/auth";
+import { requireSite, isTeam, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { getSetting, setSetting } from "@/lib/settings";
 import { encrypt } from "@/lib/crypto";
@@ -9,33 +9,36 @@ import { getMondayConfig } from "@/lib/monday";
 const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof"];
 
 export const GET = handler(async (request, { params }) => {
-  await requireApiUser(request, "admin");
+  const { user, site } = await requireSite(request, "admin");
   const { key } = await params;
   if (!KEYS.includes(key)) throw new HttpError(404, "Unknown setting.");
-  const value = await getSetting(key);
+  if (key === "ai" && !isTeam(user)) throw new HttpError(403, "Only the Medical Office Force team manages the Claude connection.");
+  const value = await getSetting(key, site.id);
+  const env = { blob: blobEnabled(), indexable: site.is_default ? process.env.SITE_INDEXABLE === "true" : site.status === "live", siteUrl: site.is_default ? process.env.SITE_URL || "" : site.domains?.[0] ? `https://${site.domains[0]}` : "", site: { id: site.id, name: site.name, isDefault: site.is_default } };
   if (key === "monday") {
-    const m = await getMondayConfig();
+    const m = await getMondayConfig(site.id);
     return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", groupId: value.groupId || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
   }
   if (key === "ai") {
     const cfg = await getAIConfig();
-    return json({ value: { model: value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env: { blob: blobEnabled(), indexable: process.env.SITE_INDEXABLE === "true", siteUrl: process.env.SITE_URL || "" } });
+    return json({ value: { model: value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env });
   }
-  return json({ value, env: { blob: blobEnabled(), indexable: process.env.SITE_INDEXABLE === "true", siteUrl: process.env.SITE_URL || "" } });
+  return json({ value, env });
 });
 
 export const PUT = handler(async (request, { params }) => {
-  await requireApiUser(request, "admin");
+  const { user, site } = await requireSite(request, "admin");
   const { key } = await params;
   if (!KEYS.includes(key)) throw new HttpError(404, "Unknown setting.");
+  if (key === "ai" && !isTeam(user)) throw new HttpError(403, "Only the Medical Office Force team manages the Claude connection.");
   const b = await body(request);
-  const cur = await getSetting(key);
+  const cur = await getSetting(key, site.id);
   if (key === "monday") {
     const next = { ...cur, boardId: String(b.boardId || "").replace(/\D/g, ""), groupId: String(b.groupId || "").replace(/[^A-Za-z0-9_]/g, ""), statusLabel: String(b.statusLabel || "New").slice(0, 40) };
     if (b.disconnect) next.tokenEnc = "";
     else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
     if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
-    await setSetting("monday", next);
+    await setSetting("monday", next, site.id);
     return json({ ok: true });
   }
   if (key === "proof") {
@@ -54,7 +57,7 @@ export const PUT = handler(async (request, { params }) => {
     for (const c of caseStudies) {
       if (c.published && !c.results.some((r) => r.value && r.label)) throw new HttpError(400, `"${c.title}": add at least one result (for example 32% / fewer denials) before publishing.`);
     }
-    await setSetting("proof", { heading: str(b.heading, 120), intro: str(b.intro, 300), testimonials, caseStudies });
+    await setSetting("proof", { heading: str(b.heading, 120), intro: str(b.intro, 300), testimonials, caseStudies }, site.id);
     return json({ ok: true });
   }
   if (key === "guide") {
@@ -83,7 +86,7 @@ export const PUT = handler(async (request, { params }) => {
       delaySeconds: Math.min(60, Math.max(0, Number(b.delaySeconds) || 0)),
       hideOn: str(b.hideOn, 1000),
       groups,
-    });
+    }, site.id);
     return json({ ok: true });
   }
   if (key === "daisy") {
@@ -92,7 +95,7 @@ export const PUT = handler(async (request, { params }) => {
     const assistantId = String(b.assistantId || "").trim().toLowerCase();
     if (!UUID.test(publicKey)) throw new HttpError(400, "The Vapi public key must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
     if (!UUID.test(assistantId)) throw new HttpError(400, "The Daisy assistant ID must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
-    await setSetting("daisy", { ...cur, enabled: !!b.enabled, publicKey, assistantId, supportPhone: String(b.supportPhone || "").slice(0, 30) });
+    await setSetting("daisy", { ...cur, enabled: !!b.enabled, publicKey, assistantId, supportPhone: String(b.supportPhone || "").slice(0, 30) }, site.id);
     return json({ ok: true });
   }
   if (key === "ai") {
@@ -107,6 +110,7 @@ export const PUT = handler(async (request, { params }) => {
   }
   const clean = {};
   for (const k of Object.keys(cur)) if (b[k] !== undefined) clean[k] = typeof cur[k] === "boolean" ? !!b[k] : String(b[k]).slice(0, 20000);
-  await setSetting(key, { ...cur, ...clean });
+  if (key === "tracking" && !isTeam(user)) { clean.headHtml = cur.headHtml; clean.bodyHtml = cur.bodyHtml; }
+  await setSetting(key, { ...cur, ...clean }, site.id);
   return json({ ok: true });
 });

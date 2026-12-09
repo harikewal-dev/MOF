@@ -3,6 +3,7 @@ import { submitToJotform } from "@/lib/demo/providers.mjs";
 import { after } from "next/server";
 import { getMondayConfig, sendLeadToMonday, keepInGroup } from "@/lib/monday";
 import { one, query } from "@/lib/db";
+import { currentSiteId } from "@/lib/site";
 import { json } from "@/lib/api";
 
 export const maxDuration = 60;
@@ -19,25 +20,26 @@ export async function POST(request) {
   } catch (e) {
     return json({ ok: false, message: e?.message || "Please check the form and try again." }, e?.statusCode || 400);
   }
+  const siteId = await currentSiteId();
   const requestId = request.headers.get("x-idempotency-key");
   const rid = requestId && isValidRequestId(requestId) ? requestId : null;
   if (rid) {
-    const seen = await one("SELECT id FROM leads WHERE request_id = $1", [rid]);
+    const seen = await one("SELECT id FROM leads WHERE site_id = $2 AND request_id = $1", [rid, siteId]);
     if (seen) return json({ ok: true, status: "COMPLETE", cached: true, message: "Your enquiry has already been received. An MOF specialist will contact you to confirm your requested meeting time." });
   }
   const saved = await one(
-    `INSERT INTO leads (request_id, name, email, phone, practice, service, page, data)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [rid, lead.name, lead.email, lead.phone, lead.practice, lead.serviceLabel, lead.page || "", JSON.stringify(lead)]
+    `INSERT INTO leads (request_id, name, email, phone, practice, service, page, data, site_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+    [rid, lead.name, lead.email, lead.phone, lead.practice, lead.serviceLabel, lead.page || "", JSON.stringify(lead), siteId]
   );
 
   const delivery = {};
   const tasks = [];
-  const monday = await getMondayConfig().catch(() => ({ enabled: false }));
+  const monday = await getMondayConfig(siteId).catch(() => ({ enabled: false }));
   if (monday.enabled) {
     tasks.push(sendLeadToMonday(lead, monday).then((r) => (delivery.monday = { ok: true, id: r.itemId, url: r.url })).catch((e) => (delivery.monday = { ok: false, error: String(e.message || e).slice(0, 300) })));
   }
-  if (process.env.JOTFORM_API_KEY && process.env.JOTFORM_FORM_ID) {
+  if (siteId === 1 && process.env.JOTFORM_API_KEY && process.env.JOTFORM_FORM_ID) {
     tasks.push(submitToJotform(lead).then((r) => (delivery.jotform = { ok: true, id: r?.submissionId || null })).catch((e) => (delivery.jotform = { ok: false, error: safeProviderError(e) })));
   }
   await Promise.all(tasks);

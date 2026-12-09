@@ -137,3 +137,52 @@ ALTER TABLE media ADD COLUMN IF NOT EXISTS content_type TEXT NOT NULL DEFAULT ''
 ALTER TABLE media ADD COLUMN IF NOT EXISTS size BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE media ADD COLUMN IF NOT EXISTS uploaded_by TEXT NOT NULL DEFAULT '';
 ALTER TABLE media ADD COLUMN IF NOT EXISTS title TEXT NOT NULL DEFAULT '';
+
+-- ── Multiple websites ───────────────────────────────────────────────────────────
+-- Site 1 is Medical Office Force (the default site). Every page, post, job, lead, file, redirect and setting belongs to one site.
+CREATE TABLE IF NOT EXISTS sites (
+  id          SERIAL PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE,
+  name        TEXT NOT NULL,
+  domains     TEXT[] NOT NULL DEFAULT '{}',   -- first one is the live address
+  status      TEXT NOT NULL DEFAULT 'draft',  -- draft (preview only) | live | archived
+  is_default  BOOLEAN NOT NULL DEFAULT false,
+  theme       JSONB NOT NULL DEFAULT '{}',    -- { mode: 'mof' | 'custom', css, headHtml, headerHtml, footerHtml, bodyEndHtml, fontsHref, favicon }
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO sites (id, slug, name, status, is_default, theme)
+  VALUES (1, 'medical-office-force', 'Medical Office Force', 'live', true, '{"mode":"mof"}')
+  ON CONFLICT (id) DO NOTHING;
+SELECT setval('sites_id_seq', GREATEST((SELECT max(id) FROM sites), 1));
+
+ALTER TABLE pages            ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE posts            ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE jobs             ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE job_applications ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE leads            ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE media            ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE redirects        ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+ALTER TABLE settings         ADD COLUMN IF NOT EXISTS site_id INTEGER NOT NULL DEFAULT 1 REFERENCES sites(id);
+-- Team members see every site (site_ids NULL). Client logins list the sites they may edit.
+ALTER TABLE users            ADD COLUMN IF NOT EXISTS site_ids INTEGER[];
+
+-- The same address may exist once per site.
+ALTER TABLE pages     DROP CONSTRAINT IF EXISTS pages_slug_key;
+ALTER TABLE posts     DROP CONSTRAINT IF EXISTS posts_slug_key;
+ALTER TABLE jobs      DROP CONSTRAINT IF EXISTS jobs_slug_key;
+ALTER TABLE redirects DROP CONSTRAINT IF EXISTS redirects_source_key;
+ALTER TABLE media     DROP CONSTRAINT IF EXISTS media_source_url_key;
+CREATE UNIQUE INDEX IF NOT EXISTS pages_site_slug_uq     ON pages (site_id, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS posts_site_slug_uq     ON posts (site_id, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS jobs_site_slug_uq      ON jobs (site_id, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS redirects_site_src_uq  ON redirects (site_id, source);
+CREATE UNIQUE INDEX IF NOT EXISTS media_site_source_uq   ON media (site_id, source_url);
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'settings_pkey'
+             AND pg_get_constraintdef(oid) = 'PRIMARY KEY (key)') THEN
+    ALTER TABLE settings DROP CONSTRAINT settings_pkey;
+    ALTER TABLE settings ADD PRIMARY KEY (site_id, key);
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS leads_site_idx ON leads (site_id, created_at DESC);
