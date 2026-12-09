@@ -7,11 +7,11 @@ import { blobEnabled } from "@/lib/blob";
 export default async function Overview() {
   const user = await getUser();
   const [posts, jobs, leads, apps, pages, recentLeads, pending, ai, tracking] = await Promise.all([
-    many("SELECT status, count(*)::int n FROM posts GROUP BY status"),
-    one("SELECT count(*) FILTER (WHERE status='open')::int open, count(*)::int total FROM jobs"),
-    one("SELECT count(*)::int total, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int month, count(*) FILTER (WHERE status='new')::int fresh FROM leads"),
-    one("SELECT count(*) FILTER (WHERE status='new')::int fresh, count(*)::int total FROM job_applications"),
-    one("SELECT count(*)::int total FROM pages"),
+    many("SELECT status, count(*)::int AS n FROM posts GROUP BY status"),
+    one("SELECT count(*) FILTER (WHERE status='open')::int AS open, count(*)::int AS total FROM jobs"),
+    one("SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS month, count(*) FILTER (WHERE status='new')::int AS fresh FROM leads"),
+    one("SELECT count(*) FILTER (WHERE status='new')::int AS fresh, count(*)::int AS total FROM job_applications"),
+    one("SELECT count(*)::int AS total FROM pages"),
     many("SELECT id, name, practice, service, created_at FROM leads ORDER BY created_at DESC LIMIT 5"),
     many("SELECT id, title, updated_at, source FROM posts WHERE status='pending' ORDER BY updated_at DESC LIMIT 5"),
     getAIConfig(),
