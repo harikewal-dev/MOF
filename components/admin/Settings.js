@@ -8,8 +8,8 @@ export default function Settings() {
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
-      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
-      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["guide", "Welcome guide"], ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
+      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -103,6 +103,41 @@ function TrackingSettings() {
       </div>
       <button className="a-btn primary" disabled={busy} onClick={save}>Save tracking settings</button>
     </>
+  );
+}
+
+function GuideSettings() {
+  const { v, setV, msg, save, busy } = useSetting("guide");
+  if (!v) return <p>Loading…</p>;
+  const opts = v.options || [];
+  const setOpt = (i, k, val) => setV({ ...v, options: opts.map((o, j) => (j === i ? { ...o, [k]: val } : o)) });
+  const move = (i, d) => { const n = [...opts]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); setV({ ...v, options: n }); };
+  return (
+    <div className="a-card" style={{ maxWidth: 820 }}>
+      <Msg msg={msg} />
+      <p className="a-muted">A small card at the bottom right that asks first-time visitors what they need and takes them straight there. Visitors who skip or pick an option don't see it again for 30 days. Each choice is sent to Google Analytics as the event <code>welcome_guide_choice</code>, so you can see what people look for.</p>
+      <label style={{ display: "block", margin: "6px 0 12px" }}><input type="checkbox" checked={v.enabled !== false} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /> Show the welcome guide</label>
+      <Field label="Question"><input value={v.greeting || ""} onChange={(e) => setV({ ...v, greeting: e.target.value })} /></Field>
+      <Field label="Line under the question"><input value={v.subtitle || ""} onChange={(e) => setV({ ...v, subtitle: e.target.value })} /></Field>
+      <h3 style={{ margin: "16px 0 6px", fontSize: "1rem" }}>Choices</h3>
+      <p className="a-muted" style={{ fontSize: ".85rem", marginTop: 0 }}>Link to a page (/pricing/), another site (https://…), or <code>#talk-to-daisy</code> to open the Daisy voice widget.</p>
+      {opts.map((o, i) => (
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
+          <input className="a-in" value={o.label} placeholder="Button text" onChange={(e) => setOpt(i, "label", e.target.value)} />
+          <input className="a-in" value={o.url} placeholder="/page-address/" onChange={(e) => setOpt(i, "url", e.target.value)} />
+          <span style={{ whiteSpace: "nowrap" }}>
+            <button className="a-btn sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">↑</button>{" "}
+            <button className="a-btn sm" disabled={i === opts.length - 1} onClick={() => move(i, 1)} aria-label="Move down">↓</button>{" "}
+            <button className="a-btn sm" onClick={() => setV({ ...v, options: opts.filter((_, j) => j !== i) })}>Remove</button>
+          </span>
+        </div>
+      ))}
+      {opts.length < 8 ? <button className="a-btn sm" onClick={() => setV({ ...v, options: [...opts, { label: "", url: "/" }] })}>+ Add a choice</button> : null}
+      <Field label="Skip link text"><input value={v.skipLabel || ""} onChange={(e) => setV({ ...v, skipLabel: e.target.value })} /></Field>
+      <Field label="Show after (seconds)"><input type="number" min="0" max="60" value={v.delaySeconds ?? 4} onChange={(e) => setV({ ...v, delaySeconds: e.target.value })} /></Field>
+      <Field label="Don't show on these pages" hint="(addresses separated by spaces; covers pages under them too)"><input value={v.hideOn || ""} onChange={(e) => setV({ ...v, hideOn: e.target.value })} /></Field>
+      <button className="a-btn primary" disabled={busy} onClick={save}>Save</button>
+    </div>
   );
 }
 

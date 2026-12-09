@@ -6,7 +6,7 @@ import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
 import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai", "monday", "daisy"];
+const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide"];
 
 export const GET = handler(async (request, { params }) => {
   await requireApiUser(request, "admin");
@@ -36,6 +36,25 @@ export const PUT = handler(async (request, { params }) => {
     else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
     if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
     await setSetting("monday", next);
+    return json({ ok: true });
+  }
+  if (key === "guide") {
+    const okUrl = (u) => /^(\/|https:\/\/|#talk-to-daisy$)/.test(u);
+    const options = (Array.isArray(b.options) ? b.options : [])
+      .map((o) => ({ label: String(o?.label || "").trim().slice(0, 80), url: String(o?.url || "").trim().slice(0, 300) }))
+      .filter((o) => o.label && o.url);
+    const bad = options.find((o) => !okUrl(o.url));
+    if (bad) throw new HttpError(400, `"${bad.label}": the link must start with / (a page on this site), https:// or be #talk-to-daisy.`);
+    if (options.length > 8) throw new HttpError(400, "Keep it to 8 choices or fewer.");
+    await setSetting("guide", {
+      enabled: !!b.enabled,
+      greeting: String(b.greeting || "").slice(0, 120),
+      subtitle: String(b.subtitle || "").slice(0, 200),
+      skipLabel: String(b.skipLabel || "").slice(0, 60),
+      delaySeconds: Math.min(60, Math.max(0, Number(b.delaySeconds) || 0)),
+      hideOn: String(b.hideOn || "").slice(0, 1000),
+      options,
+    });
     return json({ ok: true });
   }
   if (key === "daisy") {

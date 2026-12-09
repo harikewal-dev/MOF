@@ -3,11 +3,13 @@ import Header from "./Header";
 import Footer from "./Footer";
 import Tracking from "./Tracking";
 import DaisyWidget from "./DaisyWidget";
+import WelcomeGuide from "./WelcomeGuide";
+import { getSetting } from "@/lib/settings";
 import { getNavigation, getTracking } from "@/lib/content";
 import { siteUrl } from "@/lib/settings";
 
 export default async function SiteShell({ children }) {
-  const [nav, tracking] = await Promise.all([getNavigation(), getTracking()]);
+  const [nav, tracking, guide] = await Promise.all([getNavigation(), getTracking(), getSetting("guide").catch(() => null)]);
   // Analytics and ad tags run only on the live site (SITE_INDEXABLE=true), so staging visits are not counted.
   const live = process.env.SITE_INDEXABLE === "true";
   const tags = live || tracking.testOnStaging;
@@ -57,6 +59,7 @@ export default async function SiteShell({ children }) {
       {children}
       <Footer nav={nav} />
       <DaisyWidget />
+      {guide?.enabled ? <WelcomeGuide config={guide} /> : null}
       <Script src="/assets/integration-config.js" strategy="afterInteractive" />
       <Script src="/assets/site.js" strategy="afterInteractive" />
       {tags && /^GTM-[A-Z0-9]+$/.test(tracking.gtmId || "") ? (
