@@ -22,7 +22,7 @@ export default function DomainPanel({ site, onClose }) {
     setBusy("connect");
     try {
       const r = await api(`sites/${site.id}/domain`, { method: "POST", data: { action: "connect", domain } });
-      say("ok", r.vercel ? "Domain added to Vercel. Now set the DNS records below at the domain registrar." : "Domain saved. Vercel isn't connected yet (Settings → Hosting), so add it in Vercel by hand.");
+      say("ok", r.aws ? "HTTPS certificate requested from AWS. Now set the DNS records below at the domain registrar." : r.vercel ? "Domain added to Vercel. Now set the DNS records below at the domain registrar." : "Domain saved. Hosting isn't connected yet (Settings → Hosting), so the domain must be added by hand.");
       setDomain("");
       await check();
     } catch (x) { say("err", x.message); } finally { setBusy(""); }
@@ -47,7 +47,7 @@ export default function DomainPanel({ site, onClose }) {
   const copy = async (v) => { try { await navigator.clipboard.writeText(v); setCopied(v); setTimeout(() => setCopied(""), 1500); } catch { prompt("Copy:", v); } };
 
   const domains = st?.domains || [];
-  const records = [];
+  const records = [...(st?.records || [])];
   for (const d of domains) for (const r of d.records || []) if (!records.some((x) => x.type === r.type && x.name === r.name && x.value === r.value)) records.push({ ...r, domain: d.name });
 
   return (
@@ -56,8 +56,11 @@ export default function DomainPanel({ site, onClose }) {
         <div className="a-row" style={{ justifyContent: "space-between" }}><h3 style={{ margin: 0 }}>Domain: {site.name}</h3><button className="a-btn sm" onClick={onClose}>Close</button></div>
         <Msg msg={msg} />
         {st && !st.connected ? (
-          <div className="a-msg warn">Vercel isn't connected, so domains must be added in Vercel by hand. A team admin can connect it once in <a href="/admin/settings">Settings → Hosting</a>; after that, this button does everything.</div>
+          st.provider === "aws"
+            ? <div className="a-msg warn">AWS hosting settings are missing on the server (AWS_REGION, AWS_ALB_LISTENER_ARN, AWS_APP_HOSTNAME). See Settings → Hosting.</div>
+            : <div className="a-msg warn">Vercel isn't connected, so domains must be added in Vercel by hand. A team admin can connect it once in <a href="/admin/settings">Settings → Hosting</a>; after that, this button does everything.</div>
         ) : null}
+        {st?.provider === "aws" && st.connected ? <p className="a-muted" style={{ fontSize: ".85rem" }}>HTTPS certificate: <b>{st.certificate === "ISSUED" ? "issued" : st.certificate === "PENDING_VALIDATION" ? "waiting for the ownership record" : st.certificate?.toLowerCase()}</b></p> : null}
 
         <form onSubmit={connect} className="a-row" style={{ alignItems: "flex-end", margin: "12px 0" }}>
           <div style={{ flex: 1 }}><Field label="Connect a domain" hint="(we add both www and the bare domain; the bare one redirects)"><input value={domain} placeholder="www.athensheartcenter.com" onChange={(e) => setDomain(e.target.value)} /></Field></div>
@@ -72,7 +75,7 @@ export default function DomainPanel({ site, onClose }) {
                 {domains.map((d, i) => (
                   <tr key={d.name}>
                     <td><b>{d.name}</b>{i === 0 ? <span className="a-muted"> · main address</span> : d.redirect ? <span className="a-muted"> · redirects to {d.redirect}</span> : null}</td>
-                    <td>{!st.connected ? <span className="a-muted">unknown</span> : d.ready ? <span className="a-badge ok">Working</span> : !d.added ? <span className="a-badge err">Not in Vercel</span> : !d.verified ? <span className="a-badge warn">Needs ownership record</span> : <span className="a-badge warn">Waiting for DNS</span>}</td>
+                    <td>{!st.connected ? <span className="a-muted">unknown</span> : d.ready ? <span className="a-badge ok">Working</span> : !d.added ? <span className="a-badge err">{st.provider === "aws" ? "No certificate yet" : "Not in Vercel"}</span> : !d.verified ? <span className="a-badge warn">Needs ownership record</span> : <span className="a-badge warn">Waiting for DNS</span>}</td>
                     <td><button className="a-btn sm" disabled={!!busy} onClick={() => remove(d.name)}>Disconnect</button></td>
                   </tr>
                 ))}
@@ -100,7 +103,7 @@ export default function DomainPanel({ site, onClose }) {
             ) : null}
 
             <div className="a-row" style={{ marginTop: 14 }}>
-              {st.connected && domains.some((d) => !d.added) ? <button className="a-btn primary" disabled={!!busy} onClick={sync}>{busy === "sync" ? "Adding…" : "Add missing domains to Vercel"}</button> : null}
+              {st.connected && domains.some((d) => !d.added) ? <button className="a-btn primary" disabled={!!busy} onClick={sync}>{busy === "sync" ? "Adding…" : st.provider === "aws" ? "Request the HTTPS certificate" : "Add missing domains to Vercel"}</button> : null}
               <button className="a-btn" disabled={!!busy} onClick={recheck}>{busy === "check" ? "Checking…" : "Check again"}</button>
               {st.ready ? <button className="a-btn primary" onClick={goLive}>Make the site live</button> : null}
               {st.ready ? <span className="a-badge ok">Everything works. HTTPS is set up automatically.</span> : null}

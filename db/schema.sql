@@ -186,3 +186,17 @@ DO $$ BEGIN
   END IF;
 END $$;
 CREATE INDEX IF NOT EXISTS leads_site_idx ON leads (site_id, created_at DESC);
+
+-- ── Audit log (HIPAA audit controls): who changed what in the dashboard, and when ─────────────
+CREATE TABLE IF NOT EXISTS audit_log (
+  id         BIGSERIAL PRIMARY KEY,
+  at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  user_id    INTEGER,
+  user_email TEXT NOT NULL DEFAULT '',
+  site_id    INTEGER,
+  method     TEXT NOT NULL,
+  path       TEXT NOT NULL,
+  status     INTEGER NOT NULL,
+  ip         TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS audit_log_at_idx ON audit_log (at DESC);

@@ -25,7 +25,7 @@ export default function Applications() {
                 <td><button className="a-btn sm" onClick={() => setOpen(open === a.id ? null : a.id)}>{open === a.id ? "▾" : "▸"}</button> <b>{a.name}</b></td>
                 <td>{a.job_title}</td>
                 <td><a href={`mailto:${a.email}`}>{a.email}</a><br />{a.phone}</td>
-                <td>{a.resume_url ? <a href={a.resume_url} target="_blank" rel="noopener">Download CV</a> : null}{a.linkedin ? <><br /><a href={a.linkedin} target="_blank" rel="noopener">LinkedIn</a></> : null}</td>
+                <td>{a.resume_url ? <a href={`/api/admin/applications/file?id=${a.id}`} target="_blank" rel="noopener">Download CV</a> : null}{a.linkedin ? <><br /><a href={a.linkedin} target="_blank" rel="noopener">LinkedIn</a></> : null}</td>
                 <td><select className="a-in" value={a.status} onChange={(e) => setStatus(a, e.target.value)}>{ST.map((s) => <option key={s}>{s}</option>)}</select></td>
                 <td className="a-muted">{fmtDate(a.created_at)}</td>
               </tr>

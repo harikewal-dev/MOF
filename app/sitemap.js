@@ -18,6 +18,11 @@ export default async function sitemap() {
   const proof = await many("SELECT value FROM settings WHERE site_id = $1 AND key = 'proof'", [sid]).catch(() => []);
   const hasCases = (proof[0]?.value?.caseStudies || []).some((c) => c.published);
   const pageSlugs = new Set(pages.map((p) => p.slug));
+  const { currentSite } = await import("@/lib/site");
+  // An imported website has exactly its own pages (no built-in blog or careers pages).
+  if ((await currentSite()).theme?.mode === "snapshot") {
+    return pages.filter((p) => p.slug !== "thank-you").map((p) => ({ url: base + pageUrl(p.slug), lastModified: p.updated_at, priority: p.slug === "home" ? 1 : 0.6 }));
+  }
   return [
     ...pages.map((p) => ({ url: base + pageUrl(p.slug), lastModified: p.updated_at, priority: p.slug === "home" ? 1 : 0.7 })),
     ...(pageSlugs.has("blog") ? [] : [{ url: `${base}/blog/`, lastModified: new Date(), priority: 0.6 }]),

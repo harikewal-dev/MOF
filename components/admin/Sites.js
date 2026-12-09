@@ -66,6 +66,7 @@ export default function Sites() {
         <div><h1>Websites</h1><p>Pick a website to manage it. Each has its own pages, blog, design, leads and settings, and runs on its own domain.</p></div>
         <div className="a-row">
           <button className="a-btn" onClick={() => setBlank({ name: "", start: "blank", brand: "#0f766e" })}>New blank site</button>
+          <a className="a-btn" href="/admin/sites/import">Import an existing website</a>
           <a className="a-btn ai" href="/admin/sites/new">✦ Build a website with AI</a>
         </div>
       </div>
@@ -100,7 +101,7 @@ export default function Sites() {
                 <tr key={s.id}>
                   <td>
                     <button className="a-linkbtn" onClick={() => open(s)}><b>{s.name}</b></button>
-                    <div className="a-muted" style={{ fontSize: ".8rem" }}>{s.is_default ? "Main site · MOF design" : s.theme?.mode === "custom" ? "Own design" : "MOF design"}{s.client_logins ? ` · ${s.client_logins} client login${s.client_logins > 1 ? "s" : ""}` : ""}</div>
+                    <div className="a-muted" style={{ fontSize: ".8rem" }}>{s.is_default ? "Main site · MOF design" : s.theme?.mode === "snapshot" ? "Imported as is" : s.theme?.mode === "custom" ? "Own design" : "MOF design"}{s.client_logins ? ` · ${s.client_logins} client login${s.client_logins > 1 ? "s" : ""}` : ""}</div>
                   </td>
                   <td>
                     {s.is_default ? <span className="a-muted">Set in Vercel</span> : s.domains?.[0] ? (
@@ -124,7 +125,7 @@ export default function Sites() {
                             <summary className="a-btn sm" aria-label={`More for ${s.name}`}>⋯</summary>
                             <div>
                               <button onClick={() => setDomainFor(s)}>Domain & DNS</button>
-                              <button onClick={() => open(s, "/admin/design/")}>Design</button>
+                              {s.theme?.mode === "custom" ? <button onClick={() => open(s, "/admin/design/")}>Design</button> : null}
                               <button onClick={() => open(s, "/admin/pages/")}>Pages</button>
                               <button onClick={() => setEdit({ id: s.id, name: s.name, about: s.theme?.about || "" })}>Rename / about</button>
                               {s.status !== "live" ? <button onClick={() => setStatus(s, "live")}>Make live</button> : <button onClick={() => setStatus(s, "draft")}>Back to draft</button>}

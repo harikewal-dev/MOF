@@ -1,8 +1,8 @@
-import { del } from "@vercel/blob";
 import { requireSite, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { many, one, query } from "@/lib/db";
 import { blobEnabled } from "@/lib/blob";
+import { isOwnFileUrl, deleteFile } from "@/lib/storage";
 import { kindOf } from "@/lib/files";
 
 /** Files & media library: list, save details after an upload, rename, delete. */
@@ -27,7 +27,7 @@ export const POST = handler(async (request) => {
   const { user, site } = await requireSite(request, "editor");
   const b = await body(request);
   const url = String(b.url || "");
-  if (!/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(url)) throw new HttpError(400, "That is not a file from this site's storage.");
+  if (!isOwnFileUrl(url)) throw new HttpError(400, "That is not a file from this site's storage.");
   const row = await one(
     "INSERT INTO media (url, filename, title, content_type, size, uploaded_by, site_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
     [url, String(b.filename || "").slice(0, 200), String(b.title || b.filename || "").slice(0, 200), String(b.contentType || "").slice(0, 120), Number(b.size) || 0, user.email, site.id]
@@ -48,7 +48,7 @@ export const DELETE = handler(async (request) => {
   const id = Number(new URL(request.url).searchParams.get("id"));
   const row = await one("SELECT id, url FROM media WHERE id = $1 AND site_id = $2", [id, site.id]);
   if (!row) throw new HttpError(404, "File not found.");
-  if (blobEnabled() && /\.blob\.vercel-storage\.com\//.test(row.url)) await del(row.url).catch(() => {});
+  await deleteFile(row.url).catch(() => {});
   await query("DELETE FROM media WHERE id = $1", [id]);
   return json({ ok: true });
 });

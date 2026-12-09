@@ -13,7 +13,13 @@ const QUICK = [
 ];
 
 /** Preview document for the editor: the MOF stylesheet, or the site's own design (header, footer and CSS). */
-export function previewDoc(html, theme) {
+export function previewDoc(html, theme, siteId) {
+  if (theme?.mode === "snapshot") {
+    // An imported page is a complete document; its files are loaded through the site's asset address.
+    return String(html)
+      .replace(/(["'(\s,=])\/(wp-content|wp-includes)\//g, `$1/api/site-asset/${siteId}/$2/`)
+      .replace(/<head([^>]*)>/i, `<head$1><style>.elementor-invisible{visibility:visible!important;opacity:1!important}</style>`);
+  }
   if (theme?.mode === "custom") {
     const strip = (s) => String(s || "").replace(/<script\b[\s\S]*?<\/script>/gi, "");
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -37,7 +43,8 @@ export default function PageEditor({ id }) {
   const [busy, setBusy] = useState("");
   const [ai, setAi] = useState({ instruction: "", proposal: "", summary: "" });
   const [theme, setTheme] = useState(null);
-  useEffect(() => { api("design").then((d) => setTheme(d.theme)).catch(() => {}); }, []);
+  const [siteId, setSiteId] = useState(null);
+  useEffect(() => { api("design").then((d) => { setTheme(d.theme); setSiteId(d.site.id); }).catch(() => {}); }, []);
 
   async function load() {
     const d = await api(`pages/${id}`);
@@ -51,7 +58,7 @@ export default function PageEditor({ id }) {
   }, [dirty]);
 
   const set = (k) => (e) => { setPage({ ...page, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }); setDirty(true); };
-  const doc = useMemo(() => previewDoc(tab === "proposal" ? ai.proposal : html, theme), [html, tab, ai.proposal, theme]);
+  const doc = useMemo(() => previewDoc(tab === "proposal" ? ai.proposal : html, theme, siteId), [html, tab, ai.proposal, theme, siteId]);
 
   async function save(note) {
     setBusy("save"); say();

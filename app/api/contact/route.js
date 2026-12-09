@@ -23,16 +23,29 @@ export async function POST(request) {
   } catch {
     return back("/contact/?error=1#form");
   }
-  const v = (k, n = 300) => String(f[k] ?? "").replace(/<[^>]*>/g, "").trim().slice(0, n);
-  if (v("company_website")) return back("/thank-you/");
-  const name = v("name", 120), email = v("email", 254).toLowerCase(), phone = v("phone", 40), message = v("message", 3000);
+  // Imported sites keep their own field names (Elementor "form_fields[name]", Contact Form 7 "your-email", …).
+  const SYSTEM = /^(_wp|_wpcf7|post_id|form_id|referer_title|queried_id|action|g-recaptcha|consent|company_website|website)/i;
+  const flat = {};
+  for (const [k, val] of Object.entries(f)) flat[k.replace(/^form_fields\[(.*)\]$/, "$1")] = val;
+  const pick = (re, skip) => { const k = Object.keys(flat).find((x) => re.test(x) && !(skip && skip.test(x)) && String(flat[x]).trim()); return k ? { k, v: String(flat[k]) } : { k: "", v: "" }; };
+  const clean = (x, n) => String(x ?? "").replace(/<[^>]*>/g, "").trim().slice(0, n);
+  if (clean(flat.company_website, 10)) return back("/thank-you/");
+  const pName = pick(/^(name|your-name|full[-_ ]?name|first[-_ ]?name|fname)$|name/i, /user|company|practice/i);
+  const pLast = pick(/last[-_ ]?name|lname/i);
+  const pEmail = pick(/e-?mail/i), pPhone = pick(/phone|tel|mobile/i), pMsg = pick(/^(message|your-message|comments?|enquiry|inquiry|msg)$/i);
+  const used = new Set([pName.k, pLast.k, pEmail.k, pPhone.k, pMsg.k]);
+  const others = Object.entries(flat).filter(([k, x]) => !used.has(k) && !SYSTEM.test(k) && String(x).trim()).map(([k, x]) => `${k.replace(/[_-]+/g, " ")}: ${clean(x, 500)}`);
+  const name = clean([pName.v, pLast.k !== pName.k ? pLast.v : ""].filter(Boolean).join(" "), 120);
+  const email = clean(pEmail.v, 254).toLowerCase(), phone = clean(pPhone.v, 40);
+  const message = clean([pMsg.v, ...others].filter(Boolean).join("\n"), 3000);
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-  if (name.length < 2 || (!okEmail && phone.replace(/\D/g, "").length < 10)) return back("/contact/?error=1#form");
+  const from = (() => { try { const p = new URL(request.headers.get("referer") || "").pathname; return p.startsWith("/") && !p.startsWith("//") ? p : "/contact/"; } catch { return "/contact/"; } })();
+  if (name.length < 2 || (!okEmail && phone.replace(/\D/g, "").length < 10)) return back(`${from}?error=1#form`);
 
   const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   const ipHash = createHash("sha256").update(ip + (process.env.SESSION_SECRET || "")).digest("hex").slice(0, 32);
   const recent = await one("SELECT count(*)::int AS n FROM leads WHERE site_id = $1 AND data->>'ipHash' = $2 AND created_at > now() - interval '10 minutes'", [site.id, ipHash]);
-  if ((recent?.n || 0) >= LIMIT) return back("/contact/?error=2#form");
+  if ((recent?.n || 0) >= LIMIT) return back(`${from}?error=2#form`);
 
   const page = (() => { try { return new URL(request.headers.get("referer") || "").pathname; } catch { return ""; } })();
   const lead = {

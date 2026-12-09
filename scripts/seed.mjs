@@ -9,7 +9,8 @@ if (!process.env.DATABASE_URL) {
   process.exit(0);
 }
 const root = process.cwd();
-const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+import { sslConfig } from "./pg-ssl.mjs";
+const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await db.connect();
 
 const pages = JSON.parse(fs.readFileSync(path.join(root, "content", "pages.json"), "utf8"));
@@ -117,22 +118,22 @@ function insertProof(html, focus) {
     console.log(`[seed] testimonials section added to ${n} pages.`);
   }
   // Copy testimonial photos into this site's storage (the WordPress and LinkedIn copies will disappear).
-  if (!flag?.photos && process.env.BLOB_READ_WRITE_TOKEN) {
-    const { put } = await import("@vercel/blob");
+  const { storageEnabled, uploadBuffer, isOwnFileUrl } = await import("../lib/storage.js");
+  if (!flag?.photos && storageEnabled()) {
     const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'proof'")).rows[0]?.value;
     const proof = stored || JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../content/proof.json", import.meta.url), "utf8"));
     if (proof?.testimonials) {
       for (const t of proof.testimonials) {
-        if (!t.photo || /blob\.vercel-storage\.com/.test(t.photo)) continue;
+        if (!t.photo || isOwnFileUrl(t.photo)) continue;
         try {
           const res = await fetch(t.photo);
           if (!res.ok) continue;
           const type = res.headers.get("content-type") || "image/jpeg";
           const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
           const name = t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-          const blob = await put(`uploads/testimonials/${name}.${ext}`, Buffer.from(await res.arrayBuffer()), { access: "public", contentType: type, addRandomSuffix: true });
-          await db.query("INSERT INTO media (url, filename, title, content_type) VALUES ($1, $2, $3, $4)", [blob.url, `${name}.${ext}`, `Testimonial photo: ${t.name}`, type]).catch(() => {});
-          t.photo = blob.url;
+          const url = await uploadBuffer(`testimonials/${name}.${ext}`, Buffer.from(await res.arrayBuffer()), type);
+          await db.query("INSERT INTO media (url, filename, title, content_type) VALUES ($1, $2, $3, $4)", [url, `${name}.${ext}`, `Testimonial photo: ${t.name}`, type]).catch(() => {});
+          t.photo = url;
         } catch {}
       }
       await db.query("INSERT INTO settings (key, value) VALUES ('proof', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(proof)]);

@@ -28,6 +28,21 @@ function HostingSettings() {
   const load = () => api("hosting").then(setV).catch((e) => say("err", e.message));
   useEffect(() => { load(); }, []);
   if (!v) return <p>Loading…</p>;
+  if (v.provider === "aws") {
+    return (
+      <div className="a-card" style={{ maxWidth: 760 }}>
+        <p>Hosting: <b>Amazon Web Services</b>. Connecting a domain requests its HTTPS certificate from AWS Certificate Manager and adds it to the load balancer automatically, using the server's AWS role (no keys are stored here).</p>
+        <p>Status: {v.connected ? <span className="a-badge ok">Ready</span> : <span className="a-badge warn">Missing settings</span>}</p>
+        <table className="a-table"><tbody>
+          <tr><td>Region</td><td><code>{v.region || "AWS_REGION not set"}</code></td></tr>
+          <tr><td>Client domains point to</td><td><code>{v.appHost || "AWS_APP_HOSTNAME not set"}</code></td></tr>
+          <tr><td>HTTPS listener</td><td><code>{v.listener || "AWS_ALB_LISTENER_ARN not set"}</code></td></tr>
+          <tr><td>Static IPs for bare domains</td><td>{v.apexIps?.length ? v.apexIps.join(", ") : <span className="a-muted">none (bare domains forward to www)</span>}</td></tr>
+        </tbody></table>
+        <p className="a-muted" style={{ fontSize: ".85rem" }}>These come from the server's environment variables. See docs/AWS-DEPLOY.md.</p>
+      </div>
+    );
+  }
   async function save(disconnect) {
     setBusy(true);
     try {
@@ -75,6 +90,14 @@ function AiSettings() {
       <div className="a-card a-ai">
         <h2>✦ Connect Claude</h2>
         <Msg msg={msg} />
+        {v.provider === "bedrock" ? (
+          <>
+            <p>Claude runs through <b>Amazon Bedrock</b> in your AWS account (covered by the AWS BAA). No key is stored: the server's AWS role is used.</p>
+            <p>Model: <code>{v.model || "not set (BEDROCK_MODEL_ID)"}</code></p>
+            <button className="a-btn ai" disabled={busy || !v.connected} onClick={() => test(false)}>Test connection</button>
+          </>
+        ) : null}
+        {v.provider === "bedrock" ? null : <>
         <p>Status: <b>{v.connected ? `Connected (key from ${v.keySource})` : "Not connected"}</b></p>
         <Field label="Anthropic API key" hint="(stored encrypted; never shown again)"><input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder={v.connected ? "Enter a new key to replace the current one" : "sk-ant-…"} /></Field>
         <Field label="Model" hint={`(leave empty for ${v.defaultModel})`}><input value={model} onChange={(e) => setModel(e.target.value)} placeholder={v.defaultModel} /></Field>
@@ -83,6 +106,7 @@ function AiSettings() {
           <button className="a-btn primary" disabled={busy || (!key && !model && !v.connected)} onClick={() => save(false)}>Save</button>
           {v.keySource === "dashboard" ? <button className="a-btn danger" disabled={busy} onClick={() => save(true)}>Disconnect</button> : null}
         </div>
+        </>}
       </div>
       <div className="a-card">
         <h3>What Claude can do here</h3>

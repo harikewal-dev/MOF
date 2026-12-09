@@ -90,3 +90,16 @@ One dashboard runs several websites. Medical Office Force is site 1 (the main si
 - **Contact forms** on any site post to `/api/contact` (no JavaScript needed). Leads land in that site's Leads list and its monday.com board.
 - **Domains**: Settings → Hosting (team) stores a Vercel access token and the project name (or set `VERCEL_API_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`). Then Websites → Connect domain adds the domain and its www/bare redirect to Vercel and shows the exact DNS records to set at the registrar, with a live status check.
 - **Design** → "Ask Claude to change the design" revises a site's stylesheet, header and footer from a sentence.
+
+### Importing existing websites
+
+Websites → **Import an existing website** copies a site exactly as it is (built for WordPress/Elementor sites): every page in
+its sitemap at the same address, with its stylesheets, scripts, images and fonts copied into storage and served at the same
+paths (`/wp-content/…`, `/wp-includes/…`). Forms are pointed at `/api/contact`, so messages arrive in the site's Leads.
+Imported pages are served whole by `/api/snapshot` (through `proxy.js`) on the site's own domain; previews on the dashboard
+address run sandboxed with scripts off.
+
+### Production on AWS
+
+See **docs/AWS-DEPLOY.md** (ECS Fargate, RDS, S3 + CloudFront, Amazon Bedrock, ACM certificates on the load balancer, HIPAA checklist).
+Switches: `AI_PROVIDER=bedrock`, `HOSTING_PROVIDER=aws`, `S3_BUCKET`, `DATABASE_SSL=require`. Build with the `Dockerfile`.

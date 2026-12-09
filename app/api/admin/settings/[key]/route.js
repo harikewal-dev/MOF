@@ -21,7 +21,7 @@ export const GET = handler(async (request, { params }) => {
   }
   if (key === "ai") {
     const cfg = await getAIConfig();
-    return json({ value: { model: value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env });
+    return json({ value: { provider: cfg.provider, model: cfg.provider === "bedrock" ? cfg.model : value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env });
   }
   return json({ value, env });
 });

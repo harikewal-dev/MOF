@@ -18,7 +18,7 @@ const LINKS = [
     ["/admin/seo-migration", "SEO migration check", { role: "admin" }], ["/admin/redirects", "Redirects"],
     ["/admin/import", "Import from WordPress", { role: "admin" }], ["/admin/settings", "Settings", { role: "admin" }],
   ]],
-  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }]]],
+  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/sites/import", "Import an existing website", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }]]],
 ];
 
 /** Website picker: a searchable list, so it stays usable with hundreds of sites. */
@@ -75,7 +75,7 @@ export default function AdminNav({ user, site, sites = [] }) {
     (!o.role || (RANK[user.role] || 0) >= RANK[o.role]) &&
     (!o.team || user.team) &&
     (!o.customOnly || site?.mode === "custom") &&
-    (!o.mofDesign || site?.mode !== "custom");
+    (!o.mofDesign || (site?.mode || "mof") === "mof");
   const active = (href) => (href === "/admin" ? path === "/admin" : path === href || (path.startsWith(href + "/") && href !== "/admin/posts") || (href === "/admin/posts" && /^\/admin\/posts\/\d+/.test(path)));
   const viewHref = !site || site.isDefault ? "/" : site.domain && site.status === "live" ? `https://${site.domain}/` : `/api/admin/sites/preview?id=${site.id}`;
 

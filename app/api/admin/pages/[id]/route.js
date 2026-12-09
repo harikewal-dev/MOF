@@ -1,7 +1,21 @@
-import { requireSite, HttpError } from "@/lib/auth";
+import { requireSite, isTeam, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { one, many, query } from "@/lib/db";
 import { slugify, cleanPageHtml } from "@/lib/text";
+
+/**
+ * Imported websites are complete pages with their own scripts. The MOF team may change those scripts;
+ * a client login may edit the page, but can't add scripts that weren't there.
+ */
+function safeHtml(next, prev, site, user) {
+  if (site.theme?.mode !== "snapshot") return cleanPageHtml(next);
+  if (isTeam(user)) return cleanPageHtml(next, { allowScripts: true });
+  const scripts = (h) => new Set(String(h).match(/<script\b[\s\S]*?<\/script>/gi) || []);
+  const before = scripts(prev);
+  for (const tag of scripts(next)) if (!before.has(tag)) throw new HttpError(403, "Only the Medical Office Force team can add scripts to this website.");
+  if (/\son[a-z]+\s*=/i.test(String(next).replace(/<script\b[\s\S]*?<\/script>/gi, "")) && !/\son[a-z]+\s*=/i.test(String(prev))) throw new HttpError(403, "Only the Medical Office Force team can add scripts to this website.");
+  return String(next);
+}
 
 const PROTECTED = new Set(["home", "404", "request-a-demo"]);
 
@@ -29,7 +43,7 @@ export const PUT = handler(async (request, { params }) => {
   await query(
     `UPDATE pages SET slug=$2, title=$3, meta_title=$4, meta_description=$5, html=$6, status=$7, noindex=$8, updated_at=now(), updated_by=$9 WHERE id=$1`,
     [id, slug, String(b.title ?? cur.title).slice(0, 200), String(b.meta_title ?? cur.meta_title).slice(0, 200), String(b.meta_description ?? cur.meta_description).slice(0, 400),
-     cleanPageHtml(b.html ?? cur.html), b.status === "draft" ? "draft" : "published", !!(b.noindex ?? cur.noindex), user.email]
+     safeHtml(b.html ?? cur.html, cur.html, site, user), b.status === "draft" ? "draft" : "published", !!(b.noindex ?? cur.noindex), user.email]
   );
   if (slug !== cur.slug) {
     await query("INSERT INTO redirects (source, destination, site_id) VALUES ($1,$2,$3) ON CONFLICT (site_id, source) DO UPDATE SET destination = EXCLUDED.destination", [`/${cur.slug}`, `/${slug}/`, site.id]);

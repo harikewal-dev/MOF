@@ -7,7 +7,8 @@ if (!process.env.DATABASE_URL) {
   process.exit(0);
 }
 const sql = fs.readFileSync(path.join(process.cwd(), "db", "schema.sql"), "utf8");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+import { sslConfig } from "./pg-ssl.mjs";
+const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await client.connect();
 await client.query(sql);
 

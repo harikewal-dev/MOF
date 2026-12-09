@@ -83,7 +83,7 @@ export default function JobEditor({ id, canPublish }) {
         </div>
       ) : (
         <table className="a-table"><thead><tr><th>Applicant</th><th>Contact</th><th>CV</th><th>Status</th><th>Received</th></tr></thead><tbody>
-          {apps.map((a) => <tr key={a.id}><td><b>{a.name}</b></td><td><a href={`mailto:${a.email}`}>{a.email}</a><br />{a.phone}</td><td>{a.resume_url ? <a href={a.resume_url} target="_blank" rel="noopener">Download</a> : a.linkedin ? <a href={a.linkedin} target="_blank" rel="noopener">LinkedIn</a> : "—"}</td><td><Badge v={a.status} /></td><td className="a-muted">{fmtDate(a.created_at)}</td></tr>)}
+          {apps.map((a) => <tr key={a.id}><td><b>{a.name}</b></td><td><a href={`mailto:${a.email}`}>{a.email}</a><br />{a.phone}</td><td>{a.resume_url ? <a href={`/api/admin/applications/file?id=${a.id}`} target="_blank" rel="noopener">Download</a> : a.linkedin ? <a href={a.linkedin} target="_blank" rel="noopener">LinkedIn</a> : "—"}</td><td><Badge v={a.status} /></td><td className="a-muted">{fmtDate(a.created_at)}</td></tr>)}
           {!apps.length ? <tr><td colSpan={5} className="a-muted">No applications yet.</td></tr> : null}
         </tbody></table>
       )}

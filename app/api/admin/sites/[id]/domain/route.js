@@ -4,6 +4,7 @@ import { one, query } from "@/lib/db";
 import { clearSiteCache } from "@/lib/site";
 import { cleanDomains, assertDomainsFree } from "@/lib/site-admin";
 import { getHostingConfig, addDomain, removeDomain, domainStatus, verifyDomain, domainPair } from "@/lib/vercel";
+import { awsHosting, awsConfig, awsDomainStatus, requestCertificate, releaseCertificate } from "@/lib/aws-hosting";
 
 export const maxDuration = 60;
 
@@ -19,6 +20,14 @@ export const GET = handler(async (request, { params }) => {
   await requireTeam(request, "admin");
   const { id } = await params;
   const site = await load(id);
+  if (awsHosting()) {
+    const acfg = awsConfig();
+    if (!acfg.connected) return json({ connected: false, provider: "aws", domains: (site.domains || []).map((d) => ({ name: d })) });
+    const st = await awsDomainStatus(acfg, site);
+    await query("UPDATE sites SET theme = theme || $2 WHERE id = $1", [site.id, JSON.stringify({ domainCheck: { ready: st.ready, at: new Date().toISOString(), pending: st.domains.filter((d) => !d.ready).map((d) => d.name) } })]);
+    clearSiteCache();
+    return json({ connected: true, provider: "aws", ...st });
+  }
   const cfg = await getHostingConfig();
   const domains = site.domains || [];
   if (!cfg.connected) return json({ connected: false, domains: domains.map((d) => ({ name: d })) });
@@ -39,6 +48,7 @@ export const POST = handler(async (request, { params }) => {
   const { id } = await params;
   const site = await load(id);
   const b = await body(request);
+  if (awsHosting()) return awsAction(site, b);
   const cfg = await getHostingConfig();
   if (b.action === "connect") {
     const [primary] = cleanDomains([b.domain]);
@@ -78,3 +88,37 @@ export const POST = handler(async (request, { params }) => {
   }
   throw new HttpError(400, "Unknown action.");
 });
+
+/** Same actions on AWS: one ACM certificate per site covering all its domains. */
+async function awsAction(site, b) {
+  const cfg = awsConfig();
+  const saveCert = async (domains) => {
+    if (site.theme?.aws?.certArn) await releaseCertificate(cfg, site.theme.aws.certArn);
+    const certArn = cfg.connected && domains.length ? await requestCertificate(cfg, domains, site.slug) : null;
+    await query("UPDATE sites SET domains = $2, theme = theme || $3, updated_at = now() WHERE id = $1", [site.id, domains, JSON.stringify({ aws: { certArn, names: domains } })]);
+    clearSiteCache();
+    return certArn;
+  };
+  if (b.action === "connect") {
+    const [primary] = cleanDomains([b.domain]);
+    if (!primary) throw new HttpError(400, "Enter the domain, for example www.smithfamilymed.com.");
+    const names = domainPair(primary).map((p) => p.name);
+    await assertDomainsFree(names, site.id);
+    const domains = [...new Set([...names, ...(site.domains || []).filter((d) => !names.includes(d))])];
+    await saveCert(domains);
+    return json({ ok: true, domains, vercel: false, aws: cfg.connected });
+  }
+  if (b.action === "sync" || b.action === "recheck") {
+    if (b.action === "sync" || !site.theme?.aws?.certArn) await saveCert(site.domains || []);
+    return json({ ok: true });
+  }
+  if (b.action === "remove") {
+    const name = String(b.domain || "").toLowerCase();
+    if (!(site.domains || []).includes(name)) throw new HttpError(404, "That domain is not on this site.");
+    const domains = site.domains.filter((d) => d !== name);
+    await saveCert(domains);
+    if (!domains.length && site.status === "live") await query("UPDATE sites SET status = 'draft' WHERE id = $1", [site.id]);
+    return json({ ok: true, domains });
+  }
+  throw new HttpError(400, "Unknown action.");
+}

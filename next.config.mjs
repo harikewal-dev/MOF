@@ -33,6 +33,8 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          // Lets the website importer recognise this platform, so it never copies a site from itself.
+          { key: "X-MOF-Platform", value: "1" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           // Microphone is allowed for this site only, for the "Talk to MOF AI" voice widget.

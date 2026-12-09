@@ -3,12 +3,17 @@ import { handler, json, body } from "@/lib/api";
 import { getSetting, setSetting } from "@/lib/settings";
 import { encrypt } from "@/lib/crypto";
 import { getHostingConfig, testHosting } from "@/lib/vercel";
+import { awsHosting, awsConfig } from "@/lib/aws-hosting";
 
 /** Vercel connection used to add client domains automatically (MOF team admins only). */
 export const GET = handler(async (request) => {
   await requireTeam(request, "admin");
+  if (awsHosting()) {
+    const a = awsConfig();
+    return json({ provider: "aws", connected: a.connected, region: a.region, appHost: a.appHost, listener: a.listenerArn ? a.listenerArn.replace(/^(.{30}).+(.{12})$/, "$1…$2") : "", apexIps: a.apexIps });
+  }
   const cfg = await getHostingConfig();
-  return json({ project: cfg.project, teamId: cfg.teamId, connected: cfg.connected, source: cfg.source });
+  return json({ provider: "vercel", project: cfg.project, teamId: cfg.teamId, connected: cfg.connected, source: cfg.source });
 });
 
 export const PUT = handler(async (request) => {

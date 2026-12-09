@@ -1,7 +1,8 @@
 import { one } from "@/lib/db";
 import { currentSiteId } from "@/lib/site";
 import { json } from "@/lib/api";
-import { blobEnabled, uploadBuffer } from "@/lib/blob";
+import { blobEnabled } from "@/lib/blob";
+import { uploadPrivate } from "@/lib/storage";
 
 export const maxDuration = 30;
 const MAX = 5 * 1024 * 1024;
@@ -23,7 +24,7 @@ export async function POST(request, { params }) {
     if (file.size > MAX) return json({ error: "Please upload a file under 5 MB." }, 400);
     if (!/\.(pdf|docx?)$/i.test(file.name || "")) return json({ error: "Please upload a PDF or Word file." }, 400);
     if (!blobEnabled()) return json({ error: "File uploads are not set up yet. Please paste a link to your CV in the LinkedIn field instead." }, 400);
-    resumeUrl = await uploadBuffer(`cv-${slug}-${file.name}`, Buffer.from(await file.arrayBuffer()), file.type || undefined);
+    resumeUrl = await uploadPrivate(`cv-${slug}-${file.name}`, Buffer.from(await file.arrayBuffer()), file.type || undefined);
   }
   await one(
     `INSERT INTO job_applications (job_id, job_title, name, email, phone, linkedin, resume_url, cover_letter, site_id)
