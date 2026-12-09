@@ -1,0 +1,403 @@
+/*
+ * Daisy voice widget. Everything is scoped under #mof-daisy so WordPress theme
+ * styles for button/input cannot leak in. Re-theme by changing the tokens below.
+ */
+#mof-daisy {
+  --mof-daisy-primary: #0023ad;
+  --mof-daisy-primary-hover: #001b87;
+  --mof-daisy-ink: #05081f;
+  --mof-daisy-body: #303a5c;
+  --mof-daisy-muted: #5a6484;
+  --mof-daisy-rule: #dfe5f5;
+  --mof-daisy-field: #c2cdea;
+  --mof-daisy-paper: #ffffff;
+  --mof-daisy-tint: #eef2ff;
+  --mof-daisy-live: #10b981;
+  --mof-daisy-danger: #b42318;
+  --mof-daisy-danger-hover: #912018;
+  --mof-daisy-focus: rgba(0, 35, 173, 0.28);
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--mof-daisy-body);
+}
+
+#mof-daisy *,
+#mof-daisy *::before,
+#mof-daisy *::after {
+  box-sizing: border-box;
+}
+
+#mof-daisy [hidden] {
+  display: none !important;
+}
+
+/* Reset theme button and input styling inside the widget. */
+#mof-daisy button,
+#mof-daisy input {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+#mof-daisy button {
+  cursor: pointer;
+}
+
+#mof-daisy button:focus-visible,
+#mof-daisy input:focus-visible {
+  outline: 3px solid var(--mof-daisy-focus);
+  outline-offset: 2px;
+}
+
+/* Floating launcher */
+#mof-daisy .mof-daisy__launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 999998;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  min-height: 52px;
+  padding: 12px 22px 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--mof-daisy-primary);
+  box-shadow: 0 12px 30px rgba(0, 35, 173, 0.32);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+#mof-daisy .mof-daisy__launcher:hover {
+  background: var(--mof-daisy-primary-hover);
+  transform: translateY(-2px);
+}
+
+#mof-daisy .mof-daisy__icon {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+#mof-daisy[data-call-state='live'] .mof-daisy__launcher,
+#mof-daisy[data-call-state='connecting'] .mof-daisy__launcher {
+  background: var(--mof-daisy-live);
+  color: var(--mof-daisy-ink);
+}
+
+/* Popup panel */
+#mof-daisy .mof-daisy__panel {
+  position: fixed;
+  right: 24px;
+  bottom: 92px;
+  z-index: 999999;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  border: 1px solid var(--mof-daisy-rule);
+  border-radius: 18px;
+  background: var(--mof-daisy-paper);
+  box-shadow: 0 24px 70px rgba(5, 8, 31, 0.22);
+}
+
+#mof-daisy .mof-daisy__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 16px 20px;
+  border-bottom: 1px solid var(--mof-daisy-rule);
+}
+
+#mof-daisy .mof-daisy__avatar {
+  display: grid;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--mof-daisy-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#mof-daisy .mof-daisy__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+#mof-daisy .mof-daisy__title {
+  margin: 0;
+  padding: 0;
+  color: var(--mof-daisy-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#mof-daisy .mof-daisy__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--mof-daisy-muted);
+  font-size: 13px;
+}
+
+#mof-daisy .mof-daisy__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mof-daisy-live);
+}
+
+#mof-daisy .mof-daisy__close {
+  display: grid;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--mof-daisy-muted);
+  background: transparent;
+}
+
+#mof-daisy .mof-daisy__close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+#mof-daisy .mof-daisy__close:hover {
+  color: var(--mof-daisy-ink);
+  background: var(--mof-daisy-tint);
+}
+
+/* Form and call areas */
+#mof-daisy .mof-daisy__body {
+  margin: 0;
+  padding: 20px;
+}
+
+#mof-daisy .mof-daisy__intro {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+#mof-daisy .mof-daisy__label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--mof-daisy-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#mof-daisy .mof-daisy__input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0 0 16px;
+  padding: 0 14px;
+  border: 1px solid var(--mof-daisy-field);
+  border-radius: 10px;
+  color: var(--mof-daisy-ink);
+  background: var(--mof-daisy-paper);
+  font-size: 16px;
+}
+
+#mof-daisy .mof-daisy__input:focus {
+  border-color: var(--mof-daisy-primary);
+  outline: 3px solid var(--mof-daisy-focus);
+  outline-offset: 0;
+}
+
+#mof-daisy .mof-daisy__input[aria-invalid='true'] {
+  border-color: var(--mof-daisy-danger);
+}
+
+#mof-daisy .mof-daisy__input::placeholder {
+  color: var(--mof-daisy-muted);
+  opacity: 0.7;
+}
+
+#mof-daisy .mof-daisy__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+#mof-daisy .mof-daisy__error {
+  margin: 0 0 12px;
+  color: var(--mof-daisy-danger);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#mof-daisy .mof-daisy__error:empty {
+  display: none;
+}
+
+#mof-daisy .mof-daisy__button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color 0.2s ease;
+}
+
+#mof-daisy .mof-daisy__button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+#mof-daisy .mof-daisy__button--primary {
+  color: #ffffff;
+  background: var(--mof-daisy-primary);
+}
+
+#mof-daisy .mof-daisy__button--primary:hover:not(:disabled) {
+  background: var(--mof-daisy-primary-hover);
+}
+
+#mof-daisy .mof-daisy__button--secondary {
+  border-color: var(--mof-daisy-field);
+  color: var(--mof-daisy-ink);
+  background: var(--mof-daisy-paper);
+}
+
+#mof-daisy .mof-daisy__button--secondary:hover {
+  background: var(--mof-daisy-tint);
+}
+
+#mof-daisy .mof-daisy__button--secondary[aria-pressed='true'] {
+  border-color: var(--mof-daisy-primary);
+  background: var(--mof-daisy-tint);
+}
+
+#mof-daisy .mof-daisy__button--danger {
+  color: #ffffff;
+  background: var(--mof-daisy-danger);
+}
+
+#mof-daisy .mof-daisy__button--danger:hover {
+  background: var(--mof-daisy-danger-hover);
+}
+
+#mof-daisy .mof-daisy__fineprint {
+  margin: 14px 0 0;
+  color: var(--mof-daisy-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#mof-daisy .mof-daisy__greeting {
+  margin: 0 0 8px;
+  color: var(--mof-daisy-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#mof-daisy .mof-daisy__status {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--mof-daisy-ink);
+  background: var(--mof-daisy-tint);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#mof-daisy[data-call-state='error'] .mof-daisy__status {
+  color: var(--mof-daisy-danger);
+  background: #fef3f2;
+}
+
+#mof-daisy .mof-daisy__actions {
+  display: flex;
+  gap: 10px;
+}
+
+#mof-daisy .mof-daisy__link {
+  display: inline-block;
+  width: auto;
+  margin: 14px 0 0;
+  padding: 4px 0;
+  border: 0;
+  color: var(--mof-daisy-primary);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#mof-daisy[data-call-state='live'] .mof-daisy__dot {
+  animation: mof-daisy-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mof-daisy-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* In-page button from the [daisy_widget] shortcode. Inherits the theme's button look by default. */
+.mof-daisy-inline {
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  #mof-daisy .mof-daisy__launcher {
+    right: 16px;
+    bottom: 16px;
+  }
+
+  #mof-daisy .mof-daisy__panel {
+    right: 16px;
+    bottom: 84px;
+    left: 16px;
+    width: auto;
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mof-daisy .mof-daisy__launcher,
+  #mof-daisy .mof-daisy__button {
+    transition: none;
+  }
+
+  #mof-daisy .mof-daisy__launcher:hover {
+    transform: none;
+  }
+
+  #mof-daisy[data-call-state='live'] .mof-daisy__dot {
+    animation: none;
+  }
+}

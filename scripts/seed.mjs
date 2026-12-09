@@ -58,7 +58,7 @@ const LIVE_TRACKING = {
   facebookVerification: "hngud60lqqy77e6nxi4f4l8v46qoqu",
   ahrefsVerification: "49e7c7eb6ac7cb8c84d78280ed935b1d43520a70aed5010a6302223f41193786",
   bodyHtml: `<script src="https://unpkg.com/@vapi-ai/client-sdk-react/dist/embed/widget.umd.js" async></script>
-<vapi-widget public-key="f1ca3f90-d99f-4a18-82e5-fded027e73ca" assistant-id="7ecd3790-7e56-46a1-9b61-fab5797ec906" mode="voice" theme='{"primaryColor":"#2563eb", "font":"Poppins"}' main-label="Talk to MOF AI" empty-voice-message="Medical Office Force is a digital health services provider specializing in Remote Patient Monitoring, Chronic Care Management, AI Reception and Revenue Cycle Management."></vapi-widget>`,
+<vapi-widget position="bottom-left" public-key="f1ca3f90-d99f-4a18-82e5-fded027e73ca" assistant-id="7ecd3790-7e56-46a1-9b61-fab5797ec906" mode="voice" theme='{"primaryColor":"#2563eb", "font":"Poppins"}' main-label="Talk to MOF AI" empty-voice-message="Medical Office Force is a digital health services provider specializing in Remote Patient Monitoring, Chronic Care Management, AI Reception and Revenue Cycle Management."></vapi-widget>`,
 };
 {
   const row = (await db.query("SELECT value FROM settings WHERE key = 'tracking'")).rows[0];
@@ -68,6 +68,12 @@ const LIVE_TRACKING = {
     for (const [k, v] of Object.entries(LIVE_TRACKING)) if (!cur[k]) next[k] = v;
     await db.query("INSERT INTO settings (key, value) VALUES ('tracking', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()", [JSON.stringify(next)]);
     console.log("[seed] tracking codes from the WordPress site filled in.");
+  }
+  // The "Talk to MOF AI" widget moves to the bottom-left, so it does not cover the Daisy widget (bottom-right).
+  const now = (await db.query("SELECT value FROM settings WHERE key = 'tracking'")).rows[0]?.value || {};
+  if (!now.vapiMovedLeft && /<vapi-widget(?![^>]*\sposition=)/.test(now.bodyHtml || "")) {
+    const bodyHtml = now.bodyHtml.replace(/<vapi-widget(?![^>]*\sposition=)/, '<vapi-widget position="bottom-left"');
+    await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE key = 'tracking'", [JSON.stringify({ ...now, bodyHtml, vapiMovedLeft: true })]);
   }
 }
 

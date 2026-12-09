@@ -6,7 +6,7 @@ import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
 import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai", "monday"];
+const KEYS = ["tracking", "seo", "ai", "monday", "daisy"];
 
 export const GET = handler(async (request, { params }) => {
   await requireApiUser(request, "admin");
@@ -36,6 +36,15 @@ export const PUT = handler(async (request, { params }) => {
     else if (b.token) next.tokenEnc = encrypt(String(b.token).trim());
     if (next.boardId && !/^\d+$/.test(next.boardId)) throw new HttpError(400, "The board ID is the number in the board's address.");
     await setSetting("monday", next);
+    return json({ ok: true });
+  }
+  if (key === "daisy") {
+    const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const publicKey = String(b.publicKey || "").trim().toLowerCase();
+    const assistantId = String(b.assistantId || "").trim().toLowerCase();
+    if (!UUID.test(publicKey)) throw new HttpError(400, "The Vapi public key must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
+    if (!UUID.test(assistantId)) throw new HttpError(400, "The Daisy assistant ID must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
+    await setSetting("daisy", { ...cur, enabled: !!b.enabled, publicKey, assistantId, supportPhone: String(b.supportPhone || "").slice(0, 30) });
     return json({ ok: true });
   }
   if (key === "ai") {

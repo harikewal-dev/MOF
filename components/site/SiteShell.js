@@ -2,6 +2,7 @@ import Script from "next/script";
 import Header from "./Header";
 import Footer from "./Footer";
 import Tracking from "./Tracking";
+import DaisyWidget from "./DaisyWidget";
 import { getNavigation, getTracking } from "@/lib/content";
 import { siteUrl } from "@/lib/settings";
 
@@ -55,6 +56,7 @@ export default async function SiteShell({ children }) {
       <Header nav={nav} />
       {children}
       <Footer nav={nav} />
+      <DaisyWidget />
       <Script src="/assets/integration-config.js" strategy="afterInteractive" />
       <Script src="/assets/site.js" strategy="afterInteractive" />
       {tags && /^GTM-[A-Z0-9]+$/.test(tracking.gtmId || "") ? (

@@ -5,7 +5,7 @@ const LINKS = [
   ["", [["/admin", "Overview"]]],
   ["Content", [["/admin/pages", "Pages"], ["/admin/posts", "Blog posts"], ["/admin/posts/new", "✦ New post (AI or manual)"], ["/admin/navigation", "Header & footer"]]],
   ["Careers", [["/admin/jobs", "Job postings"], ["/admin/applications", "Applications"]]],
-  ["Leads", [["/admin/leads", "Demo requests"]]],
+  ["Leads", [["/admin/leads", "Demo requests & Daisy"]]],
   ["Site", [["/admin/seo-migration", "SEO migration check"], ["/admin/redirects", "Redirects"], ["/admin/import", "Import from WordPress"], ["/admin/settings", "Settings & Claude AI"], ["/admin/users", "Users"]]],
 ];
 

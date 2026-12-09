@@ -134,3 +134,15 @@
 @media (max-width:560px){.why-grid,.jump-grid{grid-template-columns:1fr}}
 .page-hero h1 .accent{color:var(--blue)}
 .pf{align-items:start}
+
+/* Daisy voice widget: the panel is a <section>, so undo the site's section padding. */
+#mof-daisy .mof-daisy__panel{padding:0}
+/* Daisy voice widget: sit above the floating "Book a demo" button (desktop) and the bottom call bar (mobile). */
+@media (min-width:861px){
+  body.show-float:not(.no-float) #mof-daisy .mof-daisy__launcher{bottom:92px}
+  body.show-float:not(.no-float) #mof-daisy .mof-daisy__panel{bottom:160px;max-height:calc(100vh - 180px)}
+}
+@media (max-width:860px){
+  body:not(.no-float) #mof-daisy .mof-daisy__launcher{bottom:96px}
+  body:not(.no-float) #mof-daisy .mof-daisy__panel{bottom:160px;max-height:calc(100vh - 176px);max-height:calc(100dvh - 176px)}
+}

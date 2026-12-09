@@ -8,8 +8,8 @@ export default function Settings() {
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
-      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
-      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      <Tabs value={tab} onChange={setTab} tabs={[["ai", "Claude AI"], ["monday", "monday.com CRM"], ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]]} />
+      {tab === "ai" ? <AiSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -103,6 +103,23 @@ function TrackingSettings() {
       </div>
       <button className="a-btn primary" disabled={busy} onClick={save}>Save tracking settings</button>
     </>
+  );
+}
+
+function DaisySettings() {
+  const { v, setV, msg, save, busy } = useSetting("daisy");
+  if (!v) return <p>Loading…</p>;
+  return (
+    <div className="a-card" style={{ maxWidth: 720 }}>
+      <Msg msg={msg} />
+      <p className="a-muted">The "Talk to Daisy" button at the bottom right of every page. Visitors give their name and phone number, then talk with Daisy by voice. Each one appears under <a href="/admin/leads">Leads</a> and is sent to monday.com.</p>
+      <label style={{ display: "block", margin: "6px 0 12px" }}><input type="checkbox" checked={v.enabled !== false} onChange={(e) => setV({ ...v, enabled: e.target.checked })} /> Show the Daisy widget on the website</label>
+      <Field label="Vapi public key"><input value={v.publicKey || ""} onChange={(e) => setV({ ...v, publicKey: e.target.value })} /></Field>
+      <Field label="Daisy assistant ID"><input value={v.assistantId || ""} onChange={(e) => setV({ ...v, assistantId: e.target.value })} /></Field>
+      <Field label="Support phone" hint="(shown if a call cannot connect)"><input value={v.supportPhone || ""} onChange={(e) => setV({ ...v, supportPhone: e.target.value })} /></Field>
+      <p className="a-muted" style={{ fontSize: ".85rem" }}>Tip: any button or link to <code>#talk-to-daisy</code> in a page opens Daisy.</p>
+      <button className="a-btn primary" disabled={busy} onClick={save}>Save</button>
+    </div>
   );
 }
 
