@@ -20,8 +20,25 @@ export const POST = handler(async (request) => {
   if (b.step === "start") {
     assertStorage();
     const origin = originOf(b.url);
-    const paths = await discover(origin).catch((e) => { throw new HttpError(400, `Couldn't read ${origin}: ${e.message}`); });
     let site;
+    let updated = false;
+    if (!b.siteId) {
+      // Like WordPress's importer, importing the same website again updates the site already made from it,
+      // page by page, instead of creating a second copy.
+      const host = new URL(origin).host.toLowerCase().replace(/^www\./, "");
+      const same = await one(
+        `SELECT id, name, theme FROM sites
+         WHERE regexp_replace(lower(theme->'import'->>'origin'), '^https?://(www\\.)?', '') = $1
+            OR $1 = ANY(SELECT regexp_replace(d, '^www\\.', '') FROM unnest(domains) d)
+         ORDER BY (theme->>'mode' = 'snapshot') DESC, id LIMIT 1`,
+        [host]
+      );
+      if (same && same.theme?.mode !== "snapshot") {
+        throw new HttpError(409, `${host} already belongs to the website "${same.name}", which wasn't imported. Remove the domain from it first.`);
+      }
+      if (same) { b.siteId = same.id; updated = true; }
+    }
+    const paths = await discover(origin).catch((e) => { throw new HttpError(400, `Couldn't read ${origin}: ${e.message}`); });
     if (b.siteId) {
       site = await one("SELECT * FROM sites WHERE id = $1", [b.siteId]);
       if (!site || site.theme?.mode !== "snapshot") throw new HttpError(404, "That site wasn't imported.");
@@ -41,7 +58,7 @@ export const POST = handler(async (request) => {
     const theme = { mode: "snapshot", import: { origin, paths, at: new Date().toISOString(), by: user.email }, about: site.theme?.about || "" };
     await query("UPDATE sites SET theme = $2, updated_at = now() WHERE id = $1", [site.id, JSON.stringify(theme)]);
     clearSiteCache();
-    return json({ siteId: site.id, origin, paths });
+    return json({ siteId: site.id, name: site.name, updated, origin, paths });
   }
 
   const site = await one("SELECT * FROM sites WHERE id = $1", [b.siteId]);

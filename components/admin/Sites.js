@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, fmtDate } from "./api";
 import { Field, Msg, useMsg } from "./ui";
 import DomainPanel from "./DomainPanel";
@@ -17,6 +17,7 @@ export default function Sites() {
   const [edit, setEdit] = useState(null);
   const [blank, setBlank] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [del, setDel] = useState(null);
   const [msg, say] = useMsg();
   const load = () => api("sites").then((d) => setSites(d.sites)).catch((e) => say("err", e.message));
   useEffect(() => { load(); }, []);
@@ -49,6 +50,15 @@ export default function Sites() {
   async function saveEdit() {
     setBusy(true);
     try { await api(`sites/${edit.id}`, { method: "PUT", data: { name: edit.name, about: edit.about } }); setEdit(null); load(); } catch (e) { say("err", e.message); } finally { setBusy(false); }
+  }
+  async function deleteSite() {
+    setBusy(true);
+    try {
+      await api(`sites/${del.site.id}`, { method: "DELETE", data: { confirm: del.text } });
+      say("ok", `${del.site.name} was deleted.`);
+      setDel(null);
+      load();
+    } catch (e) { say("err", e.message); } finally { setBusy(false); }
   }
   async function createBlank(e) {
     e.preventDefault();
@@ -121,17 +131,17 @@ export default function Sites() {
                       {!s.is_default ? (
                         <>
                           <a className="a-btn sm" href={s.status === "live" && s.domains?.[0] ? `https://${s.domains[0]}/` : `/api/admin/sites/preview?id=${s.id}`} target="_blank" rel="noopener">{s.status === "live" ? "Visit" : "Preview"}</a>
-                          <details className="a-menu">
-                            <summary className="a-btn sm" aria-label={`More for ${s.name}`}>⋯</summary>
-                            <div>
-                              <button onClick={() => setDomainFor(s)}>Domain & DNS</button>
-                              {s.theme?.mode === "custom" ? <button onClick={() => open(s, "/admin/design/")}>Design</button> : null}
-                              <button onClick={() => open(s, "/admin/pages/")}>Pages</button>
-                              <button onClick={() => setEdit({ id: s.id, name: s.name, about: s.theme?.about || "" })}>Rename / about</button>
-                              {s.status !== "live" ? <button onClick={() => setStatus(s, "live")}>Make live</button> : <button onClick={() => setStatus(s, "draft")}>Back to draft</button>}
-                              {s.status !== "archived" ? <button onClick={() => { if (confirm(`Archive ${s.name}? It stops showing on its domain. Pages, leads and settings are kept and you can restore it.`)) setStatus(s, "archived"); }}>Archive</button> : <button onClick={() => setStatus(s, "draft")}>Restore</button>}
-                            </div>
-                          </details>
+                          <RowMenu label={`More for ${s.name}`}>
+                            <button onClick={() => setDomainFor(s)}>Domain & DNS</button>
+                            {s.theme?.mode === "custom" ? <button onClick={() => open(s, "/admin/design/")}>Design</button> : null}
+                            <button onClick={() => open(s, "/admin/pages/")}>Pages</button>
+                            <button onClick={() => setEdit({ id: s.id, name: s.name, about: s.theme?.about || "" })}>Rename / about</button>
+                            {s.theme?.mode === "snapshot" && s.theme?.import?.origin ? <a href={`/admin/sites/import?url=${encodeURIComponent(s.theme.import.origin)}`}>Update from original site</a> : null}
+                            {s.status !== "live" ? <button onClick={() => setStatus(s, "live")}>Make live</button> : <button onClick={() => setStatus(s, "draft")}>Back to draft</button>}
+                            {s.status !== "archived" ? <button onClick={() => { if (confirm(`Archive ${s.name}? It stops showing on its domain. Pages, leads and settings are kept and you can restore it.`)) setStatus(s, "archived"); }}>Archive</button> : <button onClick={() => setStatus(s, "draft")}>Restore</button>}
+                            <hr />
+                            <button className="danger" onClick={() => setDel({ site: s, text: "" })}>Delete website…</button>
+                          </RowMenu>
                         </>
                       ) : null}
                     </div>
@@ -160,6 +170,20 @@ export default function Sites() {
           </div>
         </div>
       ) : null}
+      {del ? (
+        <div className="a-modal" role="dialog" aria-modal="true" aria-label="Delete website">
+          <div className="a-card">
+            <h3>Delete {del.site.name}?</h3>
+            <p>This permanently removes the website from the dashboard: its {del.site.pages} pages and their history, blog posts, job postings, redirects, settings and file list{del.site.domains?.length ? <>, and releases {del.site.domains.join(", ")} from hosting</> : null}. It can't be undone.</p>
+            <p className="a-muted" style={{ fontSize: ".88rem" }}>A website that has received leads or job applications can only be archived, so no enquiry is lost. To keep everything but hide the site, use Archive instead.</p>
+            <Field label={`Type ${del.site.name} to confirm`}><input autoFocus value={del.text} onChange={(e) => setDel({ ...del, text: e.target.value })} /></Field>
+            <div className="a-row">
+              <button className="a-btn danger" disabled={busy || del.text.trim() !== del.site.name.trim()} onClick={deleteSite}>Delete permanently</button>
+              <button className="a-btn" onClick={() => setDel(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {domainFor ? <DomainPanel site={domainFor} onClose={() => { setDomainFor(null); load(); }} /> : null}
     </>
   );
@@ -175,4 +199,46 @@ function domainBadge(s) {
   const c = s.theme?.domainCheck;
   if (!c) return <span className="a-muted" style={{ fontSize: ".78rem" }}>not checked yet</span>;
   return c.ready ? <span className="a-badge ok" style={{ fontSize: ".72rem" }}>DNS working</span> : <span className="a-badge warn" style={{ fontSize: ".72rem" }}>Waiting for DNS</span>;
+}
+
+/**
+ * The "⋯" menu of a row. It opens in a layer above the page (fixed position), so the table's scroll box never cuts it
+ * off, and flips upwards near the bottom of the window.
+ */
+function RowMenu({ label, children }) {
+  const [pos, setPos] = useState(null);
+  const btn = useRef(null);
+  const menu = useRef(null);
+  useEffect(() => {
+    if (!pos) return;
+    const close = (e) => { if (!menu.current?.contains(e.target) && !btn.current?.contains(e.target)) setPos(null); };
+    const hide = () => setPos(null);
+    const key = (e) => { if (e.key === "Escape") setPos(null); };
+    document.addEventListener("mousedown", close);
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("resize", hide);
+      document.removeEventListener("keydown", key);
+    };
+  }, [pos]);
+  function toggle() {
+    if (pos) return setPos(null);
+    const r = btn.current.getBoundingClientRect();
+    const up = window.innerHeight - r.bottom < 320;
+    setPos({ right: Math.max(8, window.innerWidth - r.right), ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) });
+  }
+  return (
+    <>
+      <button ref={btn} type="button" className="a-btn sm" aria-label={label} aria-haspopup="menu" aria-expanded={!!pos} onClick={toggle}>⋯</button>
+      {pos ? (
+        <div ref={menu} role="menu" className="a-popmenu" style={pos} onClick={(e) => { if (e.target.closest("button,a")) setPos(null); }}>
+          {children}
+        </div>
+      ) : null}
+    </>
+  );
 }

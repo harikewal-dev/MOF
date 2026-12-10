@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "./api";
 import { Field, Msg, useMsg } from "./ui";
 
@@ -14,6 +14,8 @@ export default function SiteImport() {
   const [siteId, setSiteId] = useState(null);
   const [state, setState] = useState("");
   const [msg, say] = useMsg();
+  // "Update from original site" in the Websites list opens this page with the address filled in.
+  useEffect(() => { const u = new URLSearchParams(window.location.search).get("url"); if (u) setUrl(u); }, []);
   const set = (path, patch) => setRows((r) => r.map((x) => (x.path === path ? { ...x, ...patch } : x)));
 
   async function start(e) {
@@ -26,7 +28,7 @@ export default function SiteImport() {
       const list = r.paths.map((p) => ({ path: p, state: "wait" }));
       setRows(list);
       setState("pages");
-      say("info", `Found ${list.length} pages. Copying them with their images, styles and scripts. Keep this tab open.`);
+      say("info", r.updated ? `This website was imported before as "${r.name}". Updating that site with ${list.length} pages (existing pages are replaced, nothing is duplicated). Keep this tab open.` : `Found ${list.length} pages. Copying them with their images, styles and scripts. Keep this tab open.`);
       await runAll(r.siteId, list);
     } catch (x) { say("err", x.message); setState(""); }
   }
@@ -62,7 +64,7 @@ export default function SiteImport() {
         <form className="a-card" style={{ maxWidth: 760 }} onSubmit={start}>
           <Field label="Website address"><input required value={url} placeholder="https://www.ahcsleepcenter.com" onChange={(e) => setUrl(e.target.value)} /></Field>
           <Field label="Name in the dashboard" hint="(optional)"><input value={name} placeholder="AHC Sleep Center" onChange={(e) => setName(e.target.value)} /></Field>
-          <p className="a-muted" style={{ fontSize: ".88rem" }}>The current website stays online and unchanged. The copy appears here as a draft; visitors keep seeing the old site until the domain's DNS points to this platform.</p>
+          <p className="a-muted" style={{ fontSize: ".88rem" }}>The current website stays online and unchanged. The copy appears here as a draft; visitors keep seeing the old site until the domain's DNS points to this platform. Importing the same website again updates its existing copy instead of making a second one.</p>
           <button className="a-btn primary">Import website</button>
         </form>
       ) : (

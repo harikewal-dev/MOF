@@ -116,3 +116,11 @@ h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 10px}h3{font-
 .a-steps li.run>span{background:#DBEAFE;color:#1E40AF;animation:a-pulse 1s infinite alternate}
 .a-steps li.fail>span{background:#FEE2E2;color:#991B1B}
 @keyframes a-pulse{from{opacity:.5}to{opacity:1}}
+
+/* Row menus open in a fixed layer above the page, so a scrolling table never clips them */
+.a-popmenu{position:fixed;z-index:1000;min-width:210px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 12px 30px rgba(2,6,23,.18);padding:4px}
+.a-popmenu button,.a-popmenu a{display:block;width:100%;padding:8px 10px;border:0;background:none;font:inherit;font-size:.92rem;color:#0f172a;text-align:left;text-decoration:none;border-radius:6px;cursor:pointer;white-space:nowrap}
+.a-popmenu button:hover,.a-popmenu a:hover{background:#F1F5F9}
+.a-popmenu hr{border:0;border-top:1px solid #E2E8F0;margin:4px 0}
+.a-popmenu .danger{color:#B91C1C}
+.a-popmenu .danger:hover{background:#FEF2F2}
