@@ -269,6 +269,7 @@
       });
     });
     $$("[data-track='demo_line']").forEach(function (a) { a.addEventListener("click", function () { track("ai_demo_line_call", {}); }); });
+    $$("[data-track='dr_15min']").forEach(function (a) { a.addEventListener("click", function () { track("dr_agrawal_15min", { link_url: a.href }); }); });
   }
   function initTabs() {
     $$("[data-tabs]").forEach(function (box) {

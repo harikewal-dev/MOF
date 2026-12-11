@@ -115,6 +115,44 @@ const trust = `<section class="hp-trust" aria-label="Why practices trust us">
 </section>`;
 
 /* ---------- 3. Services, as tabs (all open without JavaScript) ---------- */
+const PHOTO = {
+ "billing": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797368508-wp-people-office-analyzing-checking-finance-graphs-scaled.jpg",
+  "alt": "A practice team reviewing revenue charts together on a screen",
+  "w": 2560,
+  "h": 1709
+ },
+ "phones": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797369368--elderly-person-calling-doctor-videoconference-attend-consultation-using-mobile-phone-telemedicine-telehea-1024x576.webp",
+  "alt": "An older patient calling his doctor's office on a mobile phone",
+  "w": 1024,
+  "h": 576
+ },
+ "care": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797365238-wp-patient-checking-scaled.webp",
+  "alt": "A nurse reviewing health readings on a tablet with an older patient",
+  "w": 2560,
+  "h": 1703
+ },
+ "staff": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797364305-wp-lack-of-support.jpg",
+  "alt": "A team of medical staff in scrubs working together",
+  "w": 1920,
+  "h": 1280
+ },
+ "it": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797368395-wp-medical-banner-with-doctor-working-laptop-scaled.jpg",
+  "alt": "A doctor working on a laptop with digital health records",
+  "w": 2560,
+  "h": 1707
+ },
+ "growth": {
+  "src": "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/1796797365736-wp-happy-patient.jpeg",
+  "alt": "A smiling patient talking with a clinician",
+  "w": 1920,
+  "h": 1246
+ }
+};
 const SERVICES = [
   {
     id: "billing", tab: "Billing and revenue", icon: "dollar", img: "rcm.svg",
@@ -177,7 +215,7 @@ const svPanels = SERVICES.map(
 ${s.note ? `<p class="hp-sv-note">${esc(s.note)}</p>` : ""}
 <a class="btn btn-ghost" href="${s.more[1]}">${esc(s.more[0])}</a>
 </div>
-<figure class="hp-sv-media"><img src="/assets/img/${s.img}" alt="${esc(s.alt)}" width="640" height="480" loading="lazy" decoding="async"></figure>
+<figure class="hp-sv-media hp-sv-photo"><img src="${PHOTO[s.id].src}" alt="${esc(PHOTO[s.id].alt)}" width="${PHOTO[s.id].w}" height="${PHOTO[s.id].h}" loading="lazy" decoding="async"><img class="hp-sv-art" src="/assets/img/${s.img}" alt="" width="640" height="480" loading="lazy" decoding="async"></figure>
 </div>`
 ).join("\n");
 const services = `<section class="hp-services">
@@ -207,6 +245,13 @@ const tryLine = `<section class="hp-live">
 </div>
 </section>`;
 
+const DR_CAL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2nsAaD5pKUgEy1NWtXE4SFl8Q6Z7rA6yVfoymYFplzltzFVXysHcfXohQ7HH3X-23XlsJEoMQX";
+const drCard = `<div class="dr-card">
+<div class="dr-who"><span class="dr-avatar" aria-hidden="true">SA</span><div><b>Subodh K. Agrawal, MD, FACC</b><span>Medical Director, Medical Office Force, Athens, GA</span></div></div>
+<p>Talk physician to physician. In 15 minutes on Google Meet, Dr. Agrawal reviews your billing and front-desk workflows with you and shows where revenue is leaking.</p>
+<a class="btn btn-primary" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("calendar")}<span>Book 15 minutes with Dr. Agrawal</span></a>
+<a class="dr-more" href="/about-us">Meet our medical leadership</a>
+</div>`;
 /* ---------- 5. Why practices choose us ---------- */
 const WHY = [
   ["stethoscope", "Physician-led", "Founded by a practicing cardiologist who runs his own independent practices. We build for the problems we live with.", "Our medical leadership", "/about-us"],
@@ -219,7 +264,7 @@ const why = `<section class="hp-why">
 <div class="hp-why-intro">
 <h2>Built by a doctor who runs his own practices</h2>
 <p class="lead">Our founder still sees patients. Every workflow we build is tested at a real front desk before it reaches yours.</p>
-<p><a class="btn btn-ghost" href="/about-us">Meet our medical leadership</a></p>
+${drCard}
 </div>
 <ul class="hp-why-list">${WHY.map(([i, t, d, l, u]) => `<li><span class="ic-tile">${ic(i)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p><a href="${u}">${esc(l)}</a></div></li>`).join("")}</ul>
 </div>
@@ -256,7 +301,7 @@ const proof = `<section data-block="mof-proof"></section>`;
 const final = `<section class="hp-final">
 <div class="wrap"><div class="hp-final-band">
 <div><h2>Tell us where your practice hurts. We'll show you the fix.</h2><p>A free 30-minute consultation with a physician-led team. You leave with a written plan, prices and start dates.</p></div>
-<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book a free demo</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book a free demo</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
 </div></div>
 </section>`;
 

@@ -37,7 +37,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // that should reach sites already running; it is applied once per version. The page that was there before
 // is kept in its history, so it can be restored from the dashboard.
 {
-  const HOME_VERSION = 3;
+  const HOME_VERSION = 4;
   const v2Done = (await db.query("SELECT 1 FROM settings WHERE site_id = 1 AND key = 'home_v2'")).rowCount;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'home_version'")).rows[0]?.value;
   const current = stored?.v || (v2Done ? 2 : 0);
