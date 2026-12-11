@@ -241,6 +241,69 @@
   }
   function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
 
+
+  /* ---------------- Homepage: "Where does your practice hurt?" and service tabs ---------------- */
+  function track(ev, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, data || {})); } catch (e) {} }
+  function initFinder() {
+    $$("[data-finder]").forEach(function (card) {
+      var start = $("[data-rx-start]", card);
+      var panels = $$("[data-rx]", card);
+      function show(id, chip) {
+        var p = $("[data-rx='" + id + "']", card);
+        if (!p) return false;
+        start.hidden = true;
+        panels.forEach(function (x) { x.hidden = x !== p; });
+        p.focus({ preventScroll: true });
+        if (window.innerWidth < 1100) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        track("finder_problem", { finder_problem: id });
+        return true;
+      }
+      $$("[data-rx-open]", card).forEach(function (a) {
+        a.addEventListener("click", function (e) { if (show(a.getAttribute("data-rx-open"))) e.preventDefault(); });
+      });
+      $$("[data-rx-back]", card).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var from = b.closest("[data-rx]");
+          panels.forEach(function (x) { x.hidden = true; });
+          start.hidden = false;
+          var chip = from && $("[data-rx-open='" + from.getAttribute("data-rx") + "']", card);
+          if (chip) chip.focus({ preventScroll: true });
+        });
+      });
+      $$("[data-track='finder_demo']", card).forEach(function (a) {
+        a.addEventListener("click", function () { track("finder_demo", { finder_problem: a.getAttribute("data-problem") }); });
+      });
+    });
+    $$("[data-track='demo_line']").forEach(function (a) { a.addEventListener("click", function () { track("ai_demo_line_call", {}); }); });
+  }
+  function initTabs() {
+    $$("[data-tabs]").forEach(function (box) {
+      var tabs = $$("[role='tab']", box);
+      if (!tabs.length) return;
+      function select(t, focus) {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute("aria-selected", on ? "true" : "false");
+          x.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(x.getAttribute("aria-controls"));
+          if (panel) panel.hidden = !on;
+        });
+        if (focus) t.focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { select(t); track("service_tab", { service_tab: t.textContent.trim() }); });
+        t.addEventListener("keydown", function (e) {
+          var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+          if (n === null) return;
+          e.preventDefault();
+          select(tabs[(n + tabs.length) % tabs.length], true);
+        });
+      });
+      box.classList.add("ready");
+      select(tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0]);
+    });
+  }
+
   function initDemoForms() {
     var params = new URLSearchParams(location.search);
     $$("[data-demo-form]").forEach(function (root, idx) {
@@ -259,6 +322,11 @@
       if (plan && form.plan) { form.plan.value = plan; if (form.service && !svc) form.service.value = "rcm"; }
       if (svc && form.service) form.service.value = svc;
       if (col && form.collections) form.collections.value = col;
+      var prob = params.get("problem");
+      if (prob) {
+        var PB = { denials: "High denials", calls: "Missed calls / voicemail", priorauth: "Prior-auth delays", balances: "Slow collections", staffing: "Staffing shortage", care: "Care management revenue", growth: "Need more new patients", "switch": "Slow collections" };
+        $$("input[name='bottleneck']", form).forEach(function (c) { if (c.value === PB[prob]) c.checked = true; });
+      }
 
       // Dates
       businessDays(15).forEach(function (day) {
@@ -451,6 +519,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
+    initFinder(); initTabs();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
