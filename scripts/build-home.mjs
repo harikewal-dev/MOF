@@ -32,20 +32,20 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const ic = (name) => `<span class="ic ic-${name}" aria-hidden="true"></span>`;
 const demoUrl = (p) => `/request-a-demo/?service=${p.service}&amp;problem=${p.id}#book`;
 
-/* ---------- 1. Hero: the headline and the "Where does your practice hurt?" check-up ---------- */
-const chips = PROBLEMS.map(
-  (p) => `<li><a class="hp-chip" href="${p.url}" data-rx-open="${p.id}" aria-controls="rx-${p.id}">${ic(p.icon)}<span>${esc(p.label)}</span></a></li>`
-).join("");
-const panels = PROBLEMS.map(
-  (p) => `<div class="rx" id="rx-${p.id}" data-rx="${p.id}" role="region" aria-labelledby="rx-${p.id}-h" tabindex="-1" hidden>
-<button class="rx-back" type="button" data-rx-back>${ic("arrow-right")}<span>Other problems</span></button>
-<div class="rx-head"><span class="ic-tile">${ic(p.icon)}</span><h3 id="rx-${p.id}-h">${esc(p.label)}</h3></div>
-<p class="rx-step">How we fix it</p>
-<ul class="rx-fix">${p.fixes.map((f) => `<li>${ic("check")}<span>${esc(f)}</span></li>`).join("")}</ul>
-<p class="rx-change">${ic("trending-up")}<span>${esc(p.changes)}</span></p>
-<div class="rx-actions"><a class="btn btn-primary" href="${demoUrl(p)}" data-track="finder_demo" data-problem="${p.id}">Book a demo about this</a><a class="rx-more" href="${p.url}">${esc(p.linkText)}</a></div>
-</div>`
-).join("\n");
+/* ---------- 1. Hero: headline, a real clinician's words and sample product screens ---------- */
+const BLOB = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/testimonials/";
+const PHOTOS = {
+  ruhnke: BLOB + "michelle-ruhnke-np-pN4Fpv43KsUWxQE2h0u2GjHUHjhAC3.jpg",
+  ng: BLOB + "federico-ng-md-jd-rph-qOL0Ck9PDsurn7nGkRXCVkUDzL0Ztt.png",
+  cooley: BLOB + "dr-melissa-cooley-dnp-fnp-c-0VzcPP77AiWaFlPg1RJ0GosbBq5GfI.png",
+  peller: BLOB + "dr-alicia-sue-peller-md-ahz7RRHnUCQSazDUWsFa5gdIfxHrxP.jpg",
+};
+const bars = [38, 52, 47, 61, 58, 72, 80].map((h, i) => `<span style="height:${h}%"${i === 6 ? ' class="now"' : ""}></span>`).join("");
+const claims = [
+  ["48213", "BCBS", "Paid", "ok"],
+  ["48214", "Aetna", "Eligible", "info"],
+  ["48215", "Medicare", "Auth sent", "warn"],
+].map(([n, payer, st, c]) => `<li><span class="dash-claim">Claim ${n}</span><span class="dash-payer">${payer}</span><span class="pill pill-${c}">${st}</span></li>`).join("");
 
 const hero = `<section class="hp-hero">
 <div class="wrap hp-hero-grid">
@@ -54,19 +54,52 @@ const hero = `<section class="hp-hero">
 <h1>Less paperwork. Faster payments. More time with your patients.</h1>
 <p class="lead">Medical Office Force runs the business side of your practice: billing, phones, care programs, staffing, technology and marketing. AI does the repetitive work and our team handles everything that needs a person.</p>
 <div class="hp-actions"><a class="btn btn-primary btn-lg" href="#book">Book a free demo</a><a class="btn btn-ghost btn-lg" href="${CONTACT.phoneHref}">${ic("phone")}<span>Call ${CONTACT.phone}</span></a></div>
-<ul class="hp-assure">
-<li>${ic("shield-check")}<span>HIPAA-compliant, with a BAA signed for every practice</span></li>
-<li>${ic("clock")}<span>AI receptionist live in 2 to 3 days</span></li>
-<li>${ic("dollar")}<span>Billing priced as a share of what we collect</span></li>
-</ul>
+<div class="hp-social">
+<div class="hp-faces"><img src="${PHOTOS.ng}" alt="" width="44" height="44"><img src="${PHOTOS.cooley}" alt="" width="44" height="44"><img src="${PHOTOS.peller}" alt="" width="44" height="44"><img src="${PHOTOS.ruhnke}" alt="" width="44" height="44"></div>
+<p>Physicians and nurse practitioners at independent practices trust us with their billing, claims and patient care programs.</p>
 </div>
-<div class="hp-check" data-finder>
-<div class="hp-check-start" data-rx-start>
-<h2 class="hp-check-title">Where does your practice hurt?</h2>
-<p class="hp-check-sub">Pick the problem that costs you most. We'll show you how we fix it.</p>
-<ul class="hp-chips">${chips}</ul>
 </div>
-${panels}
+<div class="hp-collage" aria-label="A clinician we work with, and sample views of our dashboards">
+<figure class="hp-photo">
+<img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, of My Health Family Practice" width="800" height="800" fetchpriority="high">
+<figcaption><blockquote>“Their attention to detail and clear communication allow us to spend more time focused on our patients.”</blockquote><span><b>Michelle Ruhnke, NP</b> My Health Family Practice</span></figcaption>
+</figure>
+<div class="dash" role="img" aria-label="Sample revenue dashboard: collections by week and claim statuses">
+<div class="dash-top"><span class="dash-mark">ARIA</span><b>This month</b><span class="dash-sample">Sample data</span></div>
+<div class="dash-kpis"><div><small>Collected</small><strong>$184,200</strong><em>${ic("trending-up")}on track</em></div><div><small>Days to payment</small><strong>21</strong><em>${ic("check")}within 30</em></div></div>
+<div class="dash-bars" aria-hidden="true">${bars}</div>
+<ul class="dash-claims">${claims}</ul>
+</div>
+<div class="call" role="img" aria-label="Sample AI receptionist call summary">
+<div class="call-top"><span class="call-ic">${ic("phone")}</span><div><b>AI receptionist</b><small>Call answered in 2 seconds, 9:42 PM</small></div></div>
+<p>New patient asking for a cardiology appointment next week. Prefers Spanish.</p>
+<span class="call-done">${ic("check")}Request sent to your front desk</span>
+</div>
+<div class="hp-float">${ic("shield-check")}<span>Eligibility verified before the visit</span></div>
+</div>
+</div>
+</section>`;
+
+/* ---------- 1b. "Where does your practice hurt?" check-up ---------- */
+const chips = PROBLEMS.map(
+  (p, i) => `<li><a class="hp-chip" href="${p.url}" data-rx-open="${p.id}" aria-controls="rx-${p.id}"${i === 0 ? ' aria-current="true"' : ""}>${ic(p.icon)}<span>${esc(p.label)}</span></a></li>`
+).join("");
+const panels = PROBLEMS.map(
+  (p) => `<div class="rx" id="rx-${p.id}" data-rx="${p.id}" role="region" aria-labelledby="rx-${p.id}-h" tabindex="-1" hidden>
+<div class="rx-head"><span class="ic-tile">${ic(p.icon)}</span><div><small>The problem</small><h3 id="rx-${p.id}-h">${esc(p.label)}</h3></div></div>
+<p class="rx-step">How we fix it</p>
+<ul class="rx-fix">${p.fixes.map((f) => `<li>${ic("check")}<span>${esc(f)}</span></li>`).join("")}</ul>
+<p class="rx-change">${ic("trending-up")}<span>${esc(p.changes)}</span></p>
+<div class="rx-actions"><a class="btn btn-primary" href="${demoUrl(p)}" data-track="finder_demo" data-problem="${p.id}">Book a demo about this</a><a class="rx-more" href="${p.url}">${esc(p.linkText)}</a></div>
+<img class="rx-art" src="/assets/img/${p.img}" alt="" width="640" height="480" loading="lazy" decoding="async">
+</div>`
+).join("\n");
+const finder = `<section class="hp-finder" id="find-your-fix">
+<div class="wrap">
+<div class="hp-head"><h2>Where does your practice hurt?</h2><p class="lead">Pick the problem that costs you most. We'll show you how we fix it and what changes.</p></div>
+<div class="hp-finder-grid" data-finder data-default="${PROBLEMS[0].id}">
+<ul class="hp-chips" data-rx-start>${chips}</ul>
+<div class="hp-rx-box">${panels}</div>
 </div>
 </div>
 </section>`;
@@ -186,7 +219,7 @@ const why = `<section class="hp-why">
 <div class="hp-why-intro">
 <h2>Built by a doctor who runs his own practices</h2>
 <p class="lead">Our founder still sees patients. Every workflow we build is tested at a real front desk before it reaches yours.</p>
-<figure><img src="/assets/img/team.svg" alt="Illustration: a physician and care team in white coats" width="640" height="480" loading="lazy" decoding="async"></figure>
+<p><a class="btn btn-ghost" href="/about-us">Meet our medical leadership</a></p>
 </div>
 <ul class="hp-why-list">${WHY.map(([i, t, d, l, u]) => `<li><span class="ic-tile">${ic(i)}</span><div><h3>${esc(t)}</h3><p>${esc(d)}</p><a href="${u}">${esc(l)}</a></div></li>`).join("")}</ul>
 </div>
@@ -227,7 +260,7 @@ const final = `<section class="hp-final">
 </div></div>
 </section>`;
 
-const html = [hero, trust, services, tryLine, why, steps, specs, proof, faq, book, final].join("\n");
+const html = [hero, trust, finder, services, tryLine, why, steps, specs, proof, faq, book, final].join("\n");
 fs.writeFileSync(path.join(root, "content", "home-v2.html"), html);
 home.html = html;
 home.title = "Medical Office Force | Billing, AI Receptionist & Practice Services";

@@ -53,7 +53,8 @@ export default function WelcomeGuide({ config, logo }) {
       // Wait while the visitor is in the mobile menu, Daisy or a form field.
       const active = document.activeElement;
       const busy = document.querySelector(".mof-daisy__panel:not([hidden])") || document.body.classList.contains("nav-open") || (active && /INPUT|SELECT|TEXTAREA/.test(active.tagName));
-      if (seenRecently() || busy) return;
+      // Pages with the problem check-up built in (the homepage) don't need the popup as well.
+      if (seenRecently() || busy || document.querySelector("[data-finder]")) return;
       setOpen(true);
       track("welcome_guide_shown", {});
     }, Math.max(0, Number(config.delaySeconds ?? 3)) * 1000);

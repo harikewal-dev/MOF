@@ -33,23 +33,30 @@ for (const p of pages) {
 }
 console.log(`[seed] pages: ${added} added, ${pages.length - added} already present.`);
 
-// Homepage redesign (December 2026), applied once to a site that already has a homepage.
-// The old homepage is kept in the page's history, so it can be restored from the dashboard.
+// Homepage redesign (December 2026). HOME_VERSION goes up each time content/home-v2.html changes in a way
+// that should reach sites already running; it is applied once per version. The page that was there before
+// is kept in its history, so it can be restored from the dashboard.
 {
-  const done = (await db.query("SELECT 1 FROM settings WHERE site_id = 1 AND key = 'home_v2'")).rowCount;
-  if (!done) {
-    const v2 = fs.readFileSync(path.join(root, "content", "home-v2.html"), "utf8");
+  const HOME_VERSION = 3;
+  const v2Done = (await db.query("SELECT 1 FROM settings WHERE site_id = 1 AND key = 'home_v2'")).rowCount;
+  const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'home_version'")).rows[0]?.value;
+  const current = stored?.v || (v2Done ? 2 : 0);
+  if (current < HOME_VERSION) {
+    const html = fs.readFileSync(path.join(root, "content", "home-v2.html"), "utf8");
     const homeSeed = pages.find((p) => p.slug === "home");
     const row = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = 'home'")).rows[0];
-    if (row && row.html !== v2) {
+    if (row && row.html !== html) {
       await db.query(
         "INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
-        [row.id, row.title, row.meta_title, row.meta_description, row.html, "Homepage before the December 2026 redesign"]
+        [row.id, row.title, row.meta_title, row.meta_description, row.html, `Homepage before redesign version ${HOME_VERSION}`]
       );
-      await db.query("UPDATE pages SET html = $2, meta_description = $3, updated_at = now() WHERE id = $1", [row.id, v2, homeSeed.meta_description]);
-      console.log("[seed] homepage updated to the new design (old version kept in its history).");
+      await db.query("UPDATE pages SET html = $2, meta_description = $3, updated_at = now() WHERE id = $1", [row.id, html, homeSeed.meta_description]);
+      console.log(`[seed] homepage updated to design version ${HOME_VERSION} (previous version kept in its history).`);
     }
-    await db.query("INSERT INTO settings (key, value) VALUES ('home_v2', $1) ON CONFLICT (site_id, key) DO NOTHING", [JSON.stringify({ at: new Date().toISOString() })]);
+    await db.query(
+      "INSERT INTO settings (key, value) VALUES ('home_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
+      [JSON.stringify({ v: HOME_VERSION, at: new Date().toISOString() })]
+    );
   }
 }
 

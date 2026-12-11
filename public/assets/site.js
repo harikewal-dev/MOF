@@ -245,32 +245,26 @@
   /* ---------------- Homepage: "Where does your practice hurt?" and service tabs ---------------- */
   function track(ev, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, data || {})); } catch (e) {} }
   function initFinder() {
-    $$("[data-finder]").forEach(function (card) {
-      var start = $("[data-rx-start]", card);
-      var panels = $$("[data-rx]", card);
-      function show(id, chip) {
-        var p = $("[data-rx='" + id + "']", card);
+    $$("[data-finder]").forEach(function (box) {
+      var chips = $$("[data-rx-open]", box);
+      var panels = $$("[data-rx]", box);
+      function show(id, user) {
+        var p = $("[data-rx='" + id + "']", box);
         if (!p) return false;
-        start.hidden = true;
         panels.forEach(function (x) { x.hidden = x !== p; });
-        p.focus({ preventScroll: true });
-        if (window.innerWidth < 1100) card.scrollIntoView({ behavior: "smooth", block: "start" });
-        track("finder_problem", { finder_problem: id });
+        chips.forEach(function (c) { if (c.getAttribute("data-rx-open") === id) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
+        if (user) {
+          track("finder_problem", { finder_problem: id });
+          if (window.innerWidth < 900) p.scrollIntoView({ behavior: "smooth", block: "start" });
+          p.focus({ preventScroll: true });
+        }
         return true;
       }
-      $$("[data-rx-open]", card).forEach(function (a) {
-        a.addEventListener("click", function (e) { if (show(a.getAttribute("data-rx-open"))) e.preventDefault(); });
+      chips.forEach(function (a) {
+        a.addEventListener("click", function (e) { if (show(a.getAttribute("data-rx-open"), true)) e.preventDefault(); });
       });
-      $$("[data-rx-back]", card).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var from = b.closest("[data-rx]");
-          panels.forEach(function (x) { x.hidden = true; });
-          start.hidden = false;
-          var chip = from && $("[data-rx-open='" + from.getAttribute("data-rx") + "']", card);
-          if (chip) chip.focus({ preventScroll: true });
-        });
-      });
-      $$("[data-track='finder_demo']", card).forEach(function (a) {
+      show(box.getAttribute("data-default") || (chips[0] && chips[0].getAttribute("data-rx-open")), false);
+      $$("[data-track='finder_demo']", box).forEach(function (a) {
         a.addEventListener("click", function () { track("finder_demo", { finder_problem: a.getAttribute("data-problem") }); });
       });
     });
