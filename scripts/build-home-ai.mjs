@@ -41,7 +41,7 @@ const hero = `<section class="mx mx-hero">
 <div class="mx-hero-text">
 <p class="mx-kick">Health IT for independent physician practices</p>
 <h1>Your practice, powered by AI. Backed by people you can trust.</h1>
-<p class="mx-lead">An AI receptionist, an AI-supported EMR and electronic records, and trained virtual staff, all from one physician-led team.</p>
+<p class="mx-lead">An AI receptionist, an AI-supported EMR, AI-supported revenue cycle management and trained virtual staff, all from one physician-led team.</p>
 <ul class="mx-ticks">
 <li>${ic("check")}<span>Every call answered in under two seconds, 24/7</span></li>
 <li>${ic("check")}<span>ONC-certified health IT</span></li>
@@ -86,12 +86,12 @@ const SERVICES = [
   { id: "receptionist", icon: "phone", img: IMG.phone, w: 1024, h: 576, alt: "An older patient calling his doctor's office on his phone", name: "AI Receptionist", line: "Every call answered, 24/7, in English and Spanish.",
     more: ["Books visits and confirms them by text and phone call", "Wins back no-shows and asks happy patients for a Google review", "Sends your team a written summary of every call", "Plans from $250 a month, first 30 days free"],
     url: "/ai-voice-agent-for-healthcare/", cta: "Explore the AI Receptionist" },
-  { id: "emr", icon: "file-text", img: IMG.laptop, w: 2560, h: 1707, alt: "A doctor charting on a laptop", name: "AI-supported EMR", line: "Chart faster, prescribe safely and code correctly.",
-    more: ["Template charting and a dashboard you arrange", "E-prescribing across more than 57,000 FDA-approved drugs, with interaction and formulary checks", "CPT and ICD-10 coding with medical-necessity checks", "ONC-certified, with clinical decision support built in"],
+  { id: "emr", icon: "file-text", img: IMG.laptop, w: 2560, h: 1707, alt: "A doctor charting on a laptop", name: "AI-supported EMR", line: "Chart faster, prescribe safely, and let records file themselves.",
+    more: ["Template charting and a dashboard you arrange", "E-prescribing across 57,000+ FDA-approved drugs, with interaction and formulary checks", "Lab results filed to the chart automatically through HL7 interfaces", "ONC-certified, with secure patient access through a FHIR API"],
     url: "/electronic-health-record/", cta: "Explore the EMR" },
-  { id: "records", icon: "plug", img: IMG.tablet, w: 2560, h: 1440, alt: "A clinician and an older patient looking at health records on a tablet", name: "AI-supported electronic records", line: "Records that file and share themselves.",
-    more: ["Lab results flow into the chart automatically through HL7 interfaces", "Data automation ends retyping between systems", "Secure patient access through a FHIR R4 API", "Hosted on Amazon Web Services with encryption and audit logs"],
-    url: "/healthcare-it/", cta: "Explore electronic records" },
+  { id: "rcm", icon: "dollar", img: IMG.office, w: 2560, h: 1709, alt: "A practice team reviewing revenue charts together", name: "AI-supported revenue cycle", line: "Clean claims, fewer denials, cash in by day 30.",
+    more: ["AI checks eligibility, authorizations and patient costs before the visit", "Claims go out clean and our billing team works every denial", "You see your numbers in real time in our ARIA platform", "Priced at 4.5% to 7.5% of what we collect"],
+    url: "/revenue-cycle-management/", cta: "Explore revenue cycle management" },
   { id: "staffing", icon: "users", img: IMG.team, w: 1920, h: 1280, alt: "A medical team in scrubs working together", name: "Virtual staffing", line: "Trained remote staff, without the hiring.",
     more: ["Remote billers, coders, schedulers and administrative assistants", "They work in your systems under a signed BAA", "Scale hours up in busy seasons and back when it's quiet", "Supervised by Medical Office Force for quality and coverage"],
     url: "/virtual-staffing-solutions/", cta: "Explore virtual staffing" },
@@ -105,7 +105,7 @@ const svcCards = SERVICES.map((s) => `<article class="mx-svc" id="svc-${s.id}">
 <a class="mx-link" href="${s.url}">${esc(s.cta)}${ic("arrow-right")}</a>
 </div>
 </article>`).join("\n");
-const MORE = [["dollar", "Billing and revenue cycle", "/revenue-cycle-management/"], ["heart-pulse", "Care management and RPM", "/chronic-care-management/"], ["badge-check", "Credentialing", "/provider-credentialing-enrollment-solutions/"], ["video", "Telehealth", "/telehealth/"], ["megaphone", "Digital marketing", "/digital-marketing-solutions/"]];
+const MORE = [["cpu", "Healthcare IT and lab interfaces", "/healthcare-it/"], ["heart-pulse", "Care management and RPM", "/chronic-care-management/"], ["badge-check", "Credentialing", "/provider-credentialing-enrollment-solutions/"], ["video", "Telehealth", "/telehealth/"], ["megaphone", "Digital marketing", "/digital-marketing-solutions/"]];
 const services = `<section class="mx mx-services" id="services"><div class="wrap">
 <div class="mx-head"><p class="mx-kick">What we do</p><h2>Four ways we take work off your desk</h2><p class="mx-lead">Start with one. Add the rest when you're ready.</p></div>
 <div class="mx-svc-grid">${svcCards}</div>
@@ -123,12 +123,12 @@ const scenes = {
 <ul class="mx-feed"><li>${ic("file-text")}<span><b>Template charting</b> Follow-up visit template filled</span><em class="ok">Done</em></li>
 <li>${ic("pill")}<span><b>E-prescription</b> Interaction and formulary check passed</span><em class="ok">No conflicts</em></li>
 <li>${ic("check")}<span><b>Diagnosis code</b> Medical-necessity check met</span><em class="ok">Ready to bill</em></li>
-<li>${ic("message")}<span><b>Final report</b> Faxed to the referring physician</span><em class="info">Sent</em></li></ul></div>`,
-  records: `<div class="mx-mock"><div class="mx-mock-top"><b>Records activity</b><span class="mx-sample">Sample</span></div>
-<ul class="mx-feed"><li>${ic("activity")}<span><b>Lab result received</b> HL7 result filed to the chart</span><em class="ok">Filed</em></li>
-<li>${ic("repeat")}<span><b>Demographics synced</b> Practice system and EMR match</span><em class="ok">Matched</em></li>
-<li>${ic("lock")}<span><b>Patient app request</b> FHIR API access approved</span><em class="info">Secure</em></li>
-<li>${ic("shield-check")}<span><b>Audit log</b> Every view and change recorded</span><em class="ok">On</em></li></ul></div>`,
+<li>${ic("activity")}<span><b>Lab result received</b> HL7 result filed to the chart</span><em class="info">Filed</em></li></ul></div>`,
+  rcm: `<div class="mx-mock"><div class="mx-mock-top"><b>Claims today</b><span class="mx-sample">Sample</span></div>
+<ul class="mx-feed"><li>${ic("shield-check")}<span><b>Eligibility verified</b> Before tomorrow's visits</span><em class="ok">Checked</em></li>
+<li>${ic("clipboard-clock")}<span><b>Prior authorization</b> Approved by the payer</span><em class="ok">Approved</em></li>
+<li>${ic("dollar")}<span><b>Claim paid</b> Clean on the first submission</span><em class="ok">Paid</em></li>
+<li>${ic("repeat")}<span><b>Denial worked</b> Corrected and appealed</span><em class="info">Appealed</em></li></ul></div>`,
   staffing: `<div class="mx-mock"><div class="mx-mock-top"><b>Today's work, remote team</b><span class="mx-sample">Sample</span></div>
 <ul class="mx-feed"><li>${ic("dollar")}<span><b>Remote biller</b> Charges entered and claims submitted</span><em class="ok">Done</em></li>
 <li>${ic("calendar")}<span><b>Scheduler</b> Reminder calls and waitlist filled</span><em class="ok">Done</em></li>
@@ -137,8 +137,8 @@ const scenes = {
 };
 const facts = {
   receptionist: ["Answers in under 2 seconds", "English and Spanish", "Live in 2 to 3 days"],
-  emr: ["57,000+ drugs checked", "ONC-certified", "Medical-necessity checks"],
-  records: ["HL7 lab interfaces", "FHIR R4 patient API", "Hosted on AWS"],
+  emr: ["57,000+ drugs checked", "ONC-certified", "Lab results filed automatically"],
+  rcm: ["Cash in by day 30", "4.5% to 7.5% of collections", "Real-time numbers in ARIA"],
   staffing: ["No hiring or turnover", "Works under a BAA", "Scales with your season"],
 };
 const work = `<section class="mx mx-work" id="at-work"><div class="wrap">
