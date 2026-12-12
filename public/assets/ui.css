@@ -600,3 +600,7 @@
   .mx-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,680px)}
 }
 @media (min-width:1101px){.mx h1{font-size:clamp(44px,4.4vw,60px)}.mx-hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,560px)}}
+
+/* Jumped-to sections clear the header plus the sticky section bar */
+.mx [id]{scroll-margin-top:150px}
+@media (max-width:900px){.mx [id]{scroll-margin-top:120px}}
