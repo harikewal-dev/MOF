@@ -8,10 +8,11 @@ if (!process.env.DATABASE_URL) {
 }
 const sql = fs.readFileSync(path.join(process.cwd(), "db", "schema.sql"), "utf8");
 import { sslConfig } from "./pg-ssl.mjs";
+import { takeLock, releaseLock } from "./pg-lock.mjs";
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await client.connect();
 // Several containers may start at once (ECS runs 2+): only one updates the database at a time; the others wait, then find nothing to do.
-await client.query("SELECT pg_advisory_lock(727001)");
+await takeLock(client, "migrate");
 await client.query(sql);
 
 // Keep the exact WordPress URL structure (safe to run on every build; does nothing once applied).
@@ -37,5 +38,6 @@ await client.query("DELETE FROM redirects WHERE site_id = 1 AND destination LIKE
 await client.query("DELETE FROM redirects WHERE site_id = 1 AND source LIKE '/category/%' AND destination LIKE '/blog?category=%'");
 // 3) Every internal destination ends with a slash, like the WordPress site did.
 await client.query("UPDATE redirects SET destination = destination || '/' WHERE site_id = 1 AND destination ~ '^/[^?#.]*[^/]$'");
+await releaseLock(client);
 await client.end();
 console.log("[migrate] schema is up to date.");

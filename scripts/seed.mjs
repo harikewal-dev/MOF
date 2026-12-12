@@ -10,9 +10,10 @@ if (!process.env.DATABASE_URL) {
 }
 const root = process.cwd();
 import { sslConfig } from "./pg-ssl.mjs";
+import { takeLock, releaseLock } from "./pg-lock.mjs";
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: sslConfig() });
 await db.connect();
-await db.query("SELECT pg_advisory_lock(727001)"); // one container at a time
+await takeLock(db, "seed");
 
 const pages = JSON.parse(fs.readFileSync(path.join(root, "content", "pages.json"), "utf8"));
 const extra = [
@@ -181,4 +182,5 @@ if (email && password) {
 } else {
   console.log("[seed] ADMIN_EMAIL / ADMIN_PASSWORD not set: no admin user created.");
 }
+await releaseLock(db);
 await db.end();
