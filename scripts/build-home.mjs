@@ -102,7 +102,7 @@ const panels = PROBLEMS.map(
 ).join("\n");
 const finder = `<section class="hp-finder" id="find-your-fix">
 <div class="wrap">
-<div class="hp-head"><h2>Where does your practice hurt?</h2><p class="lead">Pick the problem that costs you most. See how AI and our team fix it, and what changes for your staff.</p></div>
+<div class="hp-head"><h2>What's costing your practice the most?</h2><p class="lead">Pick one. See how AI and our team fix it, and what changes for your staff.</p></div>
 <div class="hp-finder-grid" data-finder data-default="${PROBLEMS[0].id}">
 <ul class="hp-chips" data-rx-start>${chips}</ul>
 <div class="hp-rx-box">${panels}</div>
