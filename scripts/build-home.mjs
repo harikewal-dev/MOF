@@ -91,10 +91,11 @@ const trust = `<section class="hp-pills" aria-label="Who we are and who we serve
 </section>`;
 
 /* ---------- 3. Client practices (text wordmarks until logo files are uploaded) ---------- */
-const CLIENTS = [["My Health Family Practice", ""], ["AHC Sleep Center", ""]];
+const CLIENTS = [["AHC Sleep Center", ""], ["Athens Heart Center", ""], ["Athens Sleep & Wellness Center", ""], ["OnPointe Care", ""]];
+const logoItems = CLIENTS.map(([n, src]) => `<li>${src ? `<img src="${src}" alt="${esc(n)}" height="48" loading="lazy">` : `<span class="hp-wordmark">${esc(n)}</span>`}</li>`).join("");
 const logos = `<section class="hp-logos" aria-label="Practices that work with us">
-<div class="wrap"><p>Practices that work with us</p>
-<ul>${CLIENTS.map(([n, src]) => `<li>${src ? `<img src="${src}" alt="${esc(n)}" height="48" loading="lazy">` : `<span class="hp-wordmark">${esc(n)}</span>`}</li>`).join("")}</ul></div>
+<div class="wrap hp-logos-in"><p>Practices that work with us</p>
+<div class="hp-logo-strip"><div class="hp-logo-track"><ul>${logoItems}${logoItems}</ul><ul aria-hidden="true">${logoItems}${logoItems}</ul></div></div></div>
 </section>`;
 
 /* ---------- 4. Testimonials (managed in the dashboard) ---------- */
@@ -115,10 +116,7 @@ const stars = (n) => `<span class="rv-stars" role="img" aria-label="${n} out of 
 const reviewCard = ([name, meta, n, src, text]) => `<li class="rv-card"><div class="rv-top"><div><b>${esc(name)}</b><small>${esc(meta)}</small></div>${n ? stars(n) : ""}</div><p>${esc(text)}</p><span class="rv-src">${src === "coc" ? `${ic("award")}ChamberofCommerce.com review` : `${ic("stethoscope")}Client testimonial`}</span></li>`;
 const cards = REVIEWS.map(reviewCard).join("");
 const reviews = `<section class="hp-reviews" aria-labelledby="rv-title">
-<div class="hp-rv-stats"><div class="wrap">
-<h2 id="rv-title" class="sr-only">Reviews and results</h2>
-<dl><div><dt>&lt;2 sec</dt><dd>To answer every patient call</dd></div><div><dt>30 days</dt><dd>To get claims paid</dd></div><div><dt>24/7</dt><dd>Phone coverage, in English and Spanish</dd></div><div><dt>2&ndash;3 days</dt><dd>To put the AI receptionist live</dd></div></dl>
-</div></div>
+<h2 id="rv-title" class="sr-only">Reviews from clinicians</h2>
 <div class="hp-rv-strip">
 <div class="hp-rv-track"><ul>${cards}</ul><ul aria-hidden="true">${cards}</ul></div>
 <p class="hp-rv-link"><a href="${COC}" target="_blank" rel="noopener">${stars(5)}<span><b>5.0</b> from 3 reviews on ChamberofCommerce.com</span><span aria-hidden="true">→</span></a></p>
@@ -341,7 +339,7 @@ const final = `<section class="hp-final">
 </div></div>
 </section>`;
 
-const html = `<div class="hp-page">\n${[hero, trust, logos, proofBlock, finder, reviews, services, tryLine, why, steps, specs, faq, book, final].join("\n")}\n</div>`;
+const html = `<div class="hp-page">\n${[hero, trust, logos, proofBlock, finder, specs, reviews, services, tryLine, why, steps, faq, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "home-v2.html"), html);
 home.html = html;
 home.title = "Medical Office Force | Billing, AI Receptionist & Practice Services";

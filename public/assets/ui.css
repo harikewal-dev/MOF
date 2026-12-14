@@ -859,3 +859,17 @@
 .hp-page .hp-why-list li{padding:16px 0}
 .hp-page .dr-card{margin-top:20px}
 @media (max-width:1440px){.hp-hero2 .mx-sc-top small{display:none}}
+/* v8: scrolling client names; light text on every blue or dark section */
+.hp-logos .hp-logos-in{flex-wrap:nowrap;gap:28px}
+.hp-logos .hp-logos-in > p{flex:none}
+.hp-logo-strip{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hp-logo-track{display:flex;width:max-content;animation:hp-marquee 40s linear infinite}
+.hp-logo-strip:hover .hp-logo-track{animation-play-state:paused}
+.hp-logo-track ul{flex-wrap:nowrap;gap:56px;padding-right:56px}
+.hp-logo-track li{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.hp-logo-track{animation:none}.hp-logo-track ul[aria-hidden]{display:none}.hp-logo-strip{overflow-x:auto}}
+@media (max-width:640px){.hp-logos .hp-logos-in{flex-direction:column;gap:12px}.hp-logo-strip{width:100%}}
+.hp-page .hp-live h2,.hp-page .hp-final h2,.hp-page .hp-live h3,.hp-page .hp-final h3{color:#fff}
+.hp-page .hp-live .lead,.hp-page .hp-final p{color:#D6E4FF}
+.hp-page .hp-live .hl,.hp-page .hp-final .hl{color:#7FE3EF}
+.hp-page > .hp-specs + .hp-reviews .hp-rv-strip{padding-top:32px}
