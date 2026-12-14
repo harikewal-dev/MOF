@@ -50,13 +50,19 @@ const claims = [
 const hero = `<section class="hp-hero">
 <div class="wrap hp-hero-grid">
 <div class="hp-hero-text">
-<p class="hp-kicker">${ic("stethoscope")}<span>Physician-led support for independent medical practices</span></p>
-<h1>Less paperwork. Faster payments. More time with your patients.</h1>
-<p class="lead">Medical Office Force runs the business side of your practice: billing, phones, care programs, staffing, technology and marketing. AI does the repetitive work and our team handles everything that needs a person.</p>
-<div class="hp-actions"><a class="btn btn-primary btn-lg" href="#book">Book a free demo</a><a class="btn btn-ghost btn-lg" href="${CONTACT.phoneHref}">${ic("phone")}<span>Call ${CONTACT.phone}</span></a></div>
+<p class="hp-kicker">${ic("sparkles")}<span>AI automation for independent practices</span></p>
+<h1>AI runs your front office. You run your practice.</h1>
+<p class="lead">AI answers every patient call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team reviews the work and handles anything that needs a person.</p>
+<ul class="hp-wins">
+<li><span class="hp-win-ic">${ic("phone")}</span><span><b>Every call answered</b> in under 2 seconds, 24/7</span></li>
+<li><span class="hp-win-ic">${ic("shield-check")}</span><span><b>Eligibility checked</b> before every visit</span></li>
+<li><span class="hp-win-ic">${ic("dollar")}</span><span><b>Cash in</b> within 30 days</span></li>
+</ul>
+<div class="hp-actions"><a class="btn btn-primary btn-lg" href="#book">Book my free AI demo</a><a class="btn btn-ghost btn-lg" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Hear our AI: ${CONTACT.demoLine}</span></a></div>
+<p class="hp-assure">${ic("check")}<span>Free 30-minute demo. AI receptionist live in 2 to 3 days. BAA signed before we start.</span></p>
 <div class="hp-social">
 <div class="hp-faces"><img src="${PHOTOS.ng}" alt="" width="44" height="44"><img src="${PHOTOS.cooley}" alt="" width="44" height="44"><img src="${PHOTOS.peller}" alt="" width="44" height="44"><img src="${PHOTOS.ruhnke}" alt="" width="44" height="44"></div>
-<p>Physicians and nurse practitioners at independent practices trust us with their billing, claims and patient care programs.</p>
+<p>Trusted by physicians and nurse practitioners who run their own practices.</p>
 </div>
 </div>
 <div class="hp-collage" aria-label="A clinician we work with, and sample views of our dashboards">
@@ -96,7 +102,7 @@ const panels = PROBLEMS.map(
 ).join("\n");
 const finder = `<section class="hp-finder" id="find-your-fix">
 <div class="wrap">
-<div class="hp-head"><h2>Where does your practice hurt?</h2><p class="lead">Pick the problem that costs you most. We'll show you how we fix it and what changes.</p></div>
+<div class="hp-head"><h2>Where does your practice hurt?</h2><p class="lead">Pick the problem that costs you most. See how AI and our team fix it, and what changes for your staff.</p></div>
 <div class="hp-finder-grid" data-finder data-default="${PROBLEMS[0].id}">
 <ul class="hp-chips" data-rx-start>${chips}</ul>
 <div class="hp-rx-box">${panels}</div>
@@ -166,7 +172,7 @@ const SERVICES = [
   {
     id: "phones", tab: "AI receptionist", icon: "phone", img: "receptionist.svg",
     alt: "Illustration: a phone answering a call in English and Spanish, available 24/7",
-    title: "Answer every patient call",
+    title: "Never miss a patient call again",
     text: "An AI receptionist answers every call in under two seconds, books appointment requests, answers questions in English and Spanish, and sends your team a summary of each call.",
     links: [["High call volume", "/high-call-volume-management-for-medical-practices"], ["After-hours answering", "/after-hours-support-ai-receptionist"], ["30-day pilot program", "/30-day-bespoke-ai-receptionist-pilot-program/"]],
     more: ["Explore the AI receptionist", "/ai-voice-agent-for-healthcare"],
@@ -191,7 +197,7 @@ const SERVICES = [
   {
     id: "it", tab: "Healthcare IT", icon: "cpu", img: "it.svg",
     alt: "Illustration: practice software, records and lab interfaces connected",
-    title: "Software that works together",
+    title: "Systems that talk to each other",
     text: "Practice management software, an electronic health record, HL7 lab interfaces, data automation and secure cloud hosting from one team.",
     links: [["Practice management software", "/practice-management-software"], ["Electronic health record", "/electronic-health-record"], ["HL7 lab interfaces", "/hl7"], ["Data automation", "/data-automation"]],
     more: ["Explore healthcare IT", "/healthcare-it"],
@@ -220,7 +226,7 @@ ${s.note ? `<p class="hp-sv-note">${esc(s.note)}</p>` : ""}
 ).join("\n");
 const services = `<section class="hp-services">
 <div class="wrap">
-<div class="hp-head"><h2>One team for the whole business side of your practice</h2><p class="lead">Use one service or several. Each one works on its own, and they all report to the same people.</p></div>
+<div class="hp-head"><h2>AI does the work. People stand behind it.</h2><p class="lead">Start with one service or turn on all six. They share one team and one point of contact who knows your practice.</p></div>
 <div class="hp-tabs" data-tabs><div class="hp-tablist" role="tablist" aria-label="Our services">${tabs}</div>
 ${svPanels}
 </div>
@@ -231,7 +237,7 @@ ${svPanels}
 const tryLine = `<section class="hp-live">
 <div class="wrap hp-live-grid">
 <div>
-<h2>Hear it for yourself. Call our AI receptionist.</h2>
+<h2>Don't take our word for it. Call our AI right now.</h2>
 <p class="lead">Call from your cell phone. It answers exactly the way it would for your patients, and tells callers it is an AI assistant.</p>
 <a class="hp-live-number" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>${CONTACT.demoLine}</span></a>
 <ul class="hp-live-facts">
@@ -256,7 +262,7 @@ const drCard = `<div class="dr-card">
 const WHY = [
   ["stethoscope", "Physician-led", "Founded by a practicing cardiologist who runs his own independent practices. We build for the problems we live with.", "Our medical leadership", "/about-us"],
   ["handshake", "One partner, one contact", "Billing, phones, care management, staffing, IT and marketing from one team that already knows your practice.", "See all services", "/our-services"],
-  ["sparkles", "AI plus experienced people", "AI does the checking, sorting and answering. Our staff review exceptions and handle the human conversations.", "How our AI works", "/ai-technology"],
+  ["sparkles", "AI speed, human judgment", "AI does the checking, sorting and answering in seconds. Our staff review exceptions and handle the conversations that need a person.", "How our AI works", "/ai-technology"],
   ["eye", "Numbers you can see", "Billing is a percentage of what we collect, the AI receptionist has a published price, and you see results in real time.", "See pricing", "/pricing"],
 ];
 const why = `<section class="hp-why">
@@ -279,9 +285,9 @@ const STEPS = [
 ];
 const steps = `<section class="hp-steps">
 <div class="wrap">
-<div class="hp-head"><h2>How getting started works</h2><p class="lead">The same four steps for every service, each with a date attached.</p></div>
+<div class="hp-head"><h2>From demo to live AI in days</h2><p class="lead">Four steps, each with a date attached. No long IT project.</p></div>
 <ol class="hp-step-list">${STEPS.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
-<p class="hp-steps-cta"><a class="btn btn-primary" href="#book">Book your free consultation</a></p>
+<p class="hp-steps-cta"><a class="btn btn-primary" href="#book">Book my free AI demo</a></p>
 </div>
 </section>`;
 
@@ -300,8 +306,8 @@ const proof = `<section data-block="mof-proof"></section>`;
 /* ---------- 9. Closing call to action ---------- */
 const final = `<section class="hp-final">
 <div class="wrap"><div class="hp-final-band">
-<div><h2>Tell us where your practice hurts. We'll show you the fix.</h2><p>A free 30-minute consultation with a physician-led team. You leave with a written plan, prices and start dates.</p></div>
-<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book a free demo</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
+<div><h2>See what AI would take off your team's plate.</h2><p>A free 30-minute demo with our physician-led team. You leave with a written plan, prices and start dates.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book my free AI demo</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
 </div></div>
 </section>`;
 

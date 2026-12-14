@@ -720,3 +720,15 @@
 @media (max-width:760px){.mx-cmp{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.mx-sec,.mx-band{padding:56px 0}.mx-flow,.mx-feat,.mx-wins,.mx-pfoot,.mx-big3{grid-template-columns:minmax(0,1fr)}.mx-bars > div{grid-template-columns:minmax(0,1fr) 90px}.mx-bars i{grid-column:1/-1;grid-row:2}.mx-callbox a{font-size:28px}.mx-roi-in,.mx-roi-out,.mx-plan,.mx-setup article{padding:22px}.mx-rng{grid-template-columns:minmax(0,1fr) 90px}.mx-price{font-size:48px}}
 @media (prefers-reduced-motion:reduce){.mx-feat > div,.mx-bars b{transition:none}}
+
+/* Homepage hero, AI-first copy: three proof points and a reassurance line */
+.hp-kicker{padding:6px 14px 6px 10px;max-width:100%;border-radius:999px;background:#E6F0FF;color:#0023AD}
+.hp-hero h1{font-weight:800;max-width:16ch}
+.hp-wins{list-style:none;margin:6px 0 26px;padding:0;display:grid;gap:10px}
+.hp-wins li{display:flex;align-items:center;gap:12px;font-size:1.08rem;color:#1F2A44}
+.hp-wins b{color:#050B2E}
+.hp-win-ic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#0023AD,#00A3B8);color:#fff}
+.hp-win-ic .ic{width:20px;height:20px}
+.hp-assure{display:flex;align-items:flex-start;gap:8px;margin:-14px 0 24px;color:#3B4763;font-size:.95rem}
+.hp-assure .ic{flex:none;width:18px;height:18px;margin-top:3px;color:#00A86B}
+@media (max-width:640px){.hp-wins li{font-size:1rem}.hp-assure{margin-top:-10px}}
