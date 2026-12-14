@@ -47,42 +47,81 @@ const claims = [
   ["48215", "Medicare", "Auth sent", "warn"],
 ].map(([n, payer, st, c]) => `<li><span class="dash-claim">Claim ${n}</span><span class="dash-payer">${payer}</span><span class="pill pill-${c}">${st}</span></li>`).join("");
 
-const hero = `<section class="hp-hero">
-<div class="wrap hp-hero-grid">
-<div class="hp-hero-text">
-<p class="hp-kicker">${ic("sparkles")}<span>AI automation for independent practices</span></p>
-<h1>AI runs your front office. You run your practice.</h1>
-<p class="lead">AI answers every patient call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team reviews the work and handles anything that needs a person.</p>
-<ul class="hp-wins">
-<li><span class="hp-win-ic">${ic("phone")}</span><span><b>Every call answered</b> in under 2 seconds, 24/7</span></li>
-<li><span class="hp-win-ic">${ic("shield-check")}</span><span><b>Eligibility checked</b> before every visit</span></li>
-<li><span class="hp-win-ic">${ic("dollar")}</span><span><b>Cash in</b> within 30 days</span></li>
-</ul>
-<div class="hp-actions"><a class="btn btn-primary btn-lg" href="#book">Book my free AI demo</a><a class="btn btn-ghost btn-lg" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Hear our AI: ${CONTACT.demoLine}</span></a></div>
-<p class="hp-assure">${ic("check")}<span>Free 30-minute demo. AI receptionist live in 2 to 3 days. BAA signed before we start.</span></p>
-<div class="hp-social">
-<div class="hp-faces"><img src="${PHOTOS.ng}" alt="" width="44" height="44"><img src="${PHOTOS.cooley}" alt="" width="44" height="44"><img src="${PHOTOS.peller}" alt="" width="44" height="44"><img src="${PHOTOS.ruhnke}" alt="" width="44" height="44"></div>
-<p>Trusted by physicians and nurse practitioners who run their own practices.</p>
+
+
+/* ---------- 1. Hero: AI-first headline, stats row, people and a live example call ---------- */
+const BU = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/";
+const NURSE = BU + "1796797365238-wp-patient-checking-scaled.webp";
+const hero = `<section class="mx mx-hero hp-hero2">
+<div class="wrap mx-hero-grid">
+<div class="mx-hero-text">
+<p class="hp-pill">${ic("sparkles")}<span>AI automation for independent practices</span></p>
+<h1>AI runs your front office. <span class="hl">You run your practice.</span></h1>
+<p class="mx-lead">AI answers every call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team handles anything that needs a person.</p>
+<div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Hear our AI: ${CONTACT.demoLine}</span></a></div>
+<p class="hp-foot">Free 30-minute demo. BAA signed before we start.</p>
+<dl class="hp-stats">
+<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
+<div><dt>24/7</dt><dd>Phones covered</dd></div>
+<div><dt>30 days</dt><dd>Claims paid within</dd></div>
+<div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
+</dl>
+</div>
+<div class="mx-stage" aria-label="People we work with, and an example call answered by the AI receptionist">
+<figure class="mx-person mx-p1"><img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, a nurse practitioner we work with" width="800" height="800" fetchpriority="high"></figure>
+<figure class="mx-person mx-p2"><img src="${NURSE}" alt="A nurse reviewing health readings on a tablet with an older patient" width="2560" height="1703" loading="lazy"></figure>
+<div class="mx-scene" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
+<div class="mx-sc-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
+<p class="mx-bub mx-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Anything this week?</p>
+<p class="mx-bub mx-ai"><small>AI receptionist</small>I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
+<p class="mx-bub mx-pt"><small>Caller</small>Thursday at 10, please.</p>
+<p class="mx-bub mx-ai"><small>AI receptionist</small>You're booked. I'll text you a confirmation now.</p>
+<div class="mx-sent">${ic("message")}<span>Text sent: "Your visit is Thu at 10:00 AM. Reply C to confirm."</span></div>
+</div>
+<div class="mx-badge-float">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></div>
 </div>
 </div>
-<div class="hp-collage" aria-label="A clinician we work with, and sample views of our dashboards">
-<figure class="hp-photo">
-<img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, of My Health Family Practice" width="800" height="800" fetchpriority="high">
-<figcaption><blockquote>“Their attention to detail and clear communication allow us to spend more time focused on our patients.”</blockquote><span><b>Michelle Ruhnke, NP</b> My Health Family Practice</span></figcaption>
-</figure>
-<div class="dash" role="img" aria-label="Sample revenue dashboard: collections by week and claim statuses">
-<div class="dash-top"><span class="dash-mark">ARIA</span><b>This month</b><span class="dash-sample">Sample data</span></div>
-<div class="dash-kpis"><div><small>Collected</small><strong>$184,200</strong><em>${ic("trending-up")}on track</em></div><div><small>Days to payment</small><strong>21</strong><em>${ic("check")}within 30</em></div></div>
-<div class="dash-bars" aria-hidden="true">${bars}</div>
-<ul class="dash-claims">${claims}</ul>
-</div>
-<div class="call" role="img" aria-label="Sample AI receptionist call summary">
-<div class="call-top"><span class="call-ic">${ic("phone")}</span><div><b>AI receptionist</b><small>Call answered in 2 seconds, 9:42 PM</small></div></div>
-<p>New patient asking for a cardiology appointment next week. Prefers Spanish.</p>
-<span class="call-done">${ic("check")}Request sent to your front desk</span>
-</div>
-<div class="hp-float">${ic("shield-check")}<span>Eligibility verified before the visit</span></div>
-</div>
+</section>`;
+
+/* ---------- 2. Trust and specialties, as bordered pills ---------- */
+const PILLS = [["stethoscope", "Founded by a practicing cardiologist"], ["shield-check", "HIPAA-compliant, BAA signed"], ["award", "ONC-certified health IT"], ["building", "Based in Athens, Georgia"],
+  ["heart", "Cardiology"], ["stethoscope", "Primary care"], ["moon", "Sleep medicine"], ["baby", "Pediatrics"]];
+const trust = `<section class="hp-pills" aria-label="Who we are and who we serve">
+<div class="wrap"><ul>${PILLS.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}</ul></div>
+</section>`;
+
+/* ---------- 3. Client practices (text wordmarks until logo files are uploaded) ---------- */
+const CLIENTS = [["My Health Family Practice", ""], ["AHC Sleep Center", ""]];
+const logos = `<section class="hp-logos" aria-label="Practices that work with us">
+<div class="wrap"><p>Practices that work with us</p>
+<ul>${CLIENTS.map(([n, src]) => `<li>${src ? `<img src="${src}" alt="${esc(n)}" height="48" loading="lazy">` : `<span class="hp-wordmark">${esc(n)}</span>`}</li>`).join("")}</ul></div>
+</section>`;
+
+/* ---------- 4. Testimonials (managed in the dashboard) ---------- */
+const proofBlock = `<div class="hp-proof"><section data-block="mof-proof"></section></div>`;
+
+/* ---------- 6. Reviews band: stats, then reviews from ChamberofCommerce.com and our clients ---------- */
+const COC = "https://www.chamberofcommerce.com/business-directory/georgia/athens/medical-billing-service/2016183946-medical-office-force";
+const REVIEWS = [
+  ["Martha Taylor", "May 28, 2025", 5, "coc", "I'm Dr. Taylor, a practicing cardiologist in Georgia, and working with Medical Office Force has transformed the way my clinic operates. Their team is not only professional and responsive but truly understands the unique needs of a cardiology practice. From streamlining our billing to improving chronic care and patient monitoring programs, their support has allowed me to focus more on patient care and less on administrative burden."],
+  ["Michelle Ruhnke, NP", "My Health Family Practice", 0, "client", "Medical Office Force has been a valued partner in managing our practice's revenue cycle, providing consistent support with billing and claims follow-up. We appreciate their team's attention to detail and clear communication, which allow us to spend more time focused on our patients."],
+  ["Charlie Jonas", "May 28, 2025", 5, "coc", "As an independent physician, partnering with Medical Office Force has been a game-changer. They've helped me streamline billing, manage patient care programs, and handle administrative tasks I used to struggle with alone. Their Panacea platform is efficient, and the team is always professional, responsive, and knowledgeable. I now have more time to focus on my patients while they take care of the backend. Highly recommended for any solo or small practice looking for real support."],
+  ["Dr. Alicia Sue Peller, MD", "Pediatrician and adolescent medicine specialist", 0, "client", "Medical Office Force has done an outstanding job improving our patients' health, monitoring their medical needs, and keeping us informed. They seamlessly augment our care, and we enthusiastically endorse their services to other doctors."],
+  ["Misty Ver Strat", "Nov 18, 2026", 5, "coc", "Medical Office Force is truly extraordinary when it comes to embracing innovation at the intersection of AI and healthcare. Their forward-thinking ideas and commitment to advancing technology are helping shape the future of healthcare in exciting ways. It's impressive to experience such innovation in action."],
+  ["Dr. Melissa Cooley, DNP, FNP-C", "Family nurse practitioner", 0, "client", "We've really enjoyed partnering with Medical Office Force for revenue cycle management (RCM). Their team is responsive, easy to work with, and keeps us informed about our billing and claims."],
+  ["Federico Ng, MD, JD, RPh", "Physician and MOF partner", 0, "client", "Having Medical Office Force on my team, I never knew that life could be so good. Their RCM services are top-notch. Glad to be part of the MOF family."],
+];
+const stars = (n) => `<span class="rv-stars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}</span>`;
+const reviewCard = ([name, meta, n, src, text]) => `<li class="rv-card"><div class="rv-top"><div><b>${esc(name)}</b><small>${esc(meta)}</small></div>${n ? stars(n) : ""}</div><p>${esc(text)}</p><span class="rv-src">${src === "coc" ? `${ic("award")}ChamberofCommerce.com review` : `${ic("stethoscope")}Client testimonial`}</span></li>`;
+const cards = REVIEWS.map(reviewCard).join("");
+const reviews = `<section class="hp-reviews" aria-labelledby="rv-title">
+<div class="hp-rv-stats"><div class="wrap">
+<h2 id="rv-title" class="sr-only">Reviews and results</h2>
+<dl><div><dt>&lt;2 sec</dt><dd>To answer every patient call</dd></div><div><dt>30 days</dt><dd>To get claims paid</dd></div><div><dt>24/7</dt><dd>Phone coverage, in English and Spanish</dd></div><div><dt>2&ndash;3 days</dt><dd>To put the AI receptionist live</dd></div></dl>
+</div></div>
+<div class="hp-rv-strip">
+<div class="hp-rv-track"><ul>${cards}</ul><ul aria-hidden="true">${cards}</ul></div>
+<p class="hp-rv-link"><a href="${COC}" target="_blank" rel="noopener">${stars(5)}<span><b>5.0</b> from 3 reviews on ChamberofCommerce.com</span><span aria-hidden="true">→</span></a></p>
 </div>
 </section>`;
 
@@ -100,9 +139,9 @@ const panels = PROBLEMS.map(
 <img class="rx-art" src="/assets/img/${p.img}" alt="" width="640" height="480" loading="lazy" decoding="async">
 </div>`
 ).join("\n");
-const finder = `<section class="hp-finder" id="find-your-fix">
+const finder = `<section class="hp-finder hp-dark" id="find-your-fix">
 <div class="wrap">
-<div class="hp-head"><h2>What's costing your practice the most?</h2><p class="lead">Pick one. See how AI and our team fix it, and what changes for your staff.</p></div>
+<div class="hp-head"><h2>Your schedule is full.<br><span class="hl">Your revenue still isn't predictable.</span></h2><p class="lead">Pick what's costing your practice the most. See how AI and our team fix it, and what changes for your staff.</p></div>
 <div class="hp-finder-grid" data-finder data-default="${PROBLEMS[0].id}">
 <ul class="hp-chips" data-rx-start>${chips}</ul>
 <div class="hp-rx-box">${panels}</div>
@@ -110,15 +149,7 @@ const finder = `<section class="hp-finder" id="find-your-fix">
 </div>
 </section>`;
 
-/* ---------- 2. Credentials strip ---------- */
-const trust = `<section class="hp-trust" aria-label="Why practices trust us">
-<div class="wrap"><ul class="hp-trust-list">
-<li>${ic("stethoscope")}<span><b>Founded by a practicing cardiologist</b> who runs his own independent practices</span></li>
-<li>${ic("shield-check")}<span><b>HIPAA-compliant workflows</b> and a BAA signed before we touch patient data</span></li>
-<li>${ic("award")}<span><b>ONC-certified health IT</b> behind our practice software</span></li>
-<li>${ic("building")}<span><b>Based in Athens, Georgia,</b> serving practices across the US</span></li>
-</ul></div>
-</section>`;
+
 
 /* ---------- 3. Services, as tabs (all open without JavaScript) ---------- */
 const PHOTO = {
@@ -226,7 +257,7 @@ ${s.note ? `<p class="hp-sv-note">${esc(s.note)}</p>` : ""}
 ).join("\n");
 const services = `<section class="hp-services">
 <div class="wrap">
-<div class="hp-head"><h2>AI does the work. People stand behind it.</h2><p class="lead">Start with one service or turn on all six. They share one team and one point of contact who knows your practice.</p></div>
+<div class="hp-head"><h2>AI does the work.<br><span class="hl">People stand behind it.</span></h2><p class="lead">Start with one service or turn on all six. They share one team and one point of contact who knows your practice.</p></div>
 <div class="hp-tabs" data-tabs><div class="hp-tablist" role="tablist" aria-label="Our services">${tabs}</div>
 ${svPanels}
 </div>
@@ -268,7 +299,7 @@ const WHY = [
 const why = `<section class="hp-why">
 <div class="wrap hp-why-grid">
 <div class="hp-why-intro">
-<h2>Built by a doctor who runs his own practices</h2>
+<h2>Built by a doctor <span class="hl">who runs his own practices</span></h2>
 <p class="lead">Our founder still sees patients. Every workflow we build is tested at a real front desk before it reaches yours.</p>
 ${drCard}
 </div>
@@ -285,7 +316,7 @@ const STEPS = [
 ];
 const steps = `<section class="hp-steps">
 <div class="wrap">
-<div class="hp-head"><h2>From demo to live AI in days</h2><p class="lead">Four steps, each with a date attached. No long IT project.</p></div>
+<div class="hp-head"><h2>From demo to <span class="hl">live AI in days</span></h2><p class="lead">Four steps, each with a date attached. No long IT project.</p></div>
 <ol class="hp-step-list">${STEPS.map(([t, d]) => `<li><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
 <p class="hp-steps-cta"><a class="btn btn-primary" href="#book">Book my free AI demo</a></p>
 </div>
@@ -295,13 +326,12 @@ const steps = `<section class="hp-steps">
 const SPECS = [["heart", "Cardiology", "cardiology"], ["moon", "Sleep medicine", "sleep-medicine"], ["stethoscope", "Primary care", "primary-care"], ["bone", "Orthopedics", "orthopedics"], ["activity", "Pain management", "pain-management"], ["brain", "Behavioral health", "behavioral-health"], ["lungs", "Pulmonology", "pulmonology"], ["baby", "Pediatrics", "pediatrics"], ["pill", "Gastroenterology", "gastroenterology"]];
 const specs = `<section class="hp-specs">
 <div class="wrap">
-<div class="hp-head"><h2>Built for your specialty</h2><p class="lead">Payer rules, authorizations and patient programs differ by specialty. We know the differences.</p></div>
+<div class="hp-head"><h2>Built for <span class="hl">your specialty</span></h2><p class="lead">Payer rules, authorizations and patient programs differ by specialty. We know the differences.</p></div>
 <ul class="hp-spec-list">${SPECS.map(([i, t, a]) => `<li><a href="/specialties#${a}">${ic(i)}<span>${esc(t)}</span></a></li>`).join("")}<li><a class="hp-spec-all" href="/specialties"><span>All specialties</span>${ic("arrow-right")}</a></li></ul>
 </div>
 </section>`;
 
 /* ---------- 8. Testimonials, FAQ and booking (kept as they are) ---------- */
-const proof = `<section data-block="mof-proof"></section>`;
 
 /* ---------- 9. Closing call to action ---------- */
 const final = `<section class="hp-final">
@@ -311,7 +341,7 @@ const final = `<section class="hp-final">
 </div></div>
 </section>`;
 
-const html = [hero, trust, finder, services, tryLine, why, steps, specs, proof, faq, book, final].join("\n");
+const html = `<div class="hp-page">\n${[hero, trust, logos, proofBlock, finder, reviews, services, tryLine, why, steps, specs, faq, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "home-v2.html"), html);
 home.html = html;
 home.title = "Medical Office Force | Billing, AI Receptionist & Practice Services";
