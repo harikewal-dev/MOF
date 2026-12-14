@@ -858,3 +858,4 @@
 .hp-page > .hp-why{padding:56px 0}
 .hp-page .hp-why-list li{padding:16px 0}
 .hp-page .dr-card{margin-top:20px}
+@media (max-width:1440px){.hp-hero2 .mx-sc-top small{display:none}}
