@@ -111,12 +111,13 @@ export default function WelcomeGuide({ config, logo }) {
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 1 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0Z" /></svg>
             </button>
           ) : (
-            <span className="wg2-badge" aria-hidden="true"><Ic name="stethoscope" /></span>
+            <span className="wg2-badge" aria-hidden="true"><Ic name="sparkles" /></span>
           )}
           <div className="wg-heading">
-            <h2 id="wg-title" className="wg-title">{p ? "Here's how we'd fix it" : result?.none ? "Let's find the right fix together" : "What's slowing your practice down?"}</h2>
+            <p className="wg2-kicker">{p ? "Your fix" : "AI practice assistant"}</p>
+            <h2 id="wg-title" className="wg-title">{p ? "Here's how AI and our team fix it" : result?.none ? "Let's find the right fix together" : "What should AI take off your plate first?"}</h2>
             <p id="wg-sub" className="wg-sub">
-              {p ? "Based on what you told us. A specialist can walk you through it in a free demo." : result?.none ? "Pick the closest problem below, or talk to a person." : "Tell us in your own words, or pick a common problem. We'll show you how we fix it."}
+              {p ? "Based on what you told us. See it live in a free 30-minute demo." : result?.none ? "Pick the closest problem below, or talk to a person." : "Tell us what's slowing your practice down, or pick one below. You'll see the fix in seconds."}
             </p>
           </div>
           <button type="button" className="wg-close" aria-label="Close" onClick={() => close("skipped")}>
@@ -128,17 +129,17 @@ export default function WelcomeGuide({ config, logo }) {
           {!result ? (
             <>
               <form className="wg2-ask" onSubmit={ask}>
-                <label htmlFor="wg2-text" className="wg2-label">Describe the problem</label>
+                <label htmlFor="wg2-text" className="wg2-label">Describe it in your own words</label>
                 <div className="wg2-field">
                   <input id="wg2-text" ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} autoComplete="off" placeholder={`For example: ${EXAMPLES[0]}`} />
                   <button type="submit" className="wg2-go" disabled={text.trim().length < 3}><Ic name="search" /><span>Find my fix</span></button>
                 </div>
                 <p className="wg2-note"><Ic name="lock" />Please don't include patient names or health details. What you type stays in your browser.</p>
               </form>
-              <p className="wg2-or">Or pick a common problem</p>
+              <p className="wg2-or">Or pick what costs you most</p>
               <ul className="wg2-chips">
                 {PROBLEMS.map((x) => (
-                  <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "picked")}><Ic name={x.icon} /><span>{x.short}</span></button></li>
+                  <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "picked")}><span className="wg2-chip-tile"><Ic name={x.icon} /></span><span>{x.short}</span></button></li>
                 ))}
               </ul>
             </>
@@ -152,7 +153,7 @@ export default function WelcomeGuide({ config, logo }) {
               <ul className="wg2-fix">{p.fixes.map((f) => <li key={f}><Ic name="check" /><span>{f}</span></li>)}</ul>
               <p className="wg2-change"><Ic name="trending-up" /><span>{p.changes}</span></p>
               <div className="wg2-actions">
-                <a className="wg2-btn wg2-primary" href={`/request-a-demo/?service=${p.service}&problem=${p.id}#book`} onClick={() => leave("demo")}><Ic name="calendar" /><span>Book a free demo</span></a>
+                <a className="wg2-btn wg2-primary" href={`/request-a-demo/?service=${p.service}&problem=${p.id}#book`} onClick={() => leave("demo")}><Ic name="calendar" /><span>Book my free AI demo</span></a>
                 <a className="wg2-btn" href={CONTACT.phoneHref} onClick={() => leave("call")}><Ic name="phone" /><span>Call {CONTACT.phone}</span></a>
               </div>
               <a className="wg2-more" href={p.url} onClick={() => leave("learn_more")}>{p.linkText}</a>
@@ -160,7 +161,7 @@ export default function WelcomeGuide({ config, logo }) {
                 <div className="wg2-also">
                   <p>Also related</p>
                   <ul className="wg2-chips wg2-chips-sm">
-                    {result.others.map((x) => <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "related")}><Ic name={x.icon} /><span>{x.short}</span></button></li>)}
+                    {result.others.map((x) => <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "related")}><span className="wg2-chip-tile"><Ic name={x.icon} /></span><span>{x.short}</span></button></li>)}
                   </ul>
                 </div>
               ) : null}
@@ -169,7 +170,7 @@ export default function WelcomeGuide({ config, logo }) {
             <>
               <ul className="wg2-chips">
                 {PROBLEMS.map((x) => (
-                  <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "after_no_match")}><Ic name={x.icon} /><span>{x.short}</span></button></li>
+                  <li key={x.id}><button type="button" className="wg2-chip" onClick={() => choose(x, "after_no_match")}><span className="wg2-chip-tile"><Ic name={x.icon} /></span><span>{x.short}</span></button></li>
                 ))}
               </ul>
               <div className="wg2-actions wg2-actions-top">
@@ -185,7 +186,7 @@ export default function WelcomeGuide({ config, logo }) {
             {daisy ? (
               <>
                 <span>Prefer to talk it through?</span>
-                <button type="button" className="wg-link" data-daisy-open onClick={() => { remember("chosen"); track("welcome_guide_cta", { guide_cta: "daisy" }); setOpen(false); }}>Talk to Daisy, our voice assistant</button>
+                <button type="button" className="wg-link wg2-daisy" data-daisy-open onClick={() => { remember("chosen"); track("welcome_guide_cta", { guide_cta: "daisy" }); setOpen(false); }}><Ic name="mic" /><span>Talk to Daisy, our AI voice assistant</span></button>
               </>
             ) : (
               <>
@@ -195,7 +196,7 @@ export default function WelcomeGuide({ config, logo }) {
             )}
           </div>
           <div className="wg-meta">
-            <span className="wg-trust">{config.trustLine || "Physician-led · HIPAA-compliant · BAA with every practice"}</span>
+            <span className="wg-trust"><Ic name="shield-check" />{config.trustLine || "Physician-led · HIPAA-compliant · BAA with every practice"}</span>
             <button type="button" className="wg-skip" onClick={() => close("skipped")}>{config.skipLabel || "Skip"}</button>
           </div>
         </footer>

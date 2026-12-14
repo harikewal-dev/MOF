@@ -890,3 +890,67 @@
 .hp-call-done .ic{width:18px;height:18px}
 @media (max-width:1100px){.hp-stage{margin:8px auto 0}}
 @media (max-width:640px){.hp-stage{padding:0}.hp-stage-photo{width:100%;aspect-ratio:4/3}.hp-call{position:relative;width:auto;margin:-48px 12px 0}}
+
+/* ===== Welcome guide, branded (royal blue + medical teal, Inter Tight) ===== */
+.ic-mic{--i:url(/assets/icons/mic.svg)}
+.wg-layer{background:rgba(5,11,46,.55);backdrop-filter:blur(4px)}
+.wg-layer .wg2{border-radius:24px;overflow:hidden;border:0;box-shadow:0 40px 90px rgba(5,11,46,.35);font-family:Inter,system-ui,sans-serif}
+.wg-layer .wg2 .wg-head{position:relative;align-items:flex-start;gap:16px;padding:24px 24px 22px;background:radial-gradient(420px 220px at 100% 0%,rgba(0,180,200,.45),rgba(0,180,200,0) 70%),linear-gradient(125deg,#001A82 0%,#0023AD 60%,#005FB0 100%);border:0;color:#fff}
+.wg-layer .wg2 .wg2-badge{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff}
+.wg-layer .wg2 .wg2-badge .ic{width:24px;height:24px;color:#7FE3EF}
+.wg-layer .wg2 .wg-back{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:14px}
+.wg-layer .wg2 .wg-back svg{fill:#fff}
+.wg2-kicker{margin:0 0 4px;color:#7FE3EF;font:700 13px/1.2 Inter,sans-serif}
+.wg-layer .wg2 .wg-title{margin:0;font:800 26px/1.12 "Inter Tight",Inter,sans-serif;letter-spacing:-.025em;color:#fff}
+.wg-layer .wg2 .wg-sub{margin:8px 0 0;color:#D6E4FF;font-size:15.5px;line-height:1.5}
+.wg-layer .wg2 .wg-close{background:rgba(255,255,255,.12);border-radius:12px;color:#fff}
+.wg-layer .wg2 .wg-close svg{fill:#fff}
+.wg-layer .wg2 .wg-close:hover{background:rgba(255,255,255,.24)}
+.wg-layer .wg2 .wg-body{padding:22px 24px}
+.wg-layer .wg2 .wg2-label,.wg-layer .wg2 .wg2-or{font:700 15px/1.3 "Inter Tight",Inter,sans-serif;color:#050B2E;letter-spacing:-.01em}
+.wg-layer .wg2 .wg2-field{border:2px solid #C9D6EE;border-radius:16px;padding:5px;background:#fff;box-shadow:0 6px 18px rgba(0,35,173,.06);transition:border-color .15s,box-shadow .15s}
+.wg-layer .wg2 .wg2-field:focus-within{border-color:#0023AD;box-shadow:0 0 0 4px rgba(0,35,173,.12)}
+.wg-layer .wg2 .wg2-field input{font-size:16px;color:#050B2E}
+.wg-layer .wg2 .wg2-go{border-radius:12px;background:linear-gradient(120deg,#0023AD,#007C8A);color:#fff;font:700 15px/1 Inter,sans-serif}
+.wg-layer .wg2 .wg2-go:disabled{background:#C9D6EE;color:#fff;opacity:1}
+.wg-layer .wg2 .wg2-note{color:#5B6680;font-size:13px}
+.wg-layer .wg2 .wg2-note .ic{color:#00A86B}
+.wg-layer .wg2 .wg2-chip{gap:12px;min-height:56px;padding:8px 14px 8px 8px;border:1px solid #DCE4F2;border-radius:14px;background:#fff;color:#050B2E;font:600 15px/1.25 Inter,sans-serif;text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s}
+.wg2-chip-tile{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#EAF2FF,#E0F8FB);color:#0023AD;transition:background .15s,color .15s}
+.wg2-chip-tile .ic{width:20px;height:20px}
+.wg-layer .wg2 .wg2-chip:hover .wg2-chip-tile{background:#0023AD;color:#fff}
+.wg-layer .wg2 .wg2-chip:hover{border-color:#0023AD;box-shadow:0 10px 24px rgba(0,35,173,.12);transform:translateY(-1px)}
+.wg-layer .wg2 .wg2-chip:focus-visible{outline:3px solid #00B4C8;outline-offset:2px}
+.wg-layer .wg2 .wg2-rx-head .ic-tile{background:linear-gradient(135deg,#EAF2FF,#E0F8FB);color:#0023AD;border-radius:14px}
+.wg-layer .wg2 .wg2-rx-head h3,.wg-layer .wg2 .wg2-rx-head strong{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:#050B2E}
+.wg-layer .wg2 .wg2-step{font:700 15px/1.3 "Inter Tight",Inter,sans-serif;color:#050B2E}
+.wg-layer .wg2 .wg2-fix .ic{color:#00A86B}
+.wg-layer .wg2 .wg2-change{background:linear-gradient(135deg,#EAF2FF,#E0F8FB);border:1px solid #CFE3FF;color:#001A82;border-radius:14px}
+.wg-layer .wg2 .wg2-change .ic{color:#007C8A}
+.wg-layer .wg2 .wg2-btn{border-radius:12px;border:2px solid #0023AD;color:#0023AD;font:700 15px/1 Inter,sans-serif}
+.wg-layer .wg2 .wg2-primary{background:#0023AD;color:#fff}
+.wg-layer .wg2 .wg2-primary:hover{background:#001A82}
+.wg-layer .wg2 .wg2-more{color:#0023AD;font-weight:700}
+.wg-layer .wg2 .wg-foot{padding:14px 24px 16px;background:#F3F6FB;border-top:1px solid #E2E8F3}
+.wg-layer .wg2 .wg-cta{color:#46526B;font-size:14px}
+.wg-layer .wg2 .wg2-daisy{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#0023AD;color:#fff;text-decoration:none;font:700 14px/1.2 Inter,sans-serif}
+.wg-layer .wg2 .wg2-daisy:hover{background:#001A82}
+.wg-layer .wg2 .wg2-daisy .ic{width:16px;height:16px}
+.wg-layer .wg2 .wg-trust{display:inline-flex;align-items:center;gap:6px;color:#5B6680;font-size:13px}
+.wg-layer .wg2 .wg-trust::before{display:none}
+.wg-layer .wg2 .wg-trust .ic{width:15px;height:15px;color:#00A86B}
+.wg-layer .wg2 .wg-skip{color:#46526B}
+@media (max-width:640px){.wg-layer .wg2 .wg-head{padding:18px 16px}.wg-layer .wg2 .wg-title{font-size:22px}.wg-layer .wg2 .wg-body{padding:18px 16px}.wg-layer .wg2 .wg-foot{padding:12px 16px}}
+.wg-layer .wg2 .wg2-go:disabled{background:#9FB1CF}
+@media (max-width:640px){
+.wg-layer .wg2 .wg2-badge{display:none}
+.wg-layer .wg2 .wg-head{padding:16px 16px 14px;gap:10px}
+.wg-layer .wg2 .wg-title{font-size:21px}
+.wg-layer .wg2 .wg-sub{font-size:14px;margin-top:6px}
+.wg-layer .wg2 .wg-cta > span:first-child{display:none}
+.wg-layer .wg2 .wg-foot{padding:10px 16px 12px}
+.wg-layer .wg2 .wg2-daisy{width:100%;justify-content:center}
+.wg-layer .wg2 .wg2-note{font-size:12px}
+.wg-layer .wg2 .wg2-chip{min-height:50px;font-size:14px}
+.wg2-chip-tile{width:32px;height:32px}
+}
