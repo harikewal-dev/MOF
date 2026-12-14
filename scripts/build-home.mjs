@@ -51,7 +51,6 @@ const claims = [
 
 /* ---------- 1. Hero: AI-first headline, stats row, people and a live example call ---------- */
 const BU = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/";
-const NURSE = BU + "1796797365238-wp-patient-checking-scaled.webp";
 const hero = `<section class="mx mx-hero hp-hero2">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
@@ -67,18 +66,16 @@ const hero = `<section class="mx mx-hero hp-hero2">
 <div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
 </dl>
 </div>
-<div class="mx-stage" aria-label="People we work with, and an example call answered by the AI receptionist">
-<figure class="mx-person mx-p1"><img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, a nurse practitioner we work with" width="800" height="800" fetchpriority="high"></figure>
-<figure class="mx-person mx-p2"><img src="${NURSE}" alt="A nurse reviewing health readings on a tablet with an older patient" width="2560" height="1703" loading="lazy"></figure>
-<div class="mx-scene" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
-<div class="mx-sc-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
-<p class="mx-bub mx-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Anything this week?</p>
-<p class="mx-bub mx-ai"><small>AI receptionist</small>I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
-<p class="mx-bub mx-pt"><small>Caller</small>Thursday at 10, please.</p>
-<p class="mx-bub mx-ai"><small>AI receptionist</small>You're booked. I'll text you a confirmation now.</p>
-<div class="mx-sent">${ic("message")}<span>Text sent: "Your visit is Thu at 10:00 AM. Reply C to confirm."</span></div>
+<div class="hp-stage" aria-label="A clinician we work with, and an example call answered by the AI receptionist">
+<figure class="hp-stage-photo"><img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, a nurse practitioner we work with" width="800" height="800" fetchpriority="high">
+<span class="hp-stage-badge">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></span></figure>
+<div class="hp-call" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
+<div class="hp-call-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span></div>
+<p class="hp-bub hp-bub-in"><small>Caller</small>Can I see the doctor this week? It's my back.</p>
+<p class="hp-bub hp-bub-ai"><small>AI receptionist</small>Thursday at 10:00 AM is open. Shall I book it?</p>
+<p class="hp-bub hp-bub-in"><small>Caller</small>Yes, please.</p>
+<div class="hp-call-done">${ic("check")}<span>Booked and confirmation texted</span></div>
 </div>
-<div class="mx-badge-float">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></div>
 </div>
 </div>
 </section>`;
@@ -91,7 +88,7 @@ const trust = `<section class="hp-pills" aria-label="Who we are and who we serve
 </section>`;
 
 /* ---------- 3. Client practices (text wordmarks until logo files are uploaded) ---------- */
-const CLIENTS = [["AHC Sleep Center", ""], ["Athens Heart Center", ""], ["Athens Sleep & Wellness Center", ""], ["OnPointe Care", ""]];
+const CLIENTS = [["AHC Sleep Center", ""], ["Athens Heart Center", ""], ["OnPointe Care", ""]];
 const logoItems = CLIENTS.map(([n, src]) => `<li>${src ? `<img src="${src}" alt="${esc(n)}" height="48" loading="lazy">` : `<span class="hp-wordmark">${esc(n)}</span>`}</li>`).join("");
 const logos = `<section class="hp-logos" aria-label="Practices that work with us">
 <div class="wrap hp-logos-in"><p>Practices that work with us</p>
