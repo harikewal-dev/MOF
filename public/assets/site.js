@@ -510,11 +510,43 @@
   }
 
   /* ---------------- Year in footer ---------------- */
+  /* ROI calculator (AI receptionist page): [data-roi] with range inputs [data-k], number boxes [data-n], plan select [data-plan] */
+  function initRoi() {
+    $$("[data-roi]").forEach(function (box) {
+      var perMin = +box.getAttribute("data-per-minute") || 0, perText = +box.getAttribute("data-per-text") || 0;
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function vals() { var o = {}; $$("[data-k]", box).forEach(function (r) { o[r.getAttribute("data-k")] = +r.value; }); return o; }
+      function calc() {
+        var v = vals(), plan = +$("[data-plan]", box).value, days = 22, weeks = 4.33;
+        var callsMo = v.calls * days, newBooked = callsMo * (v.missed / 100) * (v.book / 100), recovered = v.noshow * weeks * (v.recover / 100);
+        var revCalls = newBooked * v.value, revNs = recovered * v.value, revenue = revCalls + revNs;
+        var minutes = callsMo * v.mins, visits = callsMo * 0.5, texts = Math.round(visits * 2 + v.noshow * weeks * 2 + visits * 0.6);
+        var cost = plan + minutes * perMin + texts * perText, x = cost > 0 ? revenue / cost : 0, net = revenue - cost, max = Math.max(revenue, cost, 1);
+        out("rev").textContent = usd(revenue); out("cost").textContent = usd(cost); out("x").textContent = x.toFixed(1) + "x";
+        out("revCalls").textContent = usd(revCalls); out("revNs").textContent = usd(revNs); out("cost2").textContent = usd(cost);
+        [["calls", revCalls], ["ns", revNs], ["cost", cost]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = Math.max(1, b[1] / max * 100) + "%"; });
+        var n = out("net"); n.textContent = net >= 0 ? "About " + usd(net) + " more each month than it costs." : "At these numbers the cost is " + usd(-net) + " more than the recovered revenue."; n.classList.toggle("neg", net < 0);
+        var pay = Math.ceil(cost / v.value);
+        out("pay").textContent = "It pays for itself after about " + pay + " recovered visit" + (pay === 1 ? "" : "s") + " a month. Estimate: " + Math.round(newBooked) + " new bookings from missed calls and " + Math.round(recovered) + " rebooked no-shows a month.";
+        out("math").innerHTML = [["Calls per month (22 work days)", Math.round(callsMo).toLocaleString()], ["New visits from answered missed calls", Math.round(newBooked)], ["No-shows rebooked per month", Math.round(recovered)], ["AI minutes (if the AI answers every call)", Math.round(minutes).toLocaleString()], ["Texts (reminders, no-shows, reviews)", texts.toLocaleString()], ["Plan", usd(plan)], ["Minutes at $" + perMin.toFixed(2), usd(minutes * perMin)], ["Texts at $" + perText.toFixed(2), usd(texts * perText)], ["Total monthly cost", usd(cost)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      $("[data-plan]", box).addEventListener("change", calc);
+      calc();
+    });
+  }
+
   function initYear() { $$("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); }); }
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs();
+    initFinder(); initTabs(); initRoi();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }

@@ -1,0 +1,254 @@
+// Builds content/ai-voice-v2.html: the AI Receptionist page, rebuilt from the AI Receptionist landing page
+// in the site theme (royal blue, bright medical teal, Inter Tight headings). Loaded into the draft copy
+// /ai-voice-agent-for-healthcare-copy/ only.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const v2 = fs.readFileSync(path.join(root, "content", "home-v2.html"), "utf8").split(/(?=<section)/);
+let book = v2.find((s) => /^<section id="book"/.test(s)).trim();
+book = book
+  .replace('<span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
+    '<span class="eyebrow">Start your free trial</span><h2>Create your AI receptionist</h2><p class="lead">Tell us about your practice and pick a time for your setup call. Nothing to pay today.</p>')
+  .replace('<option value="ai-receptionist">', '<option value="ai-receptionist" selected>');
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ic = (n) => `<span class="ic ic-${n}" aria-hidden="true"></span>`;
+const money = (n) => "$" + n.toLocaleString("en-US");
+const B = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/";
+const IMG = {
+  ruhnke: B + "testimonials/michelle-ruhnke-np-pN4Fpv43KsUWxQE2h0u2GjHUHjhAC3.jpg",
+  ng: B + "testimonials/federico-ng-md-jd-rph-qOL0Ck9PDsurn7nGkRXCVkUDzL0Ztt.png",
+  cooley: B + "testimonials/dr-melissa-cooley-dnp-fnp-c-0VzcPP77AiWaFlPg1RJ0GosbBq5GfI.png",
+  peller: B + "testimonials/dr-alicia-sue-peller-md-ahz7RRHnUCQSazDUWsFa5gdIfxHrxP.jpg",
+  phone: B + "1796797369368--elderly-person-calling-doctor-videoconference-attend-consultation-using-mobile-phone-telemedicine-telehea-1024x576.webp",
+  nurse: B + "1796797365238-wp-patient-checking-scaled.webp",
+  team: B + "1796797364305-wp-lack-of-support.jpg",
+  onc: B + "1796777205892-wp-onc-certhit_horizontal-logo.jpg",
+};
+const DEMO = { text: "706-813-3552", href: "tel:+1-706-813-3552" };
+const MAIN = { text: "877-581-8810", href: "tel:+1-877-581-8810" };
+const PRICE = { perMinute: 0.35, perText: 0.08, annual: 1500 };
+const PLANS = [
+  { id: "standalone", name: "Standalone", price: 250, forWho: "Practices that want to go live this week, with no software to connect.",
+    items: ["24/7 AI answering for all incoming calls", "Text and call appointment confirmations", "No-show recovery by text and call", "Google review requests after visits", "Call summaries and transcripts", "Daily list for staff to copy into your system", "Email and phone support"] },
+  { id: "calendar", name: "Google Calendar", price: 349, popular: true, forWho: "Practices that keep their schedule in Google Calendar.",
+    items: ["Everything in Standalone", "Books, moves and cancels visits in Google Calendar", "Checks for conflicts before every booking", "Confirmations and no-shows update the calendar", "Priority support"] },
+  { id: "emr", name: "EMR Integrated", price: 499, forWho: "Practices that want the AI working inside their EMR schedule.",
+    items: ["Everything in Google Calendar", "Connects to your EMR or practice system", "Sees real openings and books in the EMR", "No copying by staff", "Dedicated onboarding manager"] },
+];
+
+/* ---------- Hero ---------- */
+const hero = `<section class="mx mx-hero">
+<div class="wrap mx-hero-grid">
+<div class="mx-hero-text">
+<p class="mx-kick">AI receptionist for medical practices</p>
+<h1>Every call answered. Every visit confirmed. A calm front desk.</h1>
+<p class="mx-lead">Your AI receptionist picks up every call, day and night, books visits, confirms them, wins back no-shows and asks happy patients for a Google review.</p>
+<ul class="mx-ticks">
+<li>${ic("check")}<span>Works on its own, with Google Calendar, or with your EMR</span></li>
+<li>${ic("check")}<span>Keep your phone number. No setup fee.</span></li>
+<li>${ic("check")}<span>30 days free, starting the day your line is forwarded</span></li>
+</ul>
+<div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="#pricing">See pricing</a></div>
+<div class="mx-callbox"><span class="mx-callbox-ic">${ic("phone")}</span><div><p>Call now and talk to the AI receptionist yourself</p><a href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></div></div>
+</div>
+<div class="mx-stage" aria-label="A patient calling the practice, and an example call answered by the AI receptionist">
+<figure class="mx-person mx-p1"><img src="${IMG.phone}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high"></figure>
+<figure class="mx-person mx-p2"><img src="${IMG.nurse}" alt="A nurse with an older patient, free to give him her full attention" width="2560" height="1703" loading="lazy"></figure>
+<div class="mx-scene" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
+<div class="mx-sc-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
+<p class="mx-bub mx-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Anything this week?</p>
+<p class="mx-bub mx-ai"><small>AI receptionist</small>I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
+<p class="mx-bub mx-pt"><small>Caller</small>Thursday at 10, please.</p>
+<p class="mx-bub mx-ai"><small>AI receptionist</small>You're booked for Thursday at 10:00 AM. I'll text you a confirmation now.</p>
+<div class="mx-sent">${ic("message")}<span>Text sent: "Your visit is Thu at 10:00 AM. Reply C to confirm or R to reschedule."</span></div>
+</div>
+<div class="mx-badge-float">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></div>
+</div>
+</div>
+</section>`;
+
+const subnav = `<nav class="mx mx-subnav" aria-label="On this page"><div class="wrap mx-subnav-in">
+<a href="#how">How it works</a><a href="#features">Features</a><a href="#setup">Setup options</a><a href="#roi">ROI calculator</a><a href="#pricing">Pricing</a><a href="#faq-ai">FAQ</a>
+<span class="mx-subnav-cta"><a class="mx-call" href="${DEMO.href}" data-track="demo_line">${ic("phone")}<span>Call the AI</span></a><a class="mx-btn mx-sm" href="#book">Start free trial</a></span>
+</div></nav>`;
+
+const trust = `<section class="mx mx-trust" aria-label="Why practices trust us"><div class="wrap mx-trust-in">
+<div class="mx-faces"><img src="${IMG.ng}" alt="" width="48" height="48"><img src="${IMG.cooley}" alt="" width="48" height="48"><img src="${IMG.peller}" alt="" width="48" height="48"><img src="${IMG.ruhnke}" alt="" width="48" height="48"><span>Trusted by physicians and nurse practitioners at independent practices</span></div>
+<ul>
+<li><img class="mx-onc" src="${IMG.onc}" alt="ONC Certified Health IT" width="807" height="190" loading="lazy"></li>
+<li>${ic("stethoscope")}<span>Founded by a practicing cardiologist</span></li>
+<li>${ic("shield-check")}<span>HIPAA-compliant, BAA with every practice</span></li>
+</ul>
+</div></section>`;
+
+/* ---------- Why practices switch ---------- */
+const PAIN = [
+  ["phone-missed", "Missed and after-hours calls", "A new patient who reaches voicemail at lunch or after 5 PM often calls the next practice on the list instead."],
+  ["calendar", "No-shows and empty slots", "A missed visit is lost income, and the staff rarely have time to call every patient back to rebook."],
+  ["award", "Too few Google reviews", "Happy patients rarely leave a review unless someone asks them. Fewer reviews means fewer new patients find you."],
+];
+const why = `<section class="mx mx-band" id="why"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Why practices switch</p><h2>The phone is where patients are lost</h2><p class="mx-lead">Most practices lose patients in three quiet ways. None of them show up on a report, but all of them cost money every week.</p></div>
+<div class="mx-pain">${PAIN.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
+</div></section>`;
+
+/* ---------- How it works ---------- */
+const FLOW = [
+  ["Any time", "phone", "Answers the call", "Picks up on the first ring, day or night, books or moves the visit, and takes messages."],
+  ["2 days before", "message", "Confirms by text", "Sends a reminder text. The patient replies to confirm or reschedule."],
+  ["1 day before", "phone", "Confirms by call", "If there is no reply, the AI calls the patient to confirm the visit."],
+  ["Missed visit", "repeat", "Wins back no-shows", "Texts and calls the patient to rebook, so the slot is not lost for good."],
+  ["After the visit", "award", "Asks for a review", "Texts a thank-you with your Google review link, once per visit, never twice."],
+];
+const how = `<section class="mx mx-sec" id="how"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">How it works</p><h2>One patient, from first call to 5-star review</h2><p class="mx-lead">Each step happens on its own. Your staff steps in only when they want to.</p></div>
+<ol class="mx-flow">${FLOW.map(([w, i, t, d], n) => `<li><span class="mx-when">${esc(w)}</span><span class="mx-flow-ic">${ic(i)}</span><h3><span class="mx-num">${n + 1}</span>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
+<p class="mx-note">You set the reminder timing. The times shown are a common starting point.</p>
+</div></section>`;
+
+/* ---------- Features ---------- */
+const FEAT = [
+  ["phone", "Incoming calls, 24/7", "Answers every call in a warm, natural voice. Books, reschedules and cancels visits, answers your office FAQs and takes messages."],
+  ["message", "Confirmation by text and call", "Reminder texts and confirmation calls before each visit. Patients confirm or reschedule in seconds."],
+  ["repeat", "No-show recovery", "When a patient misses a visit, the AI reaches out by text and call to get them back on the schedule."],
+  ["award", "Google review requests", "After each completed visit, patients get a friendly text with a direct link to your Google review page."],
+  ["file-text", "Call notes for every call", "Each call comes with a short written summary and transcript, so your staff knows exactly what happened."],
+  ["shield-check", "Safe by design", "The AI never gives medical advice. In an emergency it tells the caller to hang up and dial 911, and sends urgent calls to your staff."],
+];
+const features = `<section class="mx mx-band" id="features"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Features</p><h2>Everything your front desk does on the phone, done for you</h2></div>
+<div class="mx-feat">${FEAT.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
+</div></section>`;
+
+/* ---------- Setup options ---------- */
+const SETUP = [
+  ["Fastest start", "phone", "Standalone", "No software to connect. The AI keeps its own list of requests and call notes, and your staff copies them into your system, about 10 minutes a day.", ["Live in days", "Nothing to install", "Works with any practice software"]],
+  ["Most popular", "calendar", "Google Calendar", "The AI reads your open times and books, moves and cancels visits right in your Google Calendar, so staff and AI share one schedule.", ["Books directly into your calendar", "Checks for conflicts before booking", "Confirmations update the calendar"]],
+  ["Full connection", "plug", "EMR integrated", "The AI connects to your EMR or practice management system to see openings and book visits there. We confirm your EMR's connection on your onboarding call.", ["Schedule lives in your EMR", "No copying by staff", "Timeline depends on your EMR"]],
+];
+const setup = `<section class="mx mx-sec" id="setup"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Setup options</p><h2>Start simple, or connect it to your systems</h2><p class="mx-lead">Pick the setup that fits your practice today. You can move up later without starting over.</p></div>
+<div class="mx-setup">${SETUP.map(([tag, i, t, d, li], n) => `<article${n === 1 ? ' class="mx-pop"' : ""}><span class="mx-tag">${esc(tag)}</span><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${li.map((x) => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul></article>`).join("")}</div>
+</div></section>`;
+
+/* ---------- Calm front desk ---------- */
+const calm = `<section class="mx mx-band" id="calm"><div class="wrap">
+<div class="mx-calm-top">
+<div class="mx-head"><p class="mx-kick">Office efficiency</p><h2>Peace at the front desk</h2><p class="mx-lead">Your team stops juggling ringing phones and gives full attention to the patients standing in front of them.</p></div>
+<figure class="mx-calm-photo"><img src="${IMG.team}" alt="A medical team in scrubs working together calmly" width="1920" height="1280" loading="lazy"></figure>
+</div>
+<div class="mx-cmp">
+<div class="mx-before"><h3>Without an AI receptionist</h3><ul><li>Phones ring while staff check patients in</li><li>Callers wait on hold or reach voicemail</li><li>Reminder calls pile up at the end of the day</li><li>No-shows are rarely followed up</li><li>Reviews are asked for only when someone remembers</li></ul></div>
+<div class="mx-after"><h3>With an AI receptionist</h3><ul><li>${ic("check")}<span>Every call is answered on the first ring</span></li><li>${ic("check")}<span>Visits are booked and confirmed automatically</span></li><li>${ic("check")}<span>Staff get a clear list of what needs their attention</span></li><li>${ic("check")}<span>No-shows get a text and a call to rebook</span></li><li>${ic("check")}<span>Every completed visit gets a review request</span></li></ul></div>
+</div>
+<div class="mx-wins">
+<div>${ic("heart")}<b>Calmer staff</b><span>Fewer interruptions, less stress.</span></div>
+<div>${ic("trending-up")}<b>More patients</b><span>After-hours callers get booked, not lost.</span></div>
+<div>${ic("languages")}<b>Many languages</b><span>Callers can speak in their own language.</span></div>
+<div>${ic("award")}<b>Better reputation</b><span>Steady new Google reviews.</span></div>
+</div>
+</div></section>`;
+
+/* ---------- ROI calculator (runs from site.js: [data-roi]) ---------- */
+const RF = [
+  ["calls", "Incoming calls per day", 5, 300, 5, 40, ""],
+  ["missed", "Calls missed or sent to voicemail (%)", 0, 50, 1, 20, "Busy times, lunch and after hours."],
+  ["book", "Missed callers who would have booked (%)", 0, 100, 5, 30, ""],
+  ["value", "Average value of one visit ($)", 50, 1000, 10, 150, ""],
+  ["noshow", "No-shows per week", 0, 60, 1, 8, ""],
+  ["recover", "No-shows the AI rebooks (%)", 0, 80, 5, 30, ""],
+  ["mins", "Average minutes per AI call", 1, 8, 0.5, 2.5, ""],
+];
+const roi = `<section class="mx mx-sec" id="roi"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">ROI calculator</p><h2>See what it could return for your practice</h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
+<div class="mx-roi" data-roi data-per-minute="${PRICE.perMinute}" data-per-text="${PRICE.perText}">
+<div class="mx-roi-in">
+${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${k}">${esc(l)}</label><div class="mx-rng"><input type="range" id="roi-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" data-n="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(l)}"></div>${h ? `<small>${esc(h)}</small>` : ""}</div>`).join("\n")}
+<div class="mx-field"><label for="roi-plan">Plan used for cost</label><select id="roi-plan" data-plan>${PLANS.map((p) => `<option value="${p.price}"${p.popular ? " selected" : ""}>${esc(p.name)}, ${money(p.price)} a month</option>`).join("")}</select></div>
+</div>
+<div class="mx-roi-out" aria-live="polite">
+<div class="mx-big3"><div><span>Revenue recovered per month</span><strong data-out="rev">$0</strong></div><div class="mx-cost"><span>Your monthly cost</span><strong data-out="cost">$0</strong></div><div><span>Return on cost</span><strong data-out="x">0x</strong></div></div>
+<div class="mx-bars">
+<div><span>From missed calls</span><i><b data-bar="calls"></b></i><em data-out="revCalls">$0</em></div>
+<div><span>From rebooked no-shows</span><i><b data-bar="ns"></b></i><em data-out="revNs">$0</em></div>
+<div><span>Total monthly cost</span><i><b class="mx-bar-cost" data-bar="cost"></b></i><em data-out="cost2">$0</em></div>
+</div>
+<p class="mx-net" data-out="net"></p>
+<p class="mx-note" data-out="pay"></p>
+<details><summary>Show the math</summary><table data-out="math"></table></details>
+<p class="mx-note">Estimates only, based on the numbers you enter. Your results will vary.</p>
+<a class="mx-btn" href="#book">Try it free for 30 days</a>
+</div>
+</div>
+</div></section>`;
+
+/* ---------- Pricing ---------- */
+const pricing = `<section class="mx mx-band" id="pricing"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Pricing</p><h2>Simple pricing. First 30 days free.</h2><p class="mx-lead">Every plan includes the full AI receptionist: incoming calls, text and call confirmations, no-show recovery and Google review requests. Plans differ by how the AI connects to your schedule.</p></div>
+<div class="mx-plans">${PLANS.map((p) => `<article class="mx-plan${p.popular ? " mx-pop" : ""}">
+${p.popular ? '<span class="mx-badge">Most popular</span>' : ""}<h3>${esc(p.name)}</h3>
+<p class="mx-for">${esc(p.forWho)}</p>
+<div class="mx-price">${money(p.price)}<small> a month</small></div>
+<p class="mx-note">${p.id === "standalone" ? `or ${money(PRICE.annual)} a year, paid yearly` : "after your free month"}</p>
+<div class="mx-usage">Plus usage: <b>$${PRICE.perMinute.toFixed(2)}</b> per AI minute and <b>$${PRICE.perText.toFixed(2)}</b> per text</div>
+<ul>${p.items.map((i) => `<li>${ic("check")}<span>${esc(i)}</span></li>`).join("")}</ul>
+<a class="mx-btn${p.popular ? "" : " mx-out"}" href="#book">Start free with ${esc(p.name)}</a>
+</article>`).join("\n")}</div>
+<div class="mx-pfoot"><div><b>No setup fee</b>We build and test your agent with you.</div><div><b>30 days free</b>Starts the day your line is forwarded.</div><div><b>Keep your number</b>Simple call forwarding.</div><div><b>Cancel the trial any time</b>After the contract is signed, 30 days' written notice.</div></div>
+</div></section>`;
+
+/* ---------- Stories ---------- */
+const STORIES = [
+  [IMG.ruhnke, "Michelle Ruhnke, NP", "My Health Family Practice", "Their attention to detail and clear communication allow us to spend more time focused on our patients."],
+  [IMG.peller, "Dr. Alicia Sue Peller, MD", "Pediatrician and adolescent medicine specialist", "They seamlessly augment our care, and we enthusiastically endorse their services to other doctors."],
+  [IMG.cooley, "Dr. Melissa Cooley, DNP, FNP-C", "Family nurse practitioner", "Their team is responsive, easy to work with, and keeps us informed."],
+  [IMG.ng, "Federico Ng, MD, JD, RPh", "Physician and MOF partner", "Glad to be part of the MOF family."],
+];
+const stories = `<section class="mx mx-stories" id="stories"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Stories from practices</p><h2>Clinicians who trust Medical Office Force</h2></div>
+<div class="mx-story-grid">${STORIES.map(([img, n, r, q]) => `<figure class="mx-story"><img src="${img}" alt="${esc(n)}" width="96" height="96" loading="lazy"><blockquote>“${esc(q)}”</blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}</span></figcaption></figure>`).join("")}</div>
+</div></section>`;
+
+/* ---------- After you sign up ---------- */
+const JOURNEY = [
+  ["Today", "Create your agent", "Tell us about your practice below. It takes about 5 minutes. No charge today."],
+  ["Within 1 business day", "Setup call", "We review your agent with you, connect your calendar or EMR, and test it together."],
+  ["Days 1 to 30", "Free trial", "Forward your line and watch the calls, bookings and reviews come in. On day 25 you get an ROI scorecard."],
+  ["Day 31", "Service agreement", "Your plan starts under the service agreement and BAA. Billing begins on the payment method you chose."],
+];
+const journey = `<section class="mx mx-how" id="journey"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">What happens after you sign up</p><h2>From sign-up to contract, step by step</h2></div>
+<ol class="mx-journey">${JOURNEY.map(([w, t, d]) => `<li><span>${esc(w)}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("")}</ol>
+</div></section>`;
+
+/* ---------- FAQ ---------- */
+const FAQ = [
+  ["How does the 30-day free trial work?", "We build and test your agent with you at no cost. Your 30 days start the day your phone line is forwarded to the AI. You can cancel any time during the free trial and pay nothing."],
+  ["What happens after the trial?", "On day 31 your plan starts under our service agreement and Business Associate Agreement (BAA), which you sign before go-live. Billing starts on the card or bank account you added. Once the agreement is signed, either side can end the service with 30 days' written notice."],
+  ["What does usage cost?", "Every plan includes the monthly fee plus $0.35 per minute the AI is on the phone and $0.08 per text. Use the ROI calculator above to see a full monthly estimate for your practice."],
+  ["Do we need to change our phone number?", "No. You keep your number and forward calls to the AI, either all calls or only after-hours and overflow calls."],
+  ["Do we need Google Calendar or an EMR?", "No. The Standalone plan needs no software at all. If you use Google Calendar, the AI can book straight into it. If you want EMR scheduling, we confirm the connection for your EMR on your setup call."],
+  ["Does the AI give medical advice?", "No. It never gives medical advice, triage or diagnosis. If a caller has an emergency, it tells them to hang up and dial 911, and urgent calls go to your staff."],
+  ["How do confirmations, no-shows and reviews work?", "Before each visit the AI texts the patient, then calls if there is no reply. If a patient misses a visit, it texts and calls to rebook. After a completed visit, it sends one thank-you text with your Google review link."],
+  ["Is patient information protected?", "We sign a Business Associate Agreement (BAA) with every practice. Reminder texts are kept generic and do not include medical details."],
+  ["Which payment methods can we use?", "Credit or debit card, or a bank account by ACH. You add it during setup and are not charged until day 31."],
+];
+const faq = `<section class="mx mx-sec" id="faq-ai"><div class="wrap mx-faq-wrap">
+<div class="mx-head"><p class="mx-kick">Questions</p><h2>Frequently asked questions</h2></div>
+<div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+</div></section>`;
+
+const final = `<section class="mx mx-final"><div class="wrap">
+<h2>Hear it for yourself</h2>
+<p class="mx-lead">Call the AI receptionist right now. Ask a question, or book a pretend visit.</p>
+<p><a class="mx-final-num" href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></p>
+<div class="mx-row mx-center"><a class="mx-btn mx-big mx-white" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-ghostw" href="#pricing">Compare plans</a></div>
+<p class="mx-legal">The AI receptionist does not provide medical advice, triage or diagnosis. In an emergency, callers are told to hang up and dial 911. A Business Associate Agreement (BAA) comes with every service agreement. Questions? Call us at <a href="${MAIN.href}">${MAIN.text}</a>.</p>
+</div></section>`;
+
+const html = [hero, subnav, trust, why, how, features, setup, calm, roi, pricing, stories, journey, book, faq, final].join("\n");
+fs.writeFileSync(path.join(root, "content", "ai-voice-v2.html"), html);
+console.log(`ai-voice-v2: ${html.length} characters`);
