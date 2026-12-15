@@ -999,3 +999,4 @@
 .hp-voice .hp-console{width:56%;bottom:-8px}
 @media (max-width:640px){.hp-voice .hp-stage-photo{width:100%}.hp-voice .hp-console{width:auto;bottom:auto}.hp-voice .hp-stage-badge{bottom:auto;top:14px}}
 @media (max-width:640px){.hp-voice .hp-stage-photo{aspect-ratio:4/3}}
+.hp-voice .hp-stage-photo img{transform:scaleX(-1);object-position:72% 50%}
