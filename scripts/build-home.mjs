@@ -51,13 +51,14 @@ const claims = [
 
 /* ---------- 1. Hero: AI-first headline, stats row, people and a live example call ---------- */
 const BU = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/";
+const CALLER = BU + "1796797369368--elderly-person-calling-doctor-videoconference-attend-consultation-using-mobile-phone-telemedicine-telehea-1024x576.webp";
 const hero = `<section class="mx mx-hero hp-hero2">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
 <p class="hp-pill">${ic("sparkles")}<span>AI automation for independent practices</span></p>
 <h1>AI runs your front office. <span class="hl">You run your practice.</span></h1>
 <p class="mx-lead">AI answers every call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team handles anything that needs a person.</p>
-<div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Hear our AI: ${CONTACT.demoLine}</span></a></div>
+<div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
 <p class="hp-foot">Free 30-minute demo. BAA signed before we start.</p>
 <dl class="hp-stats">
 <div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
@@ -66,29 +67,36 @@ const hero = `<section class="mx mx-hero hp-hero2">
 <div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
 </dl>
 </div>
-<div class="hp-stage" aria-label="A clinician we work with, and an example call answered by the AI receptionist">
-<figure class="hp-stage-photo"><img src="${PHOTOS.ruhnke}" alt="Michelle Ruhnke, NP, a nurse practitioner we work with" width="800" height="800" fetchpriority="high">
-<span class="hp-stage-badge">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></span></figure>
-<div class="hp-call" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
-<div class="hp-call-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span></div>
-<p class="hp-bub hp-bub-in"><small>Caller</small>Can I see the doctor this week? It's my back.</p>
-<p class="hp-bub hp-bub-ai"><small>AI receptionist</small>Thursday at 10:00 AM is open. Shall I book it?</p>
-<p class="hp-bub hp-bub-in"><small>Caller</small>Yes, please.</p>
-<div class="hp-call-done">${ic("check")}<span>Booked and confirmation texted</span></div>
+<div class="hp-stage hp-voice" aria-label="A patient calling the practice, answered by Daisy, our AI receptionist">
+<figure class="hp-stage-photo"><img src="${CALLER}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high">
+<span class="hp-stage-badge"><span class="hc-ring" aria-hidden="true"></span><span>Incoming call, 6:42 PM</span></span></figure>
+<div class="hp-console" role="img" aria-label="Daisy, the AI receptionist, on a live call: she books Thursday at 10 AM, verifies insurance and texts a confirmation">
+<div class="hc-top"><span class="hc-orb" aria-hidden="true">${ic("sparkles")}</span><div class="hc-who"><b>Daisy</b><small>AI receptionist, on a live call</small></div><span class="hc-timer"><span class="hc-rec" aria-hidden="true"></span>01:24</span></div>
+<div class="hc-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--d:${(i % 7) * 0.11}s;--h:${[38, 64, 90, 52, 76, 44, 100][i % 7]}%"></i>`).join("")}</div>
+<p class="hc-line hc-caller"><small>Caller</small>Can I see the doctor this week? It's my back.</p>
+<p class="hc-line hc-ai"><small>Daisy</small>Thursday at 10:00 AM is open, and I've checked your insurance. You're covered.</p>
+<ul class="hc-actions">
+<li>${ic("shield-check")}<span>Insurance verified</span></li>
+<li>${ic("calendar")}<span>Visit booked, Thu 10:00 AM</span></li>
+<li>${ic("message")}<span>Confirmation texted</span></li>
+</ul>
 </div>
 </div>
 </div>
 </section>`;
 
-/* ---------- 2. Trust and specialties, as bordered pills ---------- */
-const PILLS = [["stethoscope", "Founded by a practicing cardiologist"], ["shield-check", "HIPAA-compliant, BAA signed"], ["award", "ONC-certified health IT"], ["building", "Based in Athens, Georgia"],
-  ["heart", "Cardiology"], ["stethoscope", "Primary care"], ["moon", "Sleep medicine"], ["baby", "Pediatrics"]];
-const trust = `<section class="hp-pills" aria-label="Who we are and who we serve">
-<div class="wrap"><ul>${PILLS.map(([i, t]) => `<li>${ic(i)}<span>${esc(t)}</span></li>`).join("")}</ul></div>
+/* ---------- 2. Compliance marks: HIPAA, BAA, ONC ---------- */
+const ONC = BU + "1796777205892-wp-onc-certhit_horizontal-logo.jpg";
+const trust = `<section class="hp-comply" aria-label="Compliance">
+<div class="wrap"><ul>
+<li class="hp-mark"><span class="hp-mark-ic">${ic("shield-check")}</span><span><b>HIPAA</b><small>Compliant workflows</small></span></li>
+<li class="hp-mark"><span class="hp-mark-ic">${ic("file-text")}</span><span><b>BAA</b><small>Signed with every practice</small></span></li>
+<li class="hp-mark hp-mark-onc"><img src="${ONC}" alt="ONC Certified Health IT" width="807" height="190" loading="lazy"></li>
+</ul></div>
 </section>`;
 
 /* ---------- 3. Client practices (text wordmarks until logo files are uploaded) ---------- */
-const CLIENTS = [["AHC Sleep Center", ""], ["Athens Heart Center", ""], ["OnPointe Care", ""]];
+const CLIENTS = [["Athens Heart Center", ""], ["OnPointe Care", ""], ["Family First Healthcare Pain Management", ""], ["MIM Urgent Care & Family Practice", ""], ["Airport Primary Care", ""]];
 const logoItems = CLIENTS.map(([n, src]) => `<li>${src ? `<img src="${src}" alt="${esc(n)}" height="48" loading="lazy">` : `<span class="hp-wordmark">${esc(n)}</span>`}</li>`).join("");
 const logos = `<section class="hp-logos" aria-label="Practices that work with us">
 <div class="wrap hp-logos-in"><p>Practices that work with us</p>

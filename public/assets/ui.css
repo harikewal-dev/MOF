@@ -954,3 +954,48 @@
 .wg-layer .wg2 .wg2-chip{min-height:50px;font-size:14px}
 .wg2-chip-tile{width:32px;height:32px}
 }
+
+/* ===== Homepage v10: AI voice console in the hero, compliance marks ===== */
+.proof .hl{color:#0023AD}
+.hp-voice .hp-stage-photo{aspect-ratio:4/5}
+.hp-voice .hp-stage-photo img{object-position:38% 50%}
+.hp-stage-badge .hc-ring{width:10px;height:10px;border-radius:50%;background:#00C27A;box-shadow:0 0 0 0 rgba(0,194,122,.6);animation:hc-ping 1.6s infinite}
+@keyframes hc-ping{70%{box-shadow:0 0 0 10px rgba(0,194,122,0)}100%{box-shadow:0 0 0 0 rgba(0,194,122,0)}}
+.hp-console{position:absolute;right:0;bottom:0;width:62%;padding:18px 18px 16px;border-radius:24px;color:#fff;background:radial-gradient(280px 160px at 100% 0%,rgba(0,180,200,.35),rgba(0,180,200,0) 70%),linear-gradient(160deg,#0B1A5C 0%,#050B2E 70%);border:1px solid rgba(255,255,255,.10);box-shadow:0 30px 70px rgba(5,11,46,.40)}
+.hc-top{display:flex;align-items:center;gap:12px}
+.hc-orb{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;background:conic-gradient(from 200deg,#00B4C8,#3D6BFF,#00B4C8);box-shadow:0 0 0 4px rgba(0,180,200,.18),0 0 24px rgba(0,180,200,.55)}
+.hc-orb .ic{width:20px;height:20px;color:#fff}
+.hc-who{flex:1;min-width:0}
+.hc-who b{display:block;font:800 17px/1.1 "Inter Tight",Inter,sans-serif}
+.hc-who small{display:block;margin-top:3px;color:#9FB4E8;font-size:12.5px}
+.hc-timer{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#DCE6FF}
+.hc-rec{width:8px;height:8px;border-radius:50%;background:#FF5A5F}
+.hc-wave{display:flex;align-items:center;gap:3px;height:38px;margin:14px 0 12px;padding:0 2px}
+.hc-wave i{flex:1;height:var(--h);min-height:10%;border-radius:3px;background:linear-gradient(180deg,#7FE3EF,#3D6BFF);transform-origin:center;animation:hc-wave 1.1s ease-in-out var(--d) infinite alternate}
+@keyframes hc-wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.hc-line{margin:0 0 8px;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}
+.hc-line small{display:block;font-size:11.5px;font-weight:700;margin-bottom:2px;opacity:.7}
+.hc-caller{background:rgba(255,255,255,.08);color:#E8EEFF;margin-right:14%}
+.hc-ai{background:linear-gradient(120deg,#0023AD,#0A5FD0);color:#fff;margin-left:10%}
+.hc-actions{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.10);display:grid;gap:6px}
+.hc-actions li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#E8EEFF}
+.hc-actions .ic{width:16px;height:16px;color:#36E0A1}
+@media (prefers-reduced-motion:reduce){.hc-wave i,.hc-ring{animation:none}}
+@media (max-width:640px){.hp-voice .hp-stage-photo{aspect-ratio:4/3}.hp-console{position:relative;width:auto;margin:-56px 10px 0}}
+/* compliance marks */
+.hp-page > .hp-comply{padding:26px 0;background:var(--hp-soft);border-top:1px solid var(--hp-line);border-bottom:1px solid var(--hp-line)}
+.hp-comply ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;align-items:center;gap:20px 56px;flex-wrap:wrap}
+.hp-mark{display:flex;align-items:center;gap:12px;height:56px}
+.hp-mark-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #0023AD;color:#0023AD}
+.hp-mark-ic .ic{width:24px;height:24px}
+.hp-mark b{display:block;font:800 24px/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;color:#050B2E}
+.hp-mark small{display:block;margin-top:4px;color:#46526B;font-size:13px;font-weight:600}
+.hp-mark-onc img{height:52px;width:auto;border-radius:6px}
+@media (max-width:640px){.hp-comply ul{gap:16px 28px}.hp-mark{height:48px}.hp-mark-ic{width:44px;height:44px}.hp-mark b{font-size:20px}.hp-mark-onc img{height:42px}}
+/* v10 balance: more of the patient visible, call tag clear of the console */
+.hp-voice .hp-stage-photo{width:74%;aspect-ratio:4/5}
+.hp-voice .hp-stage-photo img{object-position:30% 50%}
+.hp-voice .hp-stage-badge{top:auto;bottom:16px;left:16px}
+.hp-voice .hp-console{width:56%;bottom:-8px}
+@media (max-width:640px){.hp-voice .hp-stage-photo{width:100%}.hp-voice .hp-console{width:auto;bottom:auto}.hp-voice .hp-stage-badge{bottom:auto;top:14px}}
+@media (max-width:640px){.hp-voice .hp-stage-photo{aspect-ratio:4/3}}
