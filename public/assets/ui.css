@@ -1081,3 +1081,47 @@
 .rf-hero .mx-callbox{margin-top:20px;padding:14px 20px}
 .hp-ai #book .eyebrow{background:none;padding:0;border:0;color:var(--hp-teal-d);font:700 15px/1.2 Inter,sans-serif;letter-spacing:0;text-transform:none}
 .hp-ai #book .eyebrow::before{display:none}
+
+/* ===== AI receptionist copy: green for "try it" actions, one type and card scale ===== */
+.hp-ai{--try:#00875A;--try-h:#006E49;--try-l:#E6F7EF}
+/* green = start the free trial or call the AI */
+.rf-hero .mx-row .mx-btn:not(.mx-out),.hp-ai .mx-subnav-cta .mx-btn,.hp-ai .mx-roi-out .mx-btn,.hp-ai .mx-plan .mx-btn:not(.mx-out),.hp-ai #book .btn-primary{background:var(--try);border-color:var(--try);color:#fff}
+.rf-hero .mx-row .mx-btn:not(.mx-out):hover,.hp-ai .mx-subnav-cta .mx-btn:hover,.hp-ai .mx-roi-out .mx-btn:hover,.hp-ai .mx-plan .mx-btn:not(.mx-out):hover,.hp-ai #book .btn-primary:hover{background:var(--try-h);border-color:var(--try-h);color:#fff}
+.hp-ai .mx-plan .mx-btn.mx-out{border-color:var(--try);color:var(--try);background:#fff}
+.hp-ai .mx-plan .mx-btn.mx-out:hover{background:var(--try-l);color:var(--try-h)}
+.hp-ai .mx-subnav-cta .mx-call,.hp-ai .mx-subnav-cta .mx-call .ic{color:var(--try)}
+.hp-ai .mx-subnav-cta .mx-call:hover{color:var(--try-h)}
+.rf-hero .mx-callbox{border-color:var(--try)}
+.rf-hero .mx-callbox-ic{background:var(--try)}
+.rf-hero .mx-callbox a:hover{color:var(--try)}
+.hp-ai .mx-final .mx-white{color:var(--try)}
+.hp-ai .mx-final .mx-white:hover{background:var(--try-l);color:var(--try-h)}
+/* most popular = the recommended way to start */
+.hp-ai .mx-plan.mx-pop,.hp-ai .mx-setup article.mx-pop{border-color:var(--try);box-shadow:0 0 0 5px var(--try-l),0 18px 40px rgba(0,135,90,.12)}
+.hp-ai .mx-badge{background:var(--try);color:#fff}
+.hp-ai .mx-pop .mx-tag{background:var(--try);color:#fff}
+/* sign-up journey: blue to green as the practice goes live */
+.hp-ai .mx-journey li{border-top-width:6px}
+.hp-ai .mx-journey li:nth-child(1){border-top-color:#BFD3FF}
+.hp-ai .mx-journey li:nth-child(2){border-top-color:#0023AD}
+.hp-ai .mx-journey li:nth-child(3){border-top-color:#00B4C8}
+.hp-ai .mx-journey li:nth-child(4){border-top-color:var(--try)}
+.hp-ai .mx-journey span{color:var(--hp-teal-d);font-size:15px}
+.hp-ai .mx-flow li::after{background:linear-gradient(90deg,#0023AD,#00875A)}
+/* one card style */
+.hp-ai .mx-pain > div,.hp-ai .mx-flow li,.hp-ai .mx-feat > div,.hp-ai .mx-setup article,.hp-ai .mx-cmp > div,.hp-ai .mx-plan,.hp-ai .mx-roi-in,.hp-ai .mx-wins > div{padding:26px;border-radius:20px}
+.hp-ai .mx-pain > div,.hp-ai .mx-flow li,.hp-ai .mx-feat > div,.hp-ai .mx-setup article:not(.mx-pop),.hp-ai .mx-plan:not(.mx-pop),.hp-ai .mx-roi-in{box-shadow:0 1px 2px rgba(5,11,46,.04),0 10px 28px rgba(5,11,46,.06)}
+.hp-ai .mx-pain > div{border-left-width:6px}
+.hp-ai .mx-wins > div{padding:18px 20px}
+.hp-ai .mx-journey li{padding:24px 22px}
+/* one type scale: card titles 22, card text 17, small labels 15 */
+.hp-ai .mx-pain h3,.hp-ai .mx-flow h3,.hp-ai .mx-feat h3,.hp-ai .mx-setup h3,.hp-ai .mx-cmp h3,.hp-ai .mx-plan h3,.hp-ai .mx-journey b{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.015em;color:var(--hp-navy);margin:0 0 8px}
+.hp-ai .mx-pain p,.hp-ai .mx-flow p,.hp-ai .mx-feat p,.hp-ai .mx-setup p,.hp-ai .mx-journey p,.hp-ai .mx-faq details p,.hp-ai .mx-for{font-size:17px;line-height:1.6;color:var(--hp-mute)}
+.hp-ai .mx-setup li,.hp-ai .mx-plan li,.hp-ai .mx-cmp li,.hp-ai .mx-after li{font-size:16.5px;line-height:1.5}
+.hp-ai .mx-before ul{font-size:16.5px}
+.hp-ai .mx-faq summary{font:700 20px/1.3 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.hp-ai .mx-final .mx-lead{font-size:19px}
+.hp-ai .mx-when,.hp-ai .mx-tag,.hp-ai .mx-note,.hp-ai .mx-pfoot > div{font-size:15px}
+.hp-ai .mx-pfoot b{font-size:16.5px}
+.hp-ai #book h3{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;color:var(--hp-navy)}
+@media (max-width:640px){.hp-ai .mx-pain > div,.hp-ai .mx-flow li,.hp-ai .mx-feat > div,.hp-ai .mx-setup article,.hp-ai .mx-cmp > div,.hp-ai .mx-plan,.hp-ai .mx-roi-in{padding:20px}.hp-ai .mx-pain h3,.hp-ai .mx-flow h3,.hp-ai .mx-feat h3,.hp-ai .mx-setup h3,.hp-ai .mx-cmp h3,.hp-ai .mx-plan h3,.hp-ai .mx-journey b{font-size:20px}.hp-ai .mx-faq summary{font-size:18px}}
