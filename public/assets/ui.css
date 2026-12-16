@@ -1015,3 +1015,38 @@
 .hp-mark-hipaa{height:76px}
 @media (max-width:640px){.hp-logo-crop{width:118px;height:62px}.hp-logo-crop img{left:-23px;top:-29px;width:160px;height:120px}.hp-mark-hipaa{height:62px}}
 @media (prefers-reduced-motion:reduce){.hp-pill-dot{animation:none}}
+
+/* ===== AI receptionist page in the homepage system (.hp-page.hp-ai) ===== */
+.hp-ai .mx-head{max-width:860px;margin:0 0 32px}
+.hp-ai .mx-head .mx-lead{color:var(--hp-mute);font-size:19px;line-height:1.55;max-width:62ch;margin:0}
+/* dark problem section */
+.hp-page .hp-dark .mx-lead{color:#B8C4DE}
+.mx-why .mx-pain > div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-top:4px solid #FFB020;box-shadow:none}
+.mx-why .mx-pain h3{color:#fff}
+.mx-why .mx-pain p{color:#B8C4DE}
+.mx-why .mx-pain .mx-tile-ic{background:rgba(255,176,32,.14);color:#FFB020}
+/* testimonials, as on the homepage */
+.hp-ai .mx-stories{background:#fff;border:0}
+.hp-ai .mx-story{padding:24px;border-radius:18px;border-color:var(--hp-line);box-shadow:none;transition:box-shadow .2s}
+.hp-ai .mx-story:hover{box-shadow:0 14px 34px rgba(5,11,46,.10)}
+.hp-ai .mx-story > img{width:72px;height:72px;border-radius:14px;border:0;margin-bottom:12px}
+.hp-ai .mx-story figcaption{order:1;margin-bottom:12px}
+.hp-ai .mx-story blockquote{order:2;font-size:16px;font-weight:400;line-height:1.6;color:var(--hp-mute)}
+.hp-ai .mx-story figcaption b{font:700 17px/1.25 "Inter Tight",Inter,sans-serif;color:var(--hp-navy)}
+.hp-ai .mx-story figcaption span{color:var(--hp-teal-d);font-weight:600;font-size:14px}
+/* light text on the blue closing band */
+.hp-page .mx-final h2{color:#fff}
+.hp-page .mx-final .hl{color:#7FE3EF}
+.hp-page .mx-final .mx-lead{color:#D6E4FF}
+.hp-page .mx-final h2{text-align:center}
+@media (min-width:1001px){
+.hp-ai .mx-roi{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.hp-ai .mx-roi-in{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:start}
+.hp-ai .mx-roi-in .mx-field{margin-bottom:14px}
+.hp-ai .mx-roi-in .mx-field label{font-size:15.5px;min-height:40px;display:flex;align-items:flex-end}
+.hp-ai .mx-rng{grid-template-columns:minmax(0,1fr) 78px;gap:10px}
+.hp-ai .mx-roi-out{top:150px}
+.hp-ai .mx-plan ul{gap:7px}
+.hp-ai .mx-plan li{font-size:16px}
+.hp-ai .mx-calm-photo{max-height:300px}
+}

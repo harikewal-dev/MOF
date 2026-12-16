@@ -9,9 +9,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const v2 = fs.readFileSync(path.join(root, "content", "home-v2.html"), "utf8").split(/(?=<section)/);
 let book = v2.find((s) => /^<section id="book"/.test(s)).trim();
 book = book
-  .replace('<span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
-    '<span class="eyebrow">Start your free trial</span><h2>Create your AI receptionist</h2><p class="lead">Tell us about your practice and pick a time for your setup call. Nothing to pay today.</p>')
-  .replace('<option value="ai-receptionist">', '<option value="ai-receptionist" selected>');
+  .replace('<span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
+    '<span class="eyebrow">Start your free trial</span><h2>Create your <span class="hl">AI receptionist</span></h2><p class="lead">Tell us about your practice and pick a time for your setup call. Nothing to pay today.</p>')
+  .replace('<option value="ai-receptionist">', '<option value="ai-receptionist" selected>')
+  .replace('<div class="center" style="margin-bottom:28px">', '<div class="hp-head" style="margin-bottom:28px">');
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (n) => `<span class="ic ic-${n}" aria-hidden="true"></span>`;
@@ -40,32 +41,35 @@ const PLANS = [
 ];
 
 /* ---------- Hero ---------- */
-const hero = `<section class="mx mx-hero">
+const hero = `<section class="mx mx-hero hp-hero2">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
-<p class="mx-kick">AI receptionist for medical practices</p>
-<h1>Every call answered. Every visit confirmed. A calm front desk.</h1>
-<p class="mx-lead">Your AI receptionist picks up every call, day and night, books visits, confirms them, wins back no-shows and asks happy patients for a Google review.</p>
-<ul class="mx-ticks">
-<li>${ic("check")}<span>Works on its own, with Google Calendar, or with your EMR</span></li>
-<li>${ic("check")}<span>Keep your phone number. No setup fee.</span></li>
-<li>${ic("check")}<span>30 days free, starting the day your line is forwarded</span></li>
+<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>AI receptionist for medical practices</span></p>
+<h1>Every call answered. Every visit confirmed. <span class="hl">A calm front desk.</span></h1>
+<p class="mx-lead">Your AI receptionist picks up every call, 24 hours a day, books visits, confirms them by text and phone call, wins back no-shows and asks happy patients for a Google review.</p>
+<div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="${DEMO.href}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${DEMO.text}</span></a></div>
+<p class="hp-foot">${ic("check")}<span>No setup fee. Keep your phone number. 30 days free from the day your line is forwarded.</span></p>
+<dl class="hp-stats">
+<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
+<div><dt>24/7</dt><dd>English and Spanish</dd></div>
+<div><dt>2&ndash;3 days</dt><dd>To go live</dd></div>
+<div><dt>$0</dt><dd>Setup fee</dd></div>
+</dl>
+</div>
+<div class="hp-stage hp-voice" aria-label="A patient calling the practice, answered by Daisy, the AI receptionist">
+<figure class="hp-stage-photo"><img src="${IMG.phone}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high">
+<span class="hp-stage-badge"><span class="hc-ring" aria-hidden="true"></span><span>Incoming call, 6:42 PM</span></span></figure>
+<div class="hp-console" role="img" aria-label="Daisy, the AI receptionist, on a live call: she books Thursday at 10 AM, sets a reminder text and sends the staff a call summary">
+<div class="hc-top"><span class="hc-orb" aria-hidden="true">${ic("sparkles")}</span><div class="hc-who"><b>Daisy</b><small>AI receptionist, on a live call</small></div><span class="hc-timer"><span class="hc-rec" aria-hidden="true"></span>01:12</span></div>
+<div class="hc-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--d:${(i % 7) * 0.11}s;--h:${[38, 64, 90, 52, 76, 44, 100][i % 7]}%"></i>`).join("")}</div>
+<p class="hc-line hc-caller"><small>Caller</small>I need to see the doctor about my back. Anything this week?</p>
+<p class="hc-line hc-ai"><small>Daisy</small>Thursday at 10:00 AM is open. You're booked, and I'll text you a confirmation.</p>
+<ul class="hc-actions">
+<li>${ic("calendar")}<span>Visit booked, Thu 10:00 AM</span></li>
+<li>${ic("message")}<span>Reminder text set for Tuesday</span></li>
+<li>${ic("file-text")}<span>Call summary sent to your staff</span></li>
 </ul>
-<div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="#pricing">See pricing</a></div>
-<div class="mx-callbox"><span class="mx-callbox-ic">${ic("phone")}</span><div><p>Call now and talk to the AI receptionist yourself</p><a href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></div></div>
 </div>
-<div class="mx-stage" aria-label="A patient calling the practice, and an example call answered by the AI receptionist">
-<figure class="mx-person mx-p1"><img src="${IMG.phone}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high"></figure>
-<figure class="mx-person mx-p2"><img src="${IMG.nurse}" alt="A nurse with an older patient, free to give him her full attention" width="2560" height="1703" loading="lazy"></figure>
-<div class="mx-scene" role="img" aria-label="Example call: a caller asks for a visit this week and the AI books Thursday at 10 AM and texts a confirmation">
-<div class="mx-sc-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
-<p class="mx-bub mx-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Anything this week?</p>
-<p class="mx-bub mx-ai"><small>AI receptionist</small>I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
-<p class="mx-bub mx-pt"><small>Caller</small>Thursday at 10, please.</p>
-<p class="mx-bub mx-ai"><small>AI receptionist</small>You're booked for Thursday at 10:00 AM. I'll text you a confirmation now.</p>
-<div class="mx-sent">${ic("message")}<span>Text sent: "Your visit is Thu at 10:00 AM. Reply C to confirm or R to reschedule."</span></div>
-</div>
-<div class="mx-badge-float">${ic("shield-check")}<span>HIPAA-compliant, BAA signed</span></div>
 </div>
 </div>
 </section>`;
@@ -75,14 +79,14 @@ const subnav = `<nav class="mx mx-subnav" aria-label="On this page"><div class="
 <span class="mx-subnav-cta"><a class="mx-call" href="${DEMO.href}" data-track="demo_line">${ic("phone")}<span>Call the AI</span></a><a class="mx-btn mx-sm" href="#book">Start free trial</a></span>
 </div></nav>`;
 
-const trust = `<section class="mx mx-trust" aria-label="Why practices trust us"><div class="wrap mx-trust-in">
-<div class="mx-faces"><img src="${IMG.ng}" alt="" width="48" height="48"><img src="${IMG.cooley}" alt="" width="48" height="48"><img src="${IMG.peller}" alt="" width="48" height="48"><img src="${IMG.ruhnke}" alt="" width="48" height="48"><span>Trusted by physicians and nurse practitioners at independent practices</span></div>
-<ul>
-<li><img class="mx-onc" src="${IMG.onc}" alt="ONC Certified Health IT" width="807" height="190" loading="lazy"></li>
-<li>${ic("stethoscope")}<span>Founded by a practicing cardiologist</span></li>
-<li>${ic("shield-check")}<span>HIPAA-compliant, BAA with every practice</span></li>
-</ul>
-</div></section>`;
+const HIPAA_LOGO = B + "files/hipaa-compliant-logo-yXbKy6ejqB51zWqUpypYceHk3hvgWw.svg";
+const trust = `<section class="hp-comply" aria-label="Compliance">
+<div class="wrap"><ul>
+<li class="hp-mark hp-mark-hipaa"><span class="hp-logo-crop"><img src="${HIPAA_LOGO}" alt="HIPAA compliant" width="600" height="450" loading="lazy"></span></li>
+<li class="hp-mark"><span class="hp-mark-ic">${ic("file-text")}</span><span><b>BAA</b><small>Signed with every practice</small></span></li>
+<li class="hp-mark hp-mark-onc"><img src="${IMG.onc}" alt="ONC Certified Health IT" width="807" height="190" loading="lazy"></li>
+</ul></div>
+</section>`;
 
 /* ---------- Why practices switch ---------- */
 const PAIN = [
@@ -90,8 +94,8 @@ const PAIN = [
   ["calendar", "No-shows and empty slots", "A missed visit is lost income, and the staff rarely have time to call every patient back to rebook."],
   ["award", "Too few Google reviews", "Happy patients rarely leave a review unless someone asks them. Fewer reviews means fewer new patients find you."],
 ];
-const why = `<section class="mx mx-band" id="why"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">Why practices switch</p><h2>The phone is where patients are lost</h2><p class="mx-lead">Most practices lose patients in three quiet ways. None of them show up on a report, but all of them cost money every week.</p></div>
+const why = `<section class="mx hp-dark mx-why" id="why"><div class="wrap">
+<div class="mx-head"><h2>The phone is where <span class="hl">patients are lost</span></h2><p class="mx-lead">Most practices lose patients in three quiet ways. None of them show up on a report, but all of them cost money every week.</p></div>
 <div class="mx-pain">${PAIN.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
 </div></section>`;
 
@@ -104,7 +108,7 @@ const FLOW = [
   ["After the visit", "award", "Asks for a review", "Texts a thank-you with your Google review link, once per visit, never twice."],
 ];
 const how = `<section class="mx mx-sec" id="how"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">How it works</p><h2>One patient, from first call to 5-star review</h2><p class="mx-lead">Each step happens on its own. Your staff steps in only when they want to.</p></div>
+<div class="mx-head"><h2>One patient, <span class="hl">from first call to 5-star review</span></h2><p class="mx-lead">Each step happens on its own. Your staff steps in only when they want to.</p></div>
 <ol class="mx-flow">${FLOW.map(([w, i, t, d], n) => `<li><span class="mx-when">${esc(w)}</span><span class="mx-flow-ic">${ic(i)}</span><h3><span class="mx-num">${n + 1}</span>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
 <p class="mx-note">You set the reminder timing. The times shown are a common starting point.</p>
 </div></section>`;
@@ -119,7 +123,7 @@ const FEAT = [
   ["shield-check", "Safe by design", "The AI never gives medical advice. In an emergency it tells the caller to hang up and dial 911, and sends urgent calls to your staff."],
 ];
 const features = `<section class="mx mx-band" id="features"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">Features</p><h2>Everything your front desk does on the phone, done for you</h2></div>
+<div class="mx-head"><h2>Everything your front desk does on the phone, <span class="hl">done for you</span></h2></div>
 <div class="mx-feat">${FEAT.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
 </div></section>`;
 
@@ -130,14 +134,14 @@ const SETUP = [
   ["Full connection", "plug", "EMR integrated", "The AI connects to your EMR or practice management system to see openings and book visits there. We confirm your EMR's connection on your onboarding call.", ["Schedule lives in your EMR", "No copying by staff", "Timeline depends on your EMR"]],
 ];
 const setup = `<section class="mx mx-sec" id="setup"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">Setup options</p><h2>Start simple, or connect it to your systems</h2><p class="mx-lead">Pick the setup that fits your practice today. You can move up later without starting over.</p></div>
+<div class="mx-head"><h2>Start simple, <span class="hl">or connect it to your systems</span></h2><p class="mx-lead">Pick the setup that fits your practice today. You can move up later without starting over.</p></div>
 <div class="mx-setup">${SETUP.map(([tag, i, t, d, li], n) => `<article${n === 1 ? ' class="mx-pop"' : ""}><span class="mx-tag">${esc(tag)}</span><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${li.map((x) => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul></article>`).join("")}</div>
 </div></section>`;
 
 /* ---------- Calm front desk ---------- */
 const calm = `<section class="mx mx-band" id="calm"><div class="wrap">
 <div class="mx-calm-top">
-<div class="mx-head"><p class="mx-kick">Office efficiency</p><h2>Peace at the front desk</h2><p class="mx-lead">Your team stops juggling ringing phones and gives full attention to the patients standing in front of them.</p></div>
+<div class="mx-head"><h2>Peace at <span class="hl">the front desk</span></h2><p class="mx-lead">Your team stops juggling ringing phones and gives full attention to the patients standing in front of them.</p></div>
 <figure class="mx-calm-photo"><img src="${IMG.team}" alt="A medical team in scrubs working together calmly" width="1920" height="1280" loading="lazy"></figure>
 </div>
 <div class="mx-cmp">
@@ -163,7 +167,7 @@ const RF = [
   ["mins", "Average minutes per AI call", 1, 8, 0.5, 2.5, ""],
 ];
 const roi = `<section class="mx mx-sec" id="roi"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">ROI calculator</p><h2>See what it could return for your practice</h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
+<div class="mx-head"><h2>See what it could return <span class="hl">for your practice</span></h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
 <div class="mx-roi" data-roi data-per-minute="${PRICE.perMinute}" data-per-text="${PRICE.perText}">
 <div class="mx-roi-in">
 ${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${k}">${esc(l)}</label><div class="mx-rng"><input type="range" id="roi-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" data-n="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(l)}"></div>${h ? `<small>${esc(h)}</small>` : ""}</div>`).join("\n")}
@@ -187,7 +191,7 @@ ${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${
 
 /* ---------- Pricing ---------- */
 const pricing = `<section class="mx mx-band" id="pricing"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">Pricing</p><h2>Simple pricing. First 30 days free.</h2><p class="mx-lead">Every plan includes the full AI receptionist: incoming calls, text and call confirmations, no-show recovery and Google review requests. Plans differ by how the AI connects to your schedule.</p></div>
+<div class="mx-head"><h2>Simple pricing. <span class="hl">First 30 days free.</span></h2><p class="mx-lead">Every plan includes the full AI receptionist: incoming calls, text and call confirmations, no-show recovery and Google review requests. Plans differ by how the AI connects to your schedule.</p></div>
 <div class="mx-plans">${PLANS.map((p) => `<article class="mx-plan${p.popular ? " mx-pop" : ""}">
 ${p.popular ? '<span class="mx-badge">Most popular</span>' : ""}<h3>${esc(p.name)}</h3>
 <p class="mx-for">${esc(p.forWho)}</p>
@@ -208,7 +212,7 @@ const STORIES = [
   [IMG.ng, "Federico Ng, MD, JD, RPh", "Physician and MOF partner", "Glad to be part of the MOF family."],
 ];
 const stories = `<section class="mx mx-stories" id="stories"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">Stories from practices</p><h2>Clinicians who trust Medical Office Force</h2></div>
+<div class="mx-head"><h2>Clinicians who trust <span class="hl">Medical Office Force</span></h2></div>
 <div class="mx-story-grid">${STORIES.map(([img, n, r, q]) => `<figure class="mx-story"><img src="${img}" alt="${esc(n)}" width="96" height="96" loading="lazy"><blockquote>“${esc(q)}”</blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}</span></figcaption></figure>`).join("")}</div>
 </div></section>`;
 
@@ -220,7 +224,7 @@ const JOURNEY = [
   ["Day 31", "Service agreement", "Your plan starts under the service agreement and BAA. Billing begins on the payment method you chose."],
 ];
 const journey = `<section class="mx mx-how" id="journey"><div class="wrap">
-<div class="mx-head"><p class="mx-kick">What happens after you sign up</p><h2>From sign-up to contract, step by step</h2></div>
+<div class="mx-head"><h2>From sign-up to contract, <span class="hl">step by step</span></h2></div>
 <ol class="mx-journey">${JOURNEY.map(([w, t, d]) => `<li><span>${esc(w)}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("")}</ol>
 </div></section>`;
 
@@ -237,18 +241,18 @@ const FAQ = [
   ["Which payment methods can we use?", "Credit or debit card, or a bank account by ACH. You add it during setup and are not charged until day 31."],
 ];
 const faq = `<section class="mx mx-sec" id="faq-ai"><div class="wrap mx-faq-wrap">
-<div class="mx-head"><p class="mx-kick">Questions</p><h2>Frequently asked questions</h2></div>
+<div class="mx-head"><h2>Frequently asked <span class="hl">questions</span></h2></div>
 <div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div></section>`;
 
 const final = `<section class="mx mx-final"><div class="wrap">
-<h2>Hear it for yourself</h2>
+<h2>Hear it <span class="hl">for yourself</span></h2>
 <p class="mx-lead">Call the AI receptionist right now. Ask a question, or book a pretend visit.</p>
 <p><a class="mx-final-num" href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></p>
 <div class="mx-row mx-center"><a class="mx-btn mx-big mx-white" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-ghostw" href="#pricing">Compare plans</a></div>
 <p class="mx-legal">The AI receptionist does not provide medical advice, triage or diagnosis. In an emergency, callers are told to hang up and dial 911. A Business Associate Agreement (BAA) comes with every service agreement. Questions? Call us at <a href="${MAIN.href}">${MAIN.text}</a>.</p>
 </div></section>`;
 
-const html = [hero, subnav, trust, why, how, features, setup, calm, roi, pricing, stories, journey, book, faq, final].join("\n");
+const html = `<div class="hp-page hp-ai">\n${[hero, subnav, trust, why, how, features, setup, calm, roi, pricing, stories, journey, book, faq, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "ai-voice-v2.html"), html);
 console.log(`ai-voice-v2: ${html.length} characters`);

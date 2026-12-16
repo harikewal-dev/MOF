@@ -61,6 +61,29 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// AI receptionist page, draft copy (/ai-voice-agent-for-healthcare-copy/): same versioned update as the homepage.
+// Only the draft copy is touched; its draft status and noindex stay as they are, the old version goes to its history.
+{
+  const AI_COPY_VERSION = 2;
+  const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'ai_copy_version'")).rows[0]?.value;
+  if ((stored?.v || 0) < AI_COPY_VERSION) {
+    const html = fs.readFileSync(path.join(root, "content", "ai-voice-v2.html"), "utf8");
+    const row = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = 'ai-voice-agent-for-healthcare-copy'")).rows[0];
+    if (row && row.html !== html) {
+      await db.query(
+        "INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [row.id, row.title, row.meta_title, row.meta_description, row.html, `AI receptionist copy before design version ${AI_COPY_VERSION}`]
+      );
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]);
+      console.log(`[seed] AI receptionist copy updated to design version ${AI_COPY_VERSION} (previous version kept in its history).`);
+    }
+    await db.query(
+      "INSERT INTO settings (key, value) VALUES ('ai_copy_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
+      [JSON.stringify({ v: AI_COPY_VERSION, at: new Date().toISOString() })]
+    );
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
