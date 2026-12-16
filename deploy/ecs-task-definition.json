@@ -1,0 +1,52 @@
+{
+  "family": "mof-cms-staging",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "1024",
+  "memory": "2048",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/mof-cms-execution-role",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/mof-cms-task-role",
+  "containerDefinitions": [
+    {
+      "name": "mof-cms",
+      "image": "<filled in by the deploy workflow>",
+      "essential": true,
+      "portMappings": [{ "containerPort": 3000, "protocol": "tcp" }],
+      "environment": [
+        { "name": "SITE_URL", "value": "https://cms-admin-staging.medicalofficeforce.com" },
+        { "name": "SITE_INDEXABLE", "value": "false" },
+        { "name": "DATABASE_SSL", "value": "require" },
+        { "name": "AWS_REGION", "value": "<REGION>" },
+        { "name": "AI_PROVIDER", "value": "bedrock" },
+        { "name": "BEDROCK_MODEL_ID", "value": "us.anthropic.claude-haiku-5-5" },
+        { "name": "BEDROCK_REGION", "value": "<REGION>" },
+        { "name": "S3_BUCKET", "value": "<FILES_BUCKET>" },
+        { "name": "SESSION_HOURS", "value": "12" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:mof-cms-staging:DATABASE_URL::" },
+        { "name": "SESSION_SECRET", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:mof-cms-staging:SESSION_SECRET::" },
+        { "name": "ADMIN_EMAIL", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:mof-cms-staging:ADMIN_EMAIL::" },
+        { "name": "ADMIN_PASSWORD", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:mof-cms-staging:ADMIN_PASSWORD::" },
+        { "name": "MONDAY_API_TOKEN", "valueFrom": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:mof-cms-staging:MONDAY_API_TOKEN::" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/mof-cms-staging",
+          "awslogs-region": "<REGION>",
+          "awslogs-stream-prefix": "app",
+          "awslogs-create-group": "true"
+        }
+      },
+      "healthCheck": {
+        "command": ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 90
+      }
+    }
+  ]
+}
