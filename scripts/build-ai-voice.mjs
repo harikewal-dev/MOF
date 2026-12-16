@@ -41,34 +41,33 @@ const PLANS = [
 ];
 
 /* ---------- Hero ---------- */
-const hero = `<section class="mx mx-hero hp-hero2">
+const hero = `<section class="mx mx-hero hp-hero2 rf-hero">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
-<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>AI receptionist for medical practices</span></p>
+<p class="mx-kick">AI Receptionist for medical practices</p>
 <h1>Every call answered. Every visit confirmed. <span class="hl">A calm front desk.</span></h1>
-<p class="mx-lead">Your AI receptionist picks up every call, 24 hours a day, books visits, confirms them by text and phone call, wins back no-shows and asks happy patients for a Google review.</p>
-<div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="${DEMO.href}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${DEMO.text}</span></a></div>
-<p class="hp-foot">${ic("check")}<span>No setup fee. Keep your phone number. 30 days free from the day your line is forwarded.</span></p>
-<dl class="hp-stats">
-<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
-<div><dt>24/7</dt><dd>English and Spanish</dd></div>
-<div><dt>2&ndash;3 days</dt><dd>To go live</dd></div>
-<div><dt>$0</dt><dd>Setup fee</dd></div>
-</dl>
-</div>
-<div class="hp-stage hp-voice" aria-label="A patient calling the practice, answered by Daisy, the AI receptionist">
-<figure class="hp-stage-photo"><img src="${IMG.phone}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high">
-<span class="hp-stage-badge"><span class="hc-ring" aria-hidden="true"></span><span>Incoming call, 6:42 PM</span></span></figure>
-<div class="hp-console" role="img" aria-label="Daisy, the AI receptionist, on a live call: she books Thursday at 10 AM, sets a reminder text and sends the staff a call summary">
-<div class="hc-top"><span class="hc-orb" aria-hidden="true">${ic("sparkles")}</span><div class="hc-who"><b>Daisy</b><small>AI receptionist, on a live call</small></div><span class="hc-timer"><span class="hc-rec" aria-hidden="true"></span>01:12</span></div>
-<div class="hc-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--d:${(i % 7) * 0.11}s;--h:${[38, 64, 90, 52, 76, 44, 100][i % 7]}%"></i>`).join("")}</div>
-<p class="hc-line hc-caller"><small>Caller</small>I need to see the doctor about my back. Anything this week?</p>
-<p class="hc-line hc-ai"><small>Daisy</small>Thursday at 10:00 AM is open. You're booked, and I'll text you a confirmation.</p>
-<ul class="hc-actions">
-<li>${ic("calendar")}<span>Visit booked, Thu 10:00 AM</span></li>
-<li>${ic("message")}<span>Reminder text set for Tuesday</span></li>
-<li>${ic("file-text")}<span>Call summary sent to your staff</span></li>
+<p class="mx-lead">Your AI receptionist picks up every call, 24 hours a day, books visits, confirms them by text and phone call, wins back no-shows and asks happy patients for a Google review. All of it runs on its own.</p>
+<ul class="mx-ticks">
+<li>${ic("check")}<span>Works on its own, with Google Calendar, or with your EMR</span></li>
+<li>${ic("check")}<span>Keep your phone number. No setup fee.</span></li>
+<li>${ic("check")}<span>30 days free, starting the day your line is forwarded</span></li>
 </ul>
+<div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="#pricing">See pricing</a></div>
+<div class="mx-callbox"><span class="mx-callbox-ic">${ic("phone")}</span><div><p>Call now and talk to the AI receptionist yourself:</p><a href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></div></div>
+</div>
+<div class="rf-scene" role="img" aria-label="Example of the AI receptionist booking a visit: the caller asks for a visit this week, the AI books Thursday at 10 AM and texts a confirmation">
+<div class="rf-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
+<p class="rf-bub rf-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Do you have anything this week?</p>
+<p class="rf-bub rf-ai"><small>AI Receptionist</small>I can help with that. I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
+<p class="rf-bub rf-pt"><small>Caller</small>Thursday at 10, please.</p>
+<p class="rf-bub rf-ai"><small>AI Receptionist</small>You're booked for Thursday at 10:00 AM. I'll text you a confirmation now.</p>
+<div class="rf-row">
+<div class="rf-mini"><b>Thursday schedule</b>
+<div class="rf-slot"><span>9:00</span><span>Booked</span></div>
+<div class="rf-slot rf-new"><span>10:00</span><span>New patient</span></div>
+<div class="rf-slot"><span>11:00</span><span>Open</span></div>
+</div>
+<div class="rf-mini"><b>Text sent to caller</b><div class="rf-sms">Your visit is Thu at 10:00 AM. Reply C to confirm or R to reschedule.</div></div>
 </div>
 </div>
 </div>
@@ -94,9 +93,9 @@ const PAIN = [
   ["calendar", "No-shows and empty slots", "A missed visit is lost income, and the staff rarely have time to call every patient back to rebook."],
   ["award", "Too few Google reviews", "Happy patients rarely leave a review unless someone asks them. Fewer reviews means fewer new patients find you."],
 ];
-const why = `<section class="mx hp-dark mx-why" id="why"><div class="wrap">
-<div class="mx-head"><h2>The phone is where <span class="hl">patients are lost</span></h2><p class="mx-lead">Most practices lose patients in three quiet ways. None of them show up on a report, but all of them cost money every week.</p></div>
-<div class="mx-pain">${PAIN.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
+const why = `<section class="mx mx-band" id="why"><div class="wrap">
+<div class="mx-head"><p class="mx-kick">Why practices switch</p><h2>The phone is where <span class="hl">patients are lost</span></h2><p class="mx-lead">Most practices lose patients in three quiet ways. None of them show up on a report, but all of them cost money every week.</p></div>
+<div class="mx-pain rf-pain">${PAIN.map(([i, t, d]) => `<div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
 </div></section>`;
 
 /* ---------- How it works ---------- */
@@ -108,9 +107,9 @@ const FLOW = [
   ["After the visit", "award", "Asks for a review", "Texts a thank-you with your Google review link, once per visit, never twice."],
 ];
 const how = `<section class="mx mx-sec" id="how"><div class="wrap">
-<div class="mx-head"><h2>One patient, <span class="hl">from first call to 5-star review</span></h2><p class="mx-lead">Each step happens on its own. Your staff steps in only when they want to.</p></div>
-<ol class="mx-flow">${FLOW.map(([w, i, t, d], n) => `<li><span class="mx-when">${esc(w)}</span><span class="mx-flow-ic">${ic(i)}</span><h3><span class="mx-num">${n + 1}</span>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
-<p class="mx-note">You set the reminder timing. The times shown are a common starting point.</p>
+<div class="mx-head"><p class="mx-kick">How it works</p><h2>One patient, <span class="hl">from first call to 5-star review</span></h2><p class="mx-lead">Each step happens automatically. Your staff only steps in when they want to.</p></div>
+<ol class="mx-flow">${FLOW.map(([w, i, t, d], n) => `<li><span class="mx-when">${esc(w)}</span><h3>${n + 1}. ${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ol>
+<p class="mx-note">Reminder timing is set by you. The times shown are a common starting point.</p>
 </div></section>`;
 
 /* ---------- Features ---------- */
@@ -123,27 +122,24 @@ const FEAT = [
   ["shield-check", "Safe by design", "The AI never gives medical advice. In an emergency it tells the caller to hang up and dial 911, and sends urgent calls to your staff."],
 ];
 const features = `<section class="mx mx-band" id="features"><div class="wrap">
-<div class="mx-head"><h2>Everything your front desk does on the phone, <span class="hl">done for you</span></h2></div>
+<div class="mx-head"><p class="mx-kick">Features</p><h2>Everything your front desk does on the phone, <span class="hl">done for you</span></h2></div>
 <div class="mx-feat">${FEAT.map(([i, t, d]) => `<div><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
 </div></section>`;
 
 /* ---------- Setup options ---------- */
 const SETUP = [
-  ["Fastest start", "phone", "Standalone", "No software to connect. The AI keeps its own list of requests and call notes, and your staff copies them into your system, about 10 minutes a day.", ["Live in days", "Nothing to install", "Works with any practice software"]],
+  ["Fastest start", "phone", "Standalone", "No software to connect. The AI keeps its own schedule of requests and call notes, and your staff copies them into your system, about 10 minutes a day.", ["Live in days", "Nothing to install", "Works with any practice software"]],
   ["Most popular", "calendar", "Google Calendar", "The AI reads your open times and books, moves and cancels visits right in your Google Calendar, so staff and AI share one schedule.", ["Books directly into your calendar", "Checks for conflicts before booking", "Confirmations update the calendar"]],
   ["Full connection", "plug", "EMR integrated", "The AI connects to your EMR or practice management system to see openings and book visits there. We confirm your EMR's connection on your onboarding call.", ["Schedule lives in your EMR", "No copying by staff", "Timeline depends on your EMR"]],
 ];
 const setup = `<section class="mx mx-sec" id="setup"><div class="wrap">
-<div class="mx-head"><h2>Start simple, <span class="hl">or connect it to your systems</span></h2><p class="mx-lead">Pick the setup that fits your practice today. You can move up later without starting over.</p></div>
+<div class="mx-head"><p class="mx-kick">Setup options</p><h2>Start simple, <span class="hl">or connect it to your systems</span></h2><p class="mx-lead">Pick the setup that fits your practice today. You can move up later without starting over.</p></div>
 <div class="mx-setup">${SETUP.map(([tag, i, t, d, li], n) => `<article${n === 1 ? ' class="mx-pop"' : ""}><span class="mx-tag">${esc(tag)}</span><span class="mx-tile-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p><ul>${li.map((x) => `<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul></article>`).join("")}</div>
 </div></section>`;
 
 /* ---------- Calm front desk ---------- */
 const calm = `<section class="mx mx-band" id="calm"><div class="wrap">
-<div class="mx-calm-top">
-<div class="mx-head"><h2>Peace at <span class="hl">the front desk</span></h2><p class="mx-lead">Your team stops juggling ringing phones and gives full attention to the patients standing in front of them.</p></div>
-<figure class="mx-calm-photo"><img src="${IMG.team}" alt="A medical team in scrubs working together calmly" width="1920" height="1280" loading="lazy"></figure>
-</div>
+<div class="mx-head"><p class="mx-kick">Office efficiency</p><h2>Peace at <span class="hl">the front desk</span></h2><p class="mx-lead">Your team stops juggling ringing phones and gives full attention to the patients standing in front of them.</p></div>
 <div class="mx-cmp">
 <div class="mx-before"><h3>Without an AI receptionist</h3><ul><li>Phones ring while staff check patients in</li><li>Callers wait on hold or reach voicemail</li><li>Reminder calls pile up at the end of the day</li><li>No-shows are rarely followed up</li><li>Reviews are asked for only when someone remembers</li></ul></div>
 <div class="mx-after"><h3>With an AI receptionist</h3><ul><li>${ic("check")}<span>Every call is answered on the first ring</span></li><li>${ic("check")}<span>Visits are booked and confirmed automatically</span></li><li>${ic("check")}<span>Staff get a clear list of what needs their attention</span></li><li>${ic("check")}<span>No-shows get a text and a call to rebook</span></li><li>${ic("check")}<span>Every completed visit gets a review request</span></li></ul></div>
@@ -167,7 +163,7 @@ const RF = [
   ["mins", "Average minutes per AI call", 1, 8, 0.5, 2.5, ""],
 ];
 const roi = `<section class="mx mx-sec" id="roi"><div class="wrap">
-<div class="mx-head"><h2>See what it could return <span class="hl">for your practice</span></h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
+<div class="mx-head"><p class="mx-kick">ROI calculator</p><h2>See what it could return <span class="hl">for your practice</span></h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
 <div class="mx-roi" data-roi data-per-minute="${PRICE.perMinute}" data-per-text="${PRICE.perText}">
 <div class="mx-roi-in">
 ${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${k}">${esc(l)}</label><div class="mx-rng"><input type="range" id="roi-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" data-n="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(l)}"></div>${h ? `<small>${esc(h)}</small>` : ""}</div>`).join("\n")}
@@ -191,7 +187,7 @@ ${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${
 
 /* ---------- Pricing ---------- */
 const pricing = `<section class="mx mx-band" id="pricing"><div class="wrap">
-<div class="mx-head"><h2>Simple pricing. <span class="hl">First 30 days free.</span></h2><p class="mx-lead">Every plan includes the full AI receptionist: incoming calls, text and call confirmations, no-show recovery and Google review requests. Plans differ by how the AI connects to your schedule.</p></div>
+<div class="mx-head"><p class="mx-kick">Pricing</p><h2>Simple pricing. <span class="hl">First 30 days free.</span></h2><p class="mx-lead">Every plan includes the full AI receptionist: incoming calls, text and call confirmations, no-show recovery and Google review requests. Plans differ by how the AI connects to your schedule.</p></div>
 <div class="mx-plans">${PLANS.map((p) => `<article class="mx-plan${p.popular ? " mx-pop" : ""}">
 ${p.popular ? '<span class="mx-badge">Most popular</span>' : ""}<h3>${esc(p.name)}</h3>
 <p class="mx-for">${esc(p.forWho)}</p>
@@ -224,7 +220,7 @@ const JOURNEY = [
   ["Day 31", "Service agreement", "Your plan starts under the service agreement and BAA. Billing begins on the payment method you chose."],
 ];
 const journey = `<section class="mx mx-how" id="journey"><div class="wrap">
-<div class="mx-head"><h2>From sign-up to contract, <span class="hl">step by step</span></h2></div>
+<div class="mx-head"><p class="mx-kick">What happens after you sign up</p><h2>From sign-up to contract, <span class="hl">step by step</span></h2></div>
 <ol class="mx-journey">${JOURNEY.map(([w, t, d]) => `<li><span>${esc(w)}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("")}</ol>
 </div></section>`;
 
@@ -241,7 +237,7 @@ const FAQ = [
   ["Which payment methods can we use?", "Credit or debit card, or a bank account by ACH. You add it during setup and are not charged until day 31."],
 ];
 const faq = `<section class="mx mx-sec" id="faq-ai"><div class="wrap mx-faq-wrap">
-<div class="mx-head"><h2>Frequently asked <span class="hl">questions</span></h2></div>
+<div class="mx-head"><p class="mx-kick">Questions</p><h2>Frequently asked <span class="hl">questions</span></h2></div>
 <div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div></section>`;
 
@@ -253,6 +249,6 @@ const final = `<section class="mx mx-final"><div class="wrap">
 <p class="mx-legal">The AI receptionist does not provide medical advice, triage or diagnosis. In an emergency, callers are told to hang up and dial 911. A Business Associate Agreement (BAA) comes with every service agreement. Questions? Call us at <a href="${MAIN.href}">${MAIN.text}</a>.</p>
 </div></section>`;
 
-const html = `<div class="hp-page hp-ai">\n${[hero, subnav, trust, why, how, features, setup, calm, roi, pricing, stories, journey, book, faq, final].join("\n")}\n</div>`;
+const html = `<div class="hp-page hp-ai">\n${[hero, subnav, why, how, features, setup, calm, roi, pricing, journey, book, faq, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "ai-voice-v2.html"), html);
 console.log(`ai-voice-v2: ${html.length} characters`);
