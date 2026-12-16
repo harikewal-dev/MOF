@@ -1007,3 +1007,11 @@
 .hp-mark-ic{border-color:var(--hp-green);color:var(--hp-green-d);background:var(--hp-green-l)}
 .hp-page #book .hp-head{max-width:none}
 .hp-page #book .hp-head > p{text-align:left;margin-left:0}
+/* v12: text-only hero pill with a live dot; HIPAA logo cropped to its artwork */
+.hp-pill{gap:10px;padding:6px 14px}
+.hp-pill-dot{width:8px;height:8px;border-radius:50%;background:#00A86B;box-shadow:0 0 0 0 rgba(0,168,107,.55);animation:hc-ping 2s infinite}
+.hp-logo-crop{display:block;position:relative;width:148px;height:76px;overflow:hidden}
+.hp-logo-crop img{position:absolute;left:-29px;top:-37px;width:200px;height:150px;max-width:none}
+.hp-mark-hipaa{height:76px}
+@media (max-width:640px){.hp-logo-crop{width:118px;height:62px}.hp-logo-crop img{left:-23px;top:-29px;width:160px;height:120px}.hp-mark-hipaa{height:62px}}
+@media (prefers-reduced-motion:reduce){.hp-pill-dot{animation:none}}

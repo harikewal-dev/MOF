@@ -55,7 +55,7 @@ const CALLER = BU + "1796797369368--elderly-person-calling-doctor-videoconferenc
 const hero = `<section class="mx mx-hero hp-hero2">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
-<p class="hp-pill">${ic("sparkles")}<span>AI automation for independent practices</span></p>
+<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>AI automation for independent practices</span></p>
 <h1>AI runs your front office. <span class="hl">You run your practice.</span></h1>
 <p class="mx-lead">AI answers every call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team handles anything that needs a person.</p>
 <div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
@@ -87,9 +87,10 @@ const hero = `<section class="mx mx-hero hp-hero2">
 
 /* ---------- 2. Compliance marks: HIPAA, BAA, ONC ---------- */
 const ONC = BU + "1796777205892-wp-onc-certhit_horizontal-logo.jpg";
+const HIPAA_LOGO = BU + "files/hipaa-compliant-logo-yXbKy6ejqB51zWqUpypYceHk3hvgWw.svg";
 const trust = `<section class="hp-comply" aria-label="Compliance">
 <div class="wrap"><ul>
-<li class="hp-mark"><span class="hp-mark-ic">${ic("shield-check")}</span><span><b>HIPAA</b><small>Compliant workflows</small></span></li>
+<li class="hp-mark hp-mark-hipaa"><span class="hp-logo-crop"><img src="${HIPAA_LOGO}" alt="HIPAA compliant" width="600" height="450" loading="lazy"></span></li>
 <li class="hp-mark"><span class="hp-mark-ic">${ic("file-text")}</span><span><b>BAA</b><small>Signed with every practice</small></span></li>
 <li class="hp-mark hp-mark-onc"><img src="${ONC}" alt="ONC Certified Health IT" width="807" height="190" loading="lazy"></li>
 </ul></div>
