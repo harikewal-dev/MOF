@@ -25,8 +25,8 @@ const keep = (re) => {
   if (!s) throw new Error(`Section not found: ${re}`);
   return s.trim();
 };
-const faq = keep(/^<section id="faq"/);
-const book = keep(/^<section id="book"/);
+const faq = keep(/^<section id="faq"/).replace("<h2>Answers for practice owners</h2>", '<h2>Answers for <span class="hl">practice owners</span></h2>');
+const book = keep(/^<section id="book"/).replace('<div class="center" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2>', '<div class="hp-head" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2>');
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (name) => `<span class="ic ic-${name}" aria-hidden="true"></span>`;
@@ -59,7 +59,7 @@ const hero = `<section class="mx mx-hero hp-hero2">
 <h1>AI runs your front office. <span class="hl">You run your practice.</span></h1>
 <p class="mx-lead">AI answers every call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team handles anything that needs a person.</p>
 <div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
-<p class="hp-foot">Free 30-minute demo. BAA signed before we start.</p>
+<p class="hp-foot">${ic("check")}<span>Free 30-minute demo. BAA signed before we start.</span></p>
 <dl class="hp-stats">
 <div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
 <div><dt>24/7</dt><dd>Phones covered</dd></div>

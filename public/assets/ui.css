@@ -1000,3 +1000,10 @@
 @media (max-width:640px){.hp-voice .hp-stage-photo{width:100%}.hp-voice .hp-console{width:auto;bottom:auto}.hp-voice .hp-stage-badge{bottom:auto;top:14px}}
 @media (max-width:640px){.hp-voice .hp-stage-photo{aspect-ratio:4/3}}
 .hp-voice .hp-stage-photo img{transform:scaleX(-1);object-position:72% 50%}
+/* v11: green as the third brand colour, for safety and done states only */
+.hp-page{--hp-green:#00A86B;--hp-green-d:#00804F;--hp-green-l:#E6F7EF}
+.hp-foot{display:flex;align-items:center;gap:8px}
+.hp-foot .ic{width:16px;height:16px;flex:none;color:var(--hp-green)}
+.hp-mark-ic{border-color:var(--hp-green);color:var(--hp-green-d);background:var(--hp-green-l)}
+.hp-page #book .hp-head{max-width:none}
+.hp-page #book .hp-head > p{text-align:left;margin-left:0}
