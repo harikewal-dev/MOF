@@ -64,7 +64,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // AI receptionist page, draft copy (/ai-voice-agent-for-healthcare-copy/): same versioned update as the homepage.
 // Only the draft copy is touched; its draft status and noindex stay as they are, the old version goes to its history.
 {
-  const AI_COPY_VERSION = 4;
+  const AI_COPY_VERSION = 5;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'ai_copy_version'")).rows[0]?.value;
   if ((stored?.v || 0) < AI_COPY_VERSION) {
     const html = fs.readFileSync(path.join(root, "content", "ai-voice-v2.html"), "utf8");
@@ -87,7 +87,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // RCM page, draft copy (/revenue-cycle-management-copy/): created as a hidden draft the first time, then the same
 // versioned update as above. The live /revenue-cycle-management/ page is never touched here.
 {
-  const RCM_COPY_VERSION = 3;
+  const RCM_COPY_VERSION = 4;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'rcm_copy_version'")).rows[0]?.value;
   if ((stored?.v || 0) < RCM_COPY_VERSION) {
     const html = fs.readFileSync(path.join(root, "content", "rcm-v2.html"), "utf8");
@@ -117,7 +117,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // Practice growth page, draft copy (/digital-marketing-solutions-copy/): created as a hidden draft the first time, then the same
 // versioned update as above. The live /digital-marketing-solutions/ page is never touched here.
 {
-  const GROWTH_COPY_VERSION = 1;
+  const GROWTH_COPY_VERSION = 2;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'growth_copy_version'")).rows[0]?.value;
   if ((stored?.v || 0) < GROWTH_COPY_VERSION) {
     const html = fs.readFileSync(path.join(root, "content", "growth-v2.html"), "utf8");

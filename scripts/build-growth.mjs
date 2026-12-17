@@ -22,6 +22,7 @@ if (book.split("<section").length !== 2) throw new Error("booking section not is
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (n) => `<span class="ic ic-${n}" aria-hidden="true"></span>`;
+const DR_CAL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2nsAaD5pKUgEy1NWtXE4SFl8Q6Z7rA6yVfoymYFplzltzFVXysHcfXohQ7HH3X-23XlsJEoMQX";
 const MAIN = { text: "877-581-8810", href: "tel:+1-877-581-8810" };
 const head = (kick, h2, lead) => `<div class="mx-head"><p class="mx-kick">${kick}</p><h2>${h2}</h2>${lead ? `<p class="mx-lead">${lead}</p>` : ""}</div>`;
 const li = (t) => `<li>${ic("check")}<span>${esc(t)}</span></li>`;
@@ -253,12 +254,12 @@ ${head("Questions", 'Frequently asked <span class="hl">questions</span>')}
 <div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div></section>`;
 
-const final = `<section class="mx mx-final"><div class="wrap">
-<h2>See what patients see <span class="hl">when they search for you</span></h2>
-<p class="mx-lead">The visibility check is free and takes about 2 minutes to start. Or call us and talk to a person.</p>
-<p><a class="mx-final-num" href="${MAIN.href}">${MAIN.text}</a></p>
-<div class="mx-row mx-center"><a class="mx-btn mx-big mx-white" href="#book">Get my free visibility check</a><a class="mx-btn mx-big mx-ghostw" href="#pricing">See pricing</a></div>
-</div></section>`;
+const final = `<section class="hp-final">
+<div class="wrap"><div class="hp-final-band">
+<div><h2>See what patients see when they search for you.</h2><p>The visibility check is free and takes about 2 minutes to start. We walk you through what we find and how to fix it.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Get my free visibility check</a><a class="hp-final-call" href="${MAIN.href}">${ic("phone")}<span>Or call ${MAIN.text}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
+</div></div>
+</section>`;
 
 const html = `<div class="hp-page hp-ai hp-rcm hp-growth">\n${[hero, subnav, why, how, get, example, demo, reach, calc, compare, pricing, promise, faq, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "growth-v2.html"), html);

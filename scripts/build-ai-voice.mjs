@@ -243,13 +243,13 @@ const faq = `<section class="mx mx-sec" id="faq-ai"><div class="wrap mx-faq-wrap
 <div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div></section>`;
 
-const final = `<section class="mx mx-final"><div class="wrap">
-<h2>Hear it <span class="hl">for yourself</span></h2>
-<p class="mx-lead">Call the AI receptionist right now. Ask a question, or book a pretend visit.</p>
-<p><a class="mx-final-num" href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></p>
-<div class="mx-row mx-center"><a class="mx-btn mx-big mx-white" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-ghostw" href="#pricing">Compare plans</a></div>
-<p class="mx-legal">The AI receptionist does not provide medical advice, triage or diagnosis. In an emergency, callers are told to hang up and dial 911. A Business Associate Agreement (BAA) comes with every service agreement. Questions? Call us at <a href="${MAIN.href}">${MAIN.text}</a>.</p>
-</div></section>`;
+const final = `<section class="hp-final">
+<div class="wrap"><div class="hp-final-band">
+<div><h2>Hear it for yourself.</h2><p>Call the AI receptionist right now. Ask a question, or book a pretend visit. Then start your 30-day free trial.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Start my 30-day free trial</a><a class="hp-final-call" href="${DEMO.href}" data-track="demo_line">${ic("mic")}<span>Or test our AI: ${DEMO.text}</span></a><a class="hp-final-call" href="${MAIN.href}">${ic("phone")}<span>Or call our team at ${MAIN.text}</span></a></div>
+</div>
+<p class="hp-final-legal">The AI receptionist does not provide medical advice, triage or diagnosis. In an emergency, callers are told to hang up and dial 911. A Business Associate Agreement (BAA) comes with every service agreement.</p></div>
+</section>`;
 
 const html = `<div class="hp-page hp-ai">\n${[hero, subnav, why, how, features, setup, calm, roi, pricing, journey, book, faq, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "ai-voice-v2.html"), html);

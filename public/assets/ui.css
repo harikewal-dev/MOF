@@ -1464,3 +1464,4 @@
 @media (max-width:800px){.gw-addons,.hp-growth .gw-plans{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.hp-growth .gw-get{grid-template-columns:minmax(0,1fr)}.gw-site{padding:24px 20px}.gw-site b{font-size:22px}.gw-phone{padding:16px;border-width:8px}.gw-miles{display:flex}.gw-miles button{flex:1;padding:11px 8px}.gw-prac{flex-wrap:wrap}.gw-rate{text-align:left;width:100%}}
 @media (prefers-reduced-motion:reduce){.gw-pane.is-on{animation:none}.gw-ring{transition:none}}
+.hp-final-legal{max-width:860px;margin:18px auto 0;text-align:center;color:var(--hp-mute);font-size:14px;line-height:1.6}

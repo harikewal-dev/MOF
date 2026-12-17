@@ -244,12 +244,12 @@ ${head("Questions", 'Frequently asked <span class="hl">questions</span>')}
 <div class="mx-faq">${FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 </div></section>`;
 
-const final = `<section class="mx mx-final"><div class="wrap">
-<h2>Find out where <span class="hl">your money is stuck</span></h2>
-<p class="mx-lead">The analysis is free and takes about 5 minutes to start. Or call us and talk to a person.</p>
-<p><a class="mx-final-num" href="${MAIN.href}">${MAIN.text}</a></p>
-<div class="mx-row mx-center"><a class="mx-btn mx-big mx-white" href="#book">Get my free billing analysis</a><a class="mx-btn mx-big mx-ghostw" href="#pricing">Compare packages</a></div>
-</div></section>`;
+const final = `<section class="hp-final">
+<div class="wrap"><div class="hp-final-band">
+<div><h2>Find out where your money is stuck.</h2><p>The billing analysis is free, with no obligation. You get a written report within 5 business days and a call to walk you through it.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Get my free billing analysis</a><a class="hp-final-call" href="${MAIN.href}">${ic("phone")}<span>Or call ${MAIN.text}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
+</div></div>
+</section>`;
 
 const html = `<div class="hp-page hp-ai hp-rcm">\n${[hero, subnav, leaks, work, analysis, calc, pricing, ROLES, stories, security, faq, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "rcm-v2.html"), html);
