@@ -997,6 +997,9 @@
 #mof-embed#mof-embed .hp-page.hp-ai #book .success h3{font-weight:600}
 #mof-embed#mof-embed .hp-page.hp-ai #book .form-title{font:800 26px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
 
+/* ===== Virtual assistant page (.hp-va), built on the RCM and growth page styles ===== */
+@media (min-width:1101px){#mof-embed#mof-embed .hp-page.hp-ai .rf-hero h1{max-width:none}}
+
 #mof-embed#mof-embed{margin:0;padding:0;min-height:0}
 </style>
 <div id="mof-embed">
@@ -1780,6 +1783,34 @@ if (!window.__mofEmbedLoaded) { window.__mofEmbedLoaded = true;
     (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
   }
 
+  /* Virtual assistant cost calculator: [data-vacalc] */
+  function initVaCalc() {
+    $$("[data-vacalc]").forEach(function (box) {
+      var A = function (k) { return +box.getAttribute("data-" + k); };
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      var month = function (rate, h) { return rate * h * 52 / 12; };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var full = v.hours >= 40, rate = full ? A("full") : A("part");
+        var mof = month(rate, v.hours), inhouse = month(v.wage * (1 + v.extra / 100), v.hours), hr = month(A("hr"), v.hours), pv = month(A("pv"), v.hours);
+        var save = (inhouse - mof) * 12, max = Math.max(mof, inhouse, hr, pv, 1);
+        tween(out("mof"), mof, usd); tween(out("inhouse"), inhouse, usd); tween(out("save"), save, function (n) { return n < 0 ? "-" + usd(-n) : usd(n); });
+        out("mof2").textContent = usd(mof); out("inhouse2").textContent = usd(inhouse); out("hr").textContent = usd(hr); out("pv").textContent = usd(pv);
+        [["mof", mof], ["inhouse", inhouse], ["hr", hr], ["pv", pv]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = (b[1] / max * 100) + "%"; });
+        out("rate").textContent = "Rate used: $" + rate + " an hour (" + (full ? "full time" : "part time") + "). Monthly cost is the hourly rate × hours × 52 weeks ÷ 12. Estimates only.";
+        out("math").innerHTML = [["Hours each week", v.hours], ["Our rate", "$" + rate + " an hour (" + (full ? "full time, 40+ hours" : "part time, under 40 hours") + ")"], ["Your assistant per month", "$" + rate + " × " + v.hours + " × 52 ÷ 12 = " + usd(mof)], ["In-house wage with taxes and benefits", "$" + v.wage.toFixed(2) + " + " + v.extra + "% = $" + (v.wage * (1 + v.extra / 100)).toFixed(2) + " an hour"], ["Hiring in-house per month", usd(inhouse)], ["You save per year", "(" + usd(inhouse) + " − " + usd(mof) + ") × 12 = " + usd(save)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
   /* Practice growth page: booking demo [data-bookdemo], 60-mile reach [data-reach], value calculator [data-growcalc] */
   function initGrowth() {
     $$("[data-bookdemo]").forEach(function (box) {
@@ -1899,7 +1930,7 @@ if (!window.__mofEmbedLoaded) { window.__mofEmbedLoaded = true;
 
   function start() {
     initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initLiveCall(); initSpy();
+    initFinder(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initLiveCall(); initSpy();
     initDemoForms();
     
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }

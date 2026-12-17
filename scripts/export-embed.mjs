@@ -30,6 +30,7 @@ const PAGES = [
   { file: "ai-receptionist", path: process.env.EMBED_AI_PATH || "/ai-voice-agent-for-healthcare-copy/", title: "AI receptionist" },
   { file: "revenue-cycle-management", path: process.env.EMBED_RCM_PATH || "/revenue-cycle-management-copy/", title: "Revenue cycle management" },
   { file: "practice-growth", path: process.env.EMBED_GROWTH_PATH || "/digital-marketing-solutions-copy/", title: "Practice growth" },
+  { file: "virtual-assistant", path: process.env.EMBED_VA_PATH || "/virtual-staffing-solutions-copy/", title: "Virtual assistant" },
 ];
 
 const assets = path.join(root, "public", "assets");

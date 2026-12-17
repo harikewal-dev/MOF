@@ -144,6 +144,36 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// Virtual assistant page, draft copy (/virtual-staffing-solutions-copy/): created as a hidden draft the first time, then the same
+// versioned update as above. The live /virtual-staffing-solutions/ page is never touched here.
+{
+  const VA_COPY_VERSION = 1;
+  const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'va_copy_version'")).rows[0]?.value;
+  if ((stored?.v || 0) < VA_COPY_VERSION) {
+    const html = fs.readFileSync(path.join(root, "content", "va-v2.html"), "utf8");
+    const row = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = 'virtual-staffing-solutions-copy'")).rows[0];
+    if (!row) {
+      const live = (await db.query("SELECT meta_title, meta_description FROM pages WHERE site_id = 1 AND slug = 'virtual-staffing-solutions'")).rows[0] || {};
+      await db.query(
+        "INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source, noindex) VALUES ('virtual-staffing-solutions-copy', 'Virtual Assistants (working copy)', $1, $2, $3, 'draft', 'manual', true)",
+        [live.meta_title || "Virtual Medical Assistants for Your Front Office | Medical Office Force", live.meta_description || "", html]
+      );
+      console.log("[seed] Virtual assistant working copy created as a hidden draft.");
+    } else if (row.html !== html) {
+      await db.query(
+        "INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [row.id, row.title, row.meta_title, row.meta_description, row.html, `Virtual assistant copy before design version ${VA_COPY_VERSION}`]
+      );
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]);
+      console.log(`[seed] Virtual assistant working copy updated to design version ${VA_COPY_VERSION}.`);
+    }
+    await db.query(
+      "INSERT INTO settings (key, value) VALUES ('va_copy_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
+      [JSON.stringify({ v: VA_COPY_VERSION, at: new Date().toISOString() })]
+    );
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
