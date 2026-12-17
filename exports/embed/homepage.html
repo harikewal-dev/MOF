@@ -594,6 +594,11 @@
 #mof-embed#mof-embed .hp-hero2 .hl{display:block;color:var(--hp-blue)}
 #mof-embed#mof-embed .hp-hero2 .mx-lead{max-width:54ch}
 #mof-embed#mof-embed .hp-foot{margin:12px 0 0;color:var(--hp-mute);font-size:15px}
+#mof-embed#mof-embed .hp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 0;padding:20px 0 0;border-top:1px solid var(--hp-line);max-width:600px}
+#mof-embed#mof-embed .hp-stats > div{padding:0 16px;border-left:1px solid var(--hp-line)}
+#mof-embed#mof-embed .hp-stats > div:first-child{padding-left:0;border-left:0}
+#mof-embed#mof-embed .hp-stats dt{font:700 26px/1.1 Outfit,sans-serif;color:var(--hp-blue);letter-spacing:-.008em}
+#mof-embed#mof-embed .hp-stats dd{margin:4px 0 0;color:var(--hp-mute);font-size:14px;line-height:1.3}
 /* trust pills */
 /* client logos */
 #mof-embed#mof-embed .hp-page > .hp-logos{padding:28px 0}
@@ -644,7 +649,7 @@
 /* responsive */
 @media (max-width:1200px){#mof-embed#mof-embed .hp-proof .tm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){#mof-embed#mof-embed .hp-page > section,#mof-embed#mof-embed .hp-page > .hp-proof > section{padding:56px 0}}
-@media (max-width:640px){#mof-embed#mof-embed .hp-page > .hp-hero2{padding:24px 0 40px}#mof-embed#mof-embed .hp-proof .tm-grid{grid-template-columns:none}#mof-embed#mof-embed .rv-card{width:280px}#mof-embed#mof-embed .hp-page h2{font-size:30px}#mof-embed#mof-embed .hp-wordmark{font-size:19px}}
+@media (max-width:640px){#mof-embed#mof-embed .hp-page > .hp-hero2{padding:24px 0 40px}#mof-embed#mof-embed .hp-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0}#mof-embed#mof-embed .hp-stats > div:nth-child(3){padding-left:0;border-left:0}#mof-embed#mof-embed .hp-proof .tm-grid{grid-template-columns:none}#mof-embed#mof-embed .rv-card{width:280px}#mof-embed#mof-embed .hp-page h2{font-size:30px}#mof-embed#mof-embed .hp-wordmark{font-size:19px}}
 /* v7 fit-to-screen fixes */
 #mof-embed#mof-embed .hp-hero2 .mx-hero-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:40px}
 #mof-embed#mof-embed .hp-hero2 h1{font-size:clamp(38px,3.7vw,54px);max-width:17ch;margin-bottom:16px}
@@ -800,9 +805,6 @@
 /* pricing */
 
 /* ===== Homepage sections added from the reference home page ===== */
-#mof-embed#mof-embed .hp-page .hp-foot3{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;padding:0}
-#mof-embed#mof-embed .hp-page .hp-foot3 li{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--hp-navy)}
-#mof-embed#mof-embed .hp-page .hp-foot3 .ic{width:18px;height:18px;color:var(--hp-green)}
 #mof-embed#mof-embed .hp-ways-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#EAF0FF;color:var(--hp-blue)}
 #mof-embed#mof-embed .hp-ways-ic .ic{width:22px;height:22px}
 /* five ways */
@@ -915,7 +917,13 @@
 <h1>Less paperwork. <span class="hl">More time for your patients.</span></h1>
 <p class="mx-lead">Independent practices are being squeezed by denied claims, missed calls, short staff and rising costs. We take those jobs off your plate, so you can get back to practicing medicine.</p>
 <div class="mx-row"><a class="mx-btn mx-big" href="#finder">Find my solution</a><a class="mx-btn mx-big mx-out" href="tel:+1-706-813-3552" data-track="demo_line"><span class="ic ic-phone" aria-hidden="true"></span><span>Test our AI: 706-813-3552</span></a></div>
-<ul class="hp-foot hp-foot3"><li><span class="ic ic-check" aria-hidden="true"></span><span>We sign a HIPAA BAA</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>30 days' notice, no traps</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>Built for independent practices</span></li></ul>
+<p class="hp-foot"><span class="ic ic-check" aria-hidden="true"></span><span>Free 30-minute demo. BAA signed before we start.</span></p>
+<dl class="hp-stats">
+<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
+<div><dt>24/7</dt><dd>Phones covered</dd></div>
+<div><dt>30 days</dt><dd>Claims paid within</dd></div>
+<div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
+</dl>
 </div>
 <nav class="hp-ways-panel" aria-label="Five ways we help">
 <h2>Five ways we help</h2>

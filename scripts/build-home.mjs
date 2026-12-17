@@ -324,7 +324,13 @@ const hero = `<section class="mx mx-hero hp-hero2">
 <h1>Less paperwork. <span class="hl">More time for your patients.</span></h1>
 <p class="mx-lead">Independent practices are being squeezed by denied claims, missed calls, short staff and rising costs. We take those jobs off your plate, so you can get back to practicing medicine.</p>
 <div class="mx-row"><a class="mx-btn mx-big" href="#finder">Find my solution</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
-<ul class="hp-foot hp-foot3"><li>${ic("check")}<span>We sign a HIPAA BAA</span></li><li>${ic("check")}<span>30 days' notice, no traps</span></li><li>${ic("check")}<span>Built for independent practices</span></li></ul>
+<p class="hp-foot">${ic("check")}<span>Free 30-minute demo. BAA signed before we start.</span></p>
+<dl class="hp-stats">
+<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
+<div><dt>24/7</dt><dd>Phones covered</dd></div>
+<div><dt>30 days</dt><dd>Claims paid within</dd></div>
+<div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
+</dl>
 </div>
 <nav class="hp-ways-panel" aria-label="Five ways we help">
 <h2>Five ways we help</h2>
