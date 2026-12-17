@@ -1786,3 +1786,19 @@
 @media (max-width:860px){.pr-tiers{grid-template-columns:minmax(0,1fr)}.pr-svc-head{flex-wrap:wrap}.pr-svc{padding:20px}}
 /* Elements hidden with the hidden attribute stay hidden, whatever display a component style gives them */
 .hp-page [hidden]{display:none!important}
+
+/* ===== Homepage hero: "Five ways we help" panel on the right, as on the reference home page ===== */
+.hp-ways-panel{align-self:center;padding:18px 12px;border-radius:24px;background:#fff;border:1px solid var(--hp-line);box-shadow:0 30px 60px rgba(5,11,46,.10)}
+.hp-page .hp-ways-panel h2{margin:4px 8px 12px;font-size:24px;line-height:1.2;font-weight:700;color:var(--hp-navy)}
+.hp-ways-panel a{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;gap:14px;align-items:center;padding:12px 10px;border-radius:16px;border:2px solid transparent;text-decoration:none;color:var(--hp-navy);transition:background .2s,border-color .2s}
+.hp-ways-panel a + a{margin-top:2px}
+.hp-ways-panel a:hover,.hp-ways-panel a:focus-visible{background:#F3FBF7;border-color:#BFE8D3}
+.hp-ways-panel .hp-ways-ic{width:48px;height:48px;border-radius:14px}
+.hp-ways-panel a:last-child .hp-ways-ic{background:#E6F7EF;color:var(--hp-green-d)}
+.hp-ways-txt b{display:block;font-size:19px;line-height:1.25;font-weight:700;color:var(--hp-navy)}
+.hp-ways-txt span{display:block;margin-top:2px;font-size:16px;line-height:1.35;color:var(--hp-mute)}
+.hp-ways-go{display:grid;place-items:center;color:var(--hp-green)}
+.hp-ways-go .ic{width:20px;height:20px;transition:transform .2s}
+.hp-ways-panel a:hover .hp-ways-go .ic{transform:translateX(3px)}
+@media (max-width:1100px){.hp-ways-panel{margin-top:8px}}
+@media (max-width:640px){.hp-ways-panel{padding:12px 6px}.hp-ways-panel a{grid-template-columns:42px minmax(0,1fr) 20px;gap:10px;padding:10px 6px}.hp-ways-panel .hp-ways-ic{width:42px;height:42px}.hp-ways-txt b{font-size:17.5px}.hp-ways-txt span{font-size:15px}}

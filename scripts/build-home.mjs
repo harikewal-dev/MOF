@@ -52,32 +52,7 @@ const claims = [
 /* ---------- 1. Hero: AI-first headline, stats row, people and a live example call ---------- */
 const BU = "https://kgefclptnan8whlc.public.blob.vercel-storage.com/uploads/";
 const CALLER = BU + "1796797369368--elderly-person-calling-doctor-videoconference-attend-consultation-using-mobile-phone-telemedicine-telehea-1024x576.webp";
-const hero = `<section class="mx mx-hero hp-hero2">
-<div class="wrap mx-hero-grid">
-<div class="mx-hero-text">
-<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>Welcome to Medical Office Force</span></p>
-<h1>Less paperwork. <span class="hl">More time for your patients.</span></h1>
-<p class="mx-lead">Independent practices are being squeezed by denied claims, missed calls, short staff and rising costs. We take those jobs off your plate, so you can get back to practicing medicine.</p>
-<div class="mx-row"><a class="mx-btn mx-big" href="#finder">Find my solution</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
-<ul class="hp-foot hp-foot3"><li>${ic("check")}<span>We sign a HIPAA BAA</span></li><li>${ic("check")}<span>30 days' notice, no traps</span></li><li>${ic("check")}<span>Built for independent practices</span></li></ul>
-</div>
-<div class="hp-stage hp-voice" aria-label="A patient calling the practice, answered by Daisy, our AI receptionist">
-<figure class="hp-stage-photo"><img src="${CALLER}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high">
-<span class="hp-stage-badge"><span class="hc-ring" aria-hidden="true"></span><span>Incoming call, 6:42 PM</span></span></figure>
-<div class="hp-console" role="img" aria-label="Daisy, the AI receptionist, on a live call: she books Thursday at 10 AM, verifies insurance and texts a confirmation">
-<div class="hc-top"><span class="hc-orb" aria-hidden="true">${ic("sparkles")}</span><div class="hc-who"><b>Daisy</b><small>AI receptionist, on a live call</small></div><span class="hc-timer"><span class="hc-rec" aria-hidden="true"></span>01:24</span></div>
-<div class="hc-wave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--d:${(i % 7) * 0.11}s;--h:${[38, 64, 90, 52, 76, 44, 100][i % 7]}%"></i>`).join("")}</div>
-<p class="hc-line hc-caller"><small>Caller</small>Can I see the doctor this week? It's my back.</p>
-<p class="hc-line hc-ai"><small>Daisy</small>Thursday at 10:00 AM is open, and I've checked your insurance. You're covered.</p>
-<ul class="hc-actions">
-<li>${ic("shield-check")}<span>Insurance verified</span></li>
-<li>${ic("calendar")}<span>Visit booked, Thu 10:00 AM</span></li>
-<li>${ic("message")}<span>Confirmation texted</span></li>
-</ul>
-</div>
-</div>
-</div>
-</section>`;
+
 
 /* ---------- 2. Compliance marks: HIPAA, BAA, ONC ---------- */
 const ONC = BU + "1796777205892-wp-onc-certhit_horizontal-logo.jpg";
@@ -342,6 +317,22 @@ const SOL = {
 };
 const SOL_ORDER = ["billing", "receptionist", "growth", "assistant", "management"];
 
+const hero = `<section class="mx mx-hero hp-hero2">
+<div class="wrap mx-hero-grid">
+<div class="mx-hero-text">
+<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>Welcome to Medical Office Force</span></p>
+<h1>Less paperwork. <span class="hl">More time for your patients.</span></h1>
+<p class="mx-lead">Independent practices are being squeezed by denied claims, missed calls, short staff and rising costs. We take those jobs off your plate, so you can get back to practicing medicine.</p>
+<div class="mx-row"><a class="mx-btn mx-big" href="#finder">Find my solution</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
+<ul class="hp-foot hp-foot3"><li>${ic("check")}<span>We sign a HIPAA BAA</span></li><li>${ic("check")}<span>30 days' notice, no traps</span></li><li>${ic("check")}<span>Built for independent practices</span></li></ul>
+</div>
+<nav class="hp-ways-panel" aria-label="Five ways we help">
+<h2>Five ways we help</h2>
+${SOL_ORDER.map((k) => `<a href="${SOL[k].url}"><span class="hp-ways-ic">${ic(SOL[k].icon)}</span><span class="hp-ways-txt"><b>${esc(SOL[k].way[0])}</b><span>${esc(SOL[k].way[1])}</span></span><span class="hp-ways-go">${ic("arrow-right")}</span></a>`).join("\n")}
+</nav>
+</div>
+</section>`;
+
 /* Five ways we help: one tap to the right service page */
 const ways = `<section class="hp-ways" aria-labelledby="ways-title">
 <div class="wrap">
@@ -429,7 +420,7 @@ const final = `<section class="hp-final" id="contact">
 </div>
 </section>`;
 
-const html = `<div class="hp-page">\n${[hero, ways, trust, logos, proofBlock, finder2, solutions, specs, reviews, tryLine, why, how3, safe, faq2, book, final].join("\n")}\n</div>`;
+const html = `<div class="hp-page">\n${[hero, trust, logos, proofBlock, finder2, solutions, specs, reviews, tryLine, why, how3, safe, faq2, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "home-v2.html"), html);
 home.html = html;
 home.title = "Medical Office Force | Billing, AI Receptionist & Practice Services";
