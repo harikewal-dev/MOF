@@ -559,6 +559,66 @@
     (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
   }
 
+  /* Practice growth page: booking demo [data-bookdemo], 60-mile reach [data-reach], value calculator [data-growcalc] */
+  function initGrowth() {
+    $$("[data-bookdemo]").forEach(function (box) {
+      var times = (box.getAttribute("data-times") || "").split("|"), pick = {};
+      var go = function (n) {
+        $$("[data-bd]", box).forEach(function (p) { p.classList.toggle("is-on", p.getAttribute("data-bd") === String(n)); });
+        $("[data-bd-n]", box).textContent = Math.min(n, 3);
+        var f = $('[data-bd="' + n + '"] button', box); if (f && n > 1) f.focus({ preventScroll: true });
+      };
+      var days = [], d = new Date(); d.setDate(d.getDate() + 1);
+      while (days.length < 5) { if (d.getDay() % 6) days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+      var dayBox = $("[data-bd-days]", box), timeBox = $("[data-bd-times]", box);
+      dayBox.innerHTML = days.map(function (x, i) { return '<button type="button" data-day="' + i + '" aria-pressed="' + (i === 0) + '"><small>' + x.toLocaleDateString("en-US", { weekday: "short" }) + "</small>" + x.getDate() + "</button>"; }).join("");
+      timeBox.innerHTML = times.map(function (t) { return '<button type="button" data-time="' + t + '">' + t + "</button>"; }).join("");
+      pick.day = 0;
+      $$("[data-reason]", box).forEach(function (b) { b.addEventListener("click", function () { pick.reason = b.getAttribute("data-reason"); go(2); }); });
+      $$("[data-day]", box).forEach(function (b) { b.addEventListener("click", function () { pick.day = +b.getAttribute("data-day"); $$("[data-day]", box).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); });
+      $$("[data-time]", box).forEach(function (b) { b.addEventListener("click", function () {
+        $("[data-bd-reason]", box).textContent = pick.reason;
+        $("[data-bd-when]", box).textContent = days[pick.day].toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + ", " + b.getAttribute("data-time");
+        go(3);
+      }); });
+      $("[data-bd-send]", box).addEventListener("click", function () { go(4); });
+      $$("[data-bd-back]", box).forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-bd-back")); }); });
+    });
+    $$("[data-reach]").forEach(function (box) {
+      var set = function (m) {
+        box.setAttribute("data-reach", m);
+        $$("[data-mi]", box).forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-mi") === m)); });
+        $$("[data-ring]", box).forEach(function (e) { e.classList.toggle("is-on", +e.getAttribute("data-ring") <= m); });
+      };
+      $$("[data-mi]", box).forEach(function (b) { b.addEventListener("click", function () { set(+b.getAttribute("data-mi")); }); });
+      set(+box.getAttribute("data-reach") || 60);
+    });
+    $$("[data-growcalc]").forEach(function (box) {
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var usd2 = function (n) { return "$" + n.toFixed(2); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var price = +$('input[name="gc-plan"]:checked', box).value, plan = price === 800 ? "Premium" : "Growth";
+        var perPatient = v.visits * v.pay, rev = v["new"] * 12 * perPatient, cost = price * 12, need = Math.max(1, Math.ceil(price / perPatient));
+        tween(out("rev"), rev, usd); tween(out("cost"), cost, usd); tween(out("roi"), cost ? rev / cost : 0, usd2);
+        out("rev2").textContent = usd(rev); out("cost2").textContent = usd(cost);
+        var max = Math.max(rev, cost, 1);
+        $('[data-bar="rev"]', box).style.width = (rev / max * 100) + "%"; $('[data-bar="cost"]', box).style.width = (cost / max * 100) + "%";
+        out("pays").textContent = "About " + need + " new patient" + (need === 1 ? "" : "s") + " a month pays for the " + plan + " plan.";
+        out("math").innerHTML = [["Extra new patients a month", v["new"]], ["Times 12 months", v["new"] * 12 + " patients a year"], ["Visits per patient a year", v.visits], ["Payment per visit", usd(v.pay)], ["Revenue per new patient a year", usd(perPatient)], ["New-patient revenue a year", usd(rev)], [plan + " plan, " + usd(price) + " times 12", usd(cost)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      $$('input[name="gc-plan"]', box).forEach(function (r) { r.addEventListener("change", calc); });
+      calc();
+    });
+  }
+
   /* RCM calculator: [data-rcmcalc] — money stuck in denials and old claims, and each package's monthly fee */
   function initRcmCalc() {
     $$("[data-rcmcalc]").forEach(function (box) {
@@ -618,7 +678,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs(); initRoi(); initRcmCalc(); initLiveCall(); initSpy();
+    initFinder(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initLiveCall(); initSpy();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }

@@ -87,7 +87,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // RCM page, draft copy (/revenue-cycle-management-copy/): created as a hidden draft the first time, then the same
 // versioned update as above. The live /revenue-cycle-management/ page is never touched here.
 {
-  const RCM_COPY_VERSION = 2;
+  const RCM_COPY_VERSION = 3;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'rcm_copy_version'")).rows[0]?.value;
   if ((stored?.v || 0) < RCM_COPY_VERSION) {
     const html = fs.readFileSync(path.join(root, "content", "rcm-v2.html"), "utf8");
@@ -110,6 +110,36 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
     await db.query(
       "INSERT INTO settings (key, value) VALUES ('rcm_copy_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
       [JSON.stringify({ v: RCM_COPY_VERSION, at: new Date().toISOString() })]
+    );
+  }
+}
+
+// Practice growth page, draft copy (/digital-marketing-solutions-copy/): created as a hidden draft the first time, then the same
+// versioned update as above. The live /digital-marketing-solutions/ page is never touched here.
+{
+  const GROWTH_COPY_VERSION = 1;
+  const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'growth_copy_version'")).rows[0]?.value;
+  if ((stored?.v || 0) < GROWTH_COPY_VERSION) {
+    const html = fs.readFileSync(path.join(root, "content", "growth-v2.html"), "utf8");
+    const row = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = 'digital-marketing-solutions-copy'")).rows[0];
+    if (!row) {
+      const live = (await db.query("SELECT meta_title, meta_description FROM pages WHERE site_id = 1 AND slug = 'digital-marketing-solutions'")).rows[0] || {};
+      await db.query(
+        "INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source, noindex) VALUES ('digital-marketing-solutions-copy', 'Practice Growth (working copy)', $1, $2, $3, 'draft', 'manual', true)",
+        [live.meta_title || "Practice Website, Online Booking & Google Reviews | Medical Office Force", live.meta_description || "", html]
+      );
+      console.log("[seed] Practice growth working copy created as a hidden draft.");
+    } else if (row.html !== html) {
+      await db.query(
+        "INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [row.id, row.title, row.meta_title, row.meta_description, row.html, `Practice growth copy before design version ${GROWTH_COPY_VERSION}`]
+      );
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]);
+      console.log(`[seed] Practice growth working copy updated to design version ${GROWTH_COPY_VERSION}.`);
+    }
+    await db.query(
+      "INSERT INTO settings (key, value) VALUES ('growth_copy_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
+      [JSON.stringify({ v: GROWTH_COPY_VERSION, at: new Date().toISOString() })]
     );
   }
 }

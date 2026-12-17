@@ -18,6 +18,7 @@ book = swap(book, '<option value="velocity">Velocity AI, 5.0% of collections</op
 book = swap(book, '<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', '<option value="comprehensive">Comprehensive, 6% of collections</option>');
 book = swap(book, "<h3>What you'll get in 30 minutes</h3><ul class=\"checklist\"><li>A short review of your practice: billing, phones, staffing and patient programs</li><li>Live demos of the services you picked (AI receptionist, ARIA billing, care management)</li><li>Clear pricing for each service</li><li>A start-up plan with dates, so nothing falls through the cracks</li><li>Answers from a physician-led team, not a script</li></ul>",
   "<h3>What your free analysis includes</h3><ul class=\"checklist\"><li>Your denial rate and the top reasons claims are denied</li><li>Unpaid claims by age, and how much is still collectible</li><li>How fast each payer pays you</li><li>Underpayments and front-desk errors to fix first</li><li>A call with a billing specialist to walk you through it</li></ul>");
+book = swap(book, '<label for="h-plan">Billing plan you\'re curious about (revenue cycle only)</label>', '<label for="h-plan">Billing package you\'re curious about</label>');
 if (book.split("<section").length !== 2) throw new Error("booking section not isolated");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
