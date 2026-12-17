@@ -559,6 +559,113 @@
     (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
   }
 
+  /* Homepage problem finder [data-finder2], as on the reference home page: tap problems, see the best-fit service.
+     Problems in 3 or more areas recommend full practice management. Nothing is sent anywhere. */
+  function initFinder2() {
+    $$("[data-finder2]").forEach(function (box) {
+      var chips = $$("[data-sol]", box), picks = $("[data-f2-picks]", box), order = ["management", "billing", "receptionist", "assistant", "growth"];
+      function render() {
+        var score = {};
+        chips.forEach(function (c) { if (c.getAttribute("aria-pressed") === "true") score[c.getAttribute("data-sol")] = (score[c.getAttribute("data-sol")] || 0) + 1; });
+        var areas = Object.keys(score);
+        if (areas.length >= 3) score.management = (score.management || 0) + 10;
+        var ranked = Object.keys(score).sort(function (a, b) { return (score[b] - score[a]) || (order.indexOf(a) - order.indexOf(b)); });
+        $$("[data-pick]", picks).forEach(function (p) { p.hidden = true; p.classList.remove("is-top"); $(".hp-f2-tag", p).hidden = true; });
+        ranked.forEach(function (k, i) {
+          var p = $('[data-pick="' + k + '"]', picks); if (!p) return;
+          picks.appendChild(p); p.hidden = false;
+          if (i === 0) { p.classList.add("is-top"); $(".hp-f2-tag", p).hidden = false; }
+        });
+        var any = ranked.length > 0;
+        $("[data-f2-empty]", box).hidden = any; $("[data-f2-clear]", box).hidden = !any; $("[data-f2-multi]", box).hidden = areas.length < 3;
+        $("[data-f2-title]", box).textContent = ranked.length > 1 ? "Your best fits, best first" : "Your best fit";
+      }
+      chips.forEach(function (c) {
+        c.addEventListener("click", function () {
+          c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); render();
+          track("finder_problem", { finder_problem: c.getAttribute("data-sol") });
+        });
+      });
+      $("[data-f2-clear]", box).addEventListener("click", function () { chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); }); render(); chips[0].focus(); });
+      render();
+    });
+  }
+
+  /* Practice management page: 90-day plan [data-plan90], no-show demo [data-noshow], fee calculator [data-pmcalc] */
+  function initPm() {
+    $$("[data-plan90]").forEach(function (box) {
+      var tabs = $$("[data-ph]", box);
+      function show(id, focus) {
+        tabs.forEach(function (t) { var on = t.getAttribute("data-ph") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+        $$("[data-ph-panel]", box).forEach(function (p) { p.hidden = p.getAttribute("data-ph-panel") !== id; });
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { show(t.getAttribute("data-ph"), false); });
+        t.addEventListener("keydown", function (e) {
+          var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+          if (!d) return; e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].getAttribute("data-ph"), true);
+        });
+      });
+    });
+    $$("[data-noshow]").forEach(function (box) {
+      var rows = $$("[data-appt]", box), timers = [], run = $("[data-ns-run]", box);
+      var count = function (k, n) { $('[data-ns="' + k + '"]', box).textContent = n; };
+      function reset() {
+        timers.forEach(clearTimeout); timers = [];
+        rows.forEach(function (r) { r.className = ""; $("em", r).textContent = "Not confirmed yet"; var f = $(".pm-ns-fill", r); if (f) f.remove(); });
+        count("ok", 0); count("move", 0); count("fill", 0); run.disabled = false;
+      }
+      run.addEventListener("click", function () {
+        reset(); run.disabled = true;
+        var ok = 0, mv = 0, fl = 0, gap = reduceMotion ? 0 : 650;
+        rows.forEach(function (r, i) {
+          timers.push(setTimeout(function () {
+            r.className = "is-calling"; $("em", r).textContent = "Calling…";
+            timers.push(setTimeout(function () {
+              if (r.getAttribute("data-r") === "ok") { r.className = "is-ok"; $("em", r).textContent = "Confirmed"; count("ok", ++ok); }
+              else {
+                r.className = "is-move"; $("em", r).textContent = "Moved to " + r.getAttribute("data-to"); count("move", ++mv);
+                var fill = r.getAttribute("data-fill");
+                if (fill) timers.push(setTimeout(function () {
+                  var d = document.createElement("span"); d.className = "pm-ns-fill"; d.textContent = "Slot filled: " + fill; r.appendChild(d); count("fill", ++fl);
+                }, gap));
+              }
+              if (i === rows.length - 1) timers.push(setTimeout(function () { run.disabled = false; }, gap * 2));
+            }, gap));
+          }, i * gap * 1.6));
+        });
+      });
+      $("[data-ns-reset]", box).addEventListener("click", reset);
+    });
+    $$("[data-pmcalc]").forEach(function (box) {
+      var A0 = +box.getAttribute("data-min"), pct = +box.getAttribute("data-pct"), share = +box.getAttribute("data-share");
+      var ecwC = box.getAttribute("data-ecw").split(",").map(Number), amdC = box.getAttribute("data-amd").split(",").map(Number);
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      var why = { A: "The monthly minimum is the highest of the three.", B: pct + "% of your collections is the highest of the three.", C: share + "% of your increase is the highest of the three." };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var now = v.last * (1 + v.grow / 100), inc = Math.max(0, now - v.last);
+        var A = A0, B = now * pct / 100, C = inc * share / 100, fee = Math.max(A, B, C);
+        var which = fee === C && C > Math.max(A, B) ? "C" : fee === B && B > A ? "B" : "A";
+        var ecw = v.prov * ecwC[0] + now * ecwC[1] / 100, amd = v.prov * amdC[0] + now * amdC[1] / 100, top = Math.max(fee, ecw, amd, 1);
+        out("A").textContent = usd(A); out("B").textContent = usd(B); out("C").textContent = usd(C);
+        $$("[data-fp]", box).forEach(function (d) { d.classList.toggle("is-best", d.getAttribute("data-fp") === which); });
+        tween(out("fee"), fee, usd); out("why").textContent = why[which];
+        [["fee", fee, "v1"], ["ecw", ecw, "v2"], ["amd", amd, "v3"]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = (b[1] / top * 100) + "%"; out(b[2]).textContent = usd(b[1]); });
+        out("note").innerHTML = "With " + usd(now) + " a month in collections, you keep <b>" + usd(now - fee) + "</b> a month after our fee. The software prices above do not include an AI receptionist, website, Google profile or old AR clean-up.";
+        out("math").innerHTML = [["Monthly collections last year", usd(v.last)], ["Monthly collections with us (+" + v.grow + "%)", usd(now)], ["Increase over last year", usd(inc)], ["Monthly minimum", usd(A)], [pct + "% of " + usd(now), usd(B)], [share + "% of " + usd(inc), usd(C)], ["Your fee: the highest of the three", usd(fee)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
   /* Virtual assistant cost calculator: [data-vacalc] */
   function initVaCalc() {
     $$("[data-vacalc]").forEach(function (box) {
@@ -706,7 +813,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initLiveCall(); initSpy();
+    initFinder(); initFinder2(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initPm(); initLiveCall(); initSpy();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }

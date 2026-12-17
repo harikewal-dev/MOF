@@ -26,7 +26,7 @@ const keep = (re) => {
   return s.trim();
 };
 const faq = keep(/^<section id="faq"/).replace("<h2>Answers for practice owners</h2>", '<h2>Answers for <span class="hl">practice owners</span></h2>');
-const book = keep(/^<section id="book"/).replace('<h2 style="font-size:1.7rem;margin-bottom:4px">Book a free consultation</h2>', '<h3 class="form-title">Book a free consultation</h3>').replace('<div class="center" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2>', '<div class="hp-head" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2>');
+const book = keep(/^<section id="book"/).replace('<option value="standard">Standard AI, 4.5% of collections</option>', '<option value="basic">Basic, 2.5% of collections</option>').replace('<option value="velocity">Velocity AI, 5.0% of collections</option>', '<option value="enhanced">Enhanced, 4% of collections</option>').replace('<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', '<option value="comprehensive">Comprehensive, 6% of collections</option>').replace("Billing plan you're curious about (revenue cycle only)", "Billing package you're curious about (medical billing only)").replace('<h2 style="font-size:1.7rem;margin-bottom:4px">Book a free consultation</h2>', '<h3 class="form-title">Book a free consultation</h3>').replace('<div class="center" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2>', '<div class="hp-head" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2>');
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (name) => `<span class="ic ic-${name}" aria-hidden="true"></span>`;
@@ -55,17 +55,11 @@ const CALLER = BU + "1796797369368--elderly-person-calling-doctor-videoconferenc
 const hero = `<section class="mx mx-hero hp-hero2">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
-<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>AI automation for independent practices</span></p>
-<h1>AI runs your front office. <span class="hl">You run your practice.</span></h1>
-<p class="mx-lead">AI answers every call, checks insurance before the visit and sends out clean claims, day and night. Our physician-led team handles anything that needs a person.</p>
-<div class="mx-row"><a class="mx-btn mx-big" href="#book">Book my free AI demo</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
-<p class="hp-foot">${ic("check")}<span>Free 30-minute demo. BAA signed before we start.</span></p>
-<dl class="hp-stats">
-<div><dt>&lt;2 sec</dt><dd>Every call answered</dd></div>
-<div><dt>24/7</dt><dd>Phones covered</dd></div>
-<div><dt>30 days</dt><dd>Claims paid within</dd></div>
-<div><dt>2&ndash;3 days</dt><dd>AI receptionist live</dd></div>
-</dl>
+<p class="hp-pill"><span class="hp-pill-dot" aria-hidden="true"></span><span>Welcome to Medical Office Force</span></p>
+<h1>Less paperwork. <span class="hl">More time for your patients.</span></h1>
+<p class="mx-lead">Independent practices are being squeezed by denied claims, missed calls, short staff and rising costs. We take those jobs off your plate, so you can get back to practicing medicine.</p>
+<div class="mx-row"><a class="mx-btn mx-big" href="#finder">Find my solution</a><a class="mx-btn mx-big mx-out" href="${CONTACT.demoHref}" data-track="demo_line">${ic("phone")}<span>Test our AI: ${CONTACT.demoLine}</span></a></div>
+<ul class="hp-foot hp-foot3"><li>${ic("check")}<span>We sign a HIPAA BAA</span></li><li>${ic("check")}<span>30 days' notice, no traps</span></li><li>${ic("check")}<span>Built for independent practices</span></li></ul>
 </div>
 <div class="hp-stage hp-voice" aria-label="A patient calling the practice, answered by Daisy, our AI receptionist">
 <figure class="hp-stage-photo"><img src="${CALLER}" alt="An older patient calling his doctor's office on his phone" width="1024" height="576" fetchpriority="high">
@@ -337,15 +331,105 @@ const specs = `<section class="hp-specs">
 
 /* ---------- 8. Testimonials, FAQ and booking (kept as they are) ---------- */
 
-/* ---------- 9. Closing call to action ---------- */
-const final = `<section class="hp-final">
-<div class="wrap"><div class="hp-final-band">
-<div><h2>See what AI would take off your team's plate.</h2><p>A free 30-minute demo with our physician-led team. You leave with a written plan, prices and start dates.</p></div>
-<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book my free AI demo</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
-</div></div>
+
+/* ===== Added from Dr. Agrawal's reference home page (drsubodhagrawal/landing-page, home/) ===== */
+const SOL = {
+  billing: { name: "Medical Billing (RCM)", url: "/revenue-cycle-management/", icon: "wallet", problem: "Denied claims and slow payments", points: ["Claims checked before they go out", "Denials appealed and old AR worked", "Credentialing and patient statements"], price: "From 2.5% of collections", note: "No setup fee. Free analysis in 5 business days.", cta: "Explore Medical Billing", short: "Clean claims, denial follow-up and old AR recovery. Free billing analysis in 5 business days.", way: ["Get paid faster", "Medical billing and old claims recovery"] },
+  receptionist: { name: "AI Receptionist", url: "/ai-voice-agent-for-healthcare/", icon: "phone", problem: "Missed calls and no-shows", points: ["Answers every call, 24 hours a day", "Books, confirms and reschedules visits", "Hear it now: call 706-813-3552"], price: "From $250 a month", note: "Plus usage. 30-day free trial.", cta: "Explore AI Receptionist", short: "Answers every call day and night, books and confirms visits, and fills cancelled slots. 30-day free trial.", way: ["Answer every call", "AI receptionist, day and night"] },
+  growth: { name: "Website and Google Reviews", url: "/digital-marketing-solutions/", icon: "star", problem: "Not enough new patients", points: ["A modern, mobile-friendly website", "Your Google Business Profile managed", "Review requests sent after visits"], price: "From $400 a month per location", note: "No setup fee. Free visibility check.", cta: "Explore Practice Growth", short: "A modern website, a strong Google profile and steady new reviews. Free visibility check.", way: ["Attract new patients", "Website, Google profile and reviews"] },
+  assistant: { name: "Virtual Medical Assistants", url: "/virtual-staffing-solutions/", icon: "users", problem: "Short staff and piles of paperwork", points: ["Phones, scheduling and patient reminders", "Prior authorizations, referrals and charts", "Full time or part time, HIPAA trained"], price: "From $9 an hour full time", note: "$12 an hour part time.", cta: "Explore Virtual Assistants", short: "Trained remote staff for phones, scheduling, prior auths and charts, from $9 an hour.", way: ["Add trained staff", "Virtual medical assistants by the hour"] },
+  management: { name: "Full Practice Management", url: "/practice-management/", icon: "building", problem: "Running the whole business alone", points: ["Billing starts within 7 days of signing", "New AI-assisted EMR with up to 7 years of records moved", "AI receptionist, online booking, website and Google included"], price: "From $2,000 a month", note: "One fee: the highest of $2,000, 10% of collections, or 50% of growth.", cta: "Explore Practice Management", short: "One partner for billing, a new AI-assisted EMR, the AI receptionist, booking and your website. Billing starts in 7 days.", way: ["Hand us the whole back office", "Full-service practice management"], top: true },
+};
+const SOL_ORDER = ["billing", "receptionist", "growth", "assistant", "management"];
+
+/* Five ways we help: one tap to the right service page */
+const ways = `<section class="hp-ways" aria-labelledby="ways-title">
+<div class="wrap">
+<h2 id="ways-title" class="hp-ways-title">Five ways we help</h2>
+<ul class="hp-ways-list">${SOL_ORDER.map((k) => `<li><a href="${SOL[k].url}"><span class="hp-ways-ic">${ic(SOL[k].icon)}</span><span><b>${esc(SOL[k].way[0])}</b><small>${esc(SOL[k].way[1])}</small></span>${ic("arrow-right")}</a></li>`).join("")}</ul>
+</div>
 </section>`;
 
-const html = `<div class="hp-page">\n${[hero, trust, logos, proofBlock, finder, specs, reviews, services, tryLine, why, steps, faq, book, final].join("\n")}\n</div>`;
+/* Problem finder: tap any problems, see the best-fit service (site.js [data-finder2]). Nothing is sent anywhere. */
+const FIND = [["receptionist", "Phones ring all day and calls get missed"], ["receptionist", "Too many no-shows and last-minute cancellations"], ["billing", "Claims get denied or paid late"], ["billing", "Old unpaid claims keep piling up"], ["growth", "Not enough new patients"], ["growth", "Few Google reviews or an old website"], ["assistant", "Short on staff or people keep quitting"], ["assistant", "Prior authorizations and paperwork pile up"], ["management", "I am doing everything myself"], ["management", "Our EMR is old, slow or costly"]];
+const finder2 = `<section class="hp-finder2 hp-dark" id="finder" data-finder2>
+<div class="wrap hp-f2-grid">
+<div>
+<span class="eyebrow">Takes about 20 seconds</span>
+<h2>What is hardest in your practice <span class="hl">right now?</span></h2>
+<p class="lead">Tap every problem that sounds familiar. We will show you the solution that fits best, right away. Nothing is sent anywhere.</p>
+<div class="hp-f2-chips" role="group" aria-label="Problems in your practice">${FIND.map(([k, t]) => `<button type="button" class="hp-f2-chip" data-sol="${k}" aria-pressed="false"><span class="hp-f2-box" aria-hidden="true">${ic("check")}</span><span>${esc(t)}</span></button>`).join("")}</div>
+</div>
+<div class="hp-f2-res" aria-live="polite">
+<h3 data-f2-title>Your best fit</h3>
+<p class="hp-f2-empty" data-f2-empty>Tap one or more problems. Your matching solution will appear here.</p>
+<div class="hp-f2-picks" data-f2-picks>${["management", "billing", "receptionist", "assistant", "growth"].map((k) => `<div class="hp-f2-pick" data-pick="${k}" hidden><span class="hp-f2-tag" hidden>Best fit</span><div class="hp-f2-head"><span class="hp-ways-ic">${ic(SOL[k].icon)}</span><b>${esc(SOL[k].name)}</b></div><p>${esc(SOL[k].short)}</p><a href="${SOL[k].url}">See ${esc(SOL[k].name)}${ic("arrow-right")}</a></div>`).join("")}</div>
+<p class="hp-f2-multi" data-f2-multi hidden>${ic("sparkles")}<span>You picked problems in 3 or more areas. One partner handling all of them usually costs less than paying for each one separately.</span></p>
+<button type="button" class="hp-f2-clear" data-f2-clear hidden>Clear my choices</button>
+</div>
+</div>
+</section>`;
+
+/* Our solutions, with starting prices */
+const OTHER = [["Care programs", "Chronic care management, remote patient and therapeutic monitoring", "/chronic-care-management/"], ["Provider credentialing", "Payer enrollment and credentialing", "/provider-credentialing-enrollment-solutions/"], ["Healthcare IT", "EHR, interfaces, data automation and practice software", "/healthcare-it/"], ["Telehealth", "Virtual visits for your patients", "/telehealth/"]];
+const solutions = `<section class="hp-sol" id="solutions">
+<div class="wrap">
+<div class="hp-head"><span class="eyebrow">Our solutions</span><h2>Pick one service, <span class="hl">or let us run it all</span></h2><p class="lead">Each solution has its own page with prices, a live demo or free check, and plain answers to your questions.</p></div>
+<div class="hp-sol-grid">${SOL_ORDER.map((k) => { const x = SOL[k]; return `<article class="hp-sol-card${x.top ? " hp-sol-top" : ""}">${x.top ? '<span class="hp-sol-badge">Most complete</span>' : ""}<div class="hp-sol-head"><span class="hp-ways-ic">${ic(x.icon)}</span><h3>${esc(x.name)}</h3></div><p class="hp-sol-prob"><b>Problem:</b> ${esc(x.problem.toLowerCase())}</p><ul>${x.points.map((t) => `<li>${ic("check")}<span>${esc(t)}</span></li>`).join("")}</ul><p class="hp-sol-price">${esc(x.price)}</p><p class="hp-sol-note">${esc(x.note)}</p><a class="btn ${x.top ? "btn-green" : "btn-ghost"}" href="${x.url}">${esc(x.cta)}</a></article>`; }).join("")}</div>
+<div class="hp-sol-more"><b>Also from Medical Office Force:</b><ul>${OTHER.map(([t, d, u]) => `<li><a href="${u}"><span>${esc(t)}</span><small>${esc(d)}</small></a></li>`).join("")}</ul></div>
+</div>
+</section>`;
+
+/* How it works: three simple steps */
+const how3 = `<section class="hp-how3">
+<div class="wrap">
+<div class="hp-head"><span class="eyebrow">How it works</span><h2>Three simple steps <span class="hl">to get started</span></h2></div>
+<ol class="hp-step-list hp-step3">
+<li><h3>Tell us what is hard</h3><p>Use the problem finder above, or call us at ${CONTACT.phone}. A real person answers your questions.</p></li>
+<li><h3>Get a free review</h3><p>We look at your billing, calls or online presence and show you what we find, at no cost.</p></li>
+<li><h3>We get to work</h3><p>We sign a HIPAA Business Associate Agreement, set things up with your team, and report results every month.</p></li>
+</ol>
+</div>
+</section>`;
+
+/* Your data is safe with us */
+const SAFE = [["file-text", "Business Associate Agreement", "We sign a HIPAA BAA with your practice before we see any patient information."], ["lock", "Encrypted sign-up forms", "Our forms use secure HTTPS connections. Billing system logins are protected before they are sent."], ["eye", "We never sell your information", "We never sell or share your information. See our privacy policy for exactly what we collect."], ["shield-check", "You own your data", "Your records and accounts stay yours. If you leave, we return your data in a standard format."], ["handshake", "Fair agreements", "Written terms in plain English. After the first term, either side can end the agreement with 30 days' written notice."], ["mic", "Honest AI", "Our AI receptionist tells callers it is an AI. It never gives medical advice and sends emergencies to 911."]];
+const safe = `<section class="hp-safe" id="trust">
+<div class="wrap">
+<div class="hp-head"><span class="eyebrow">Your data is safe with us</span><h2>How we protect <span class="hl">your practice and your patients</span></h2></div>
+<ul class="hp-safe-grid">${SAFE.map(([i, t, d]) => `<li><span class="hp-ways-ic">${ic(i)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}</ul>
+</div>
+</section>`;
+
+
+/* FAQ: current prices, plus three answers from the reference home page */
+const faq2 = (() => {
+  let f = faq;
+  const oldPrice = '<p>Billing is a percentage of collections (4.5%–7.5%); the AI receptionist is $250 a month plus usage. Other services are quoted to your practice. See <a href="/pricing">pricing</a>.</p>';
+  if (!f.includes(oldPrice)) throw new Error("FAQ pricing answer changed");
+  f = f.replace(oldPrice, '<p>Medical billing is 2.5% to 6% of what we collect. The AI receptionist is from $250 a month plus usage, with a 30-day free trial. Websites and Google reviews are from $400 a month per location, virtual medical assistants from $9 an hour, and full practice management from $2,000 a month. Each service page lists its exact terms.</p>');
+  f = f.replace("Most practices start with one service, often billing or the AI receptionist, and add others later. Each service works on its own.", "Most practices start with one service, often billing or the AI receptionist, and add others later. Each service works on its own. <a href=\"/practice-management/\">Full practice management</a> bundles everything under one fee.");
+  const more = [
+    ["Is there a setup fee or a long contract?", "Billing, websites and virtual assistants have no setup fee. The AI receptionist starts with a 30-day free trial. After the first term, either side can end with 30 days' written notice. Moving old charts into a new EMR under full practice management needs a 3-year agreement. Each solution page lists its exact terms."],
+    ["I am a patient. Can you help me?", "We work for medical practices, not directly with patients. For appointments, bills or medical questions, please call your doctor's office. If you have an emergency, call 911."],
+    ["How do I talk to a person?", `Call us at <a href="${CONTACT.phoneHref}">${CONTACT.phone}</a> or email <a href="mailto:contact@medicalofficeforce.com">contact@medicalofficeforce.com</a>. To hear our AI receptionist, call <a href="${CONTACT.demoHref}">${CONTACT.demoLine}</a>.`],
+  ].map(([q, a]) => `<details><summary>${q}</summary><div class="ans"><p>${a}</p></div></details>`).join("");
+  const end = '</details></div><p style="margin-top:var(--gap-m)"><a class="link-arrow" href="/faq">';
+  if (!f.includes(end)) throw new Error("FAQ list end changed");
+  return f.replace(end, "</details>" + more + '</div><p style="margin-top:var(--gap-m)"><a class="link-arrow" href="/faq">');
+})();
+
+/* ---------- 9. Closing call to action ---------- */
+const final = `<section class="hp-final" id="contact">
+<div class="wrap"><div class="hp-final-band">
+<div><h2>We would love to hear from you.</h2><p>Tell us about your practice. There is no cost and no pressure.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="#book">Book a free consultation</a><a class="hp-final-call" href="${CONTACT.phoneHref}">${ic("phone")}<span>Or call ${CONTACT.phone}</span></a><a class="hp-final-call" href="mailto:contact@medicalofficeforce.com">${ic("message")}<span>Or email contact@medicalofficeforce.com</span></a><a class="hp-final-call" href="${CONTACT.demoHref}" data-track="demo_line">${ic("mic")}<span>Hear our AI receptionist: ${CONTACT.demoLine}</span></a><a class="hp-final-call" href="${DR_CAL}" target="_blank" rel="noopener" data-track="dr_15min">${ic("stethoscope")}<span>Or book 15 minutes with Dr. Agrawal</span></a></div>
+</div>
+<p class="hp-final-legal"><b>Patients:</b> we cannot give medical advice or book appointments for you. Please call your own doctor's office. In an emergency, call 911.</p>
+</div>
+</section>`;
+
+const html = `<div class="hp-page">\n${[hero, ways, trust, logos, proofBlock, finder2, solutions, specs, reviews, tryLine, why, how3, safe, faq2, book, final].join("\n")}\n</div>`;
 fs.writeFileSync(path.join(root, "content", "home-v2.html"), html);
 home.html = html;
 home.title = "Medical Office Force | Billing, AI Receptionist & Practice Services";

@@ -12,12 +12,12 @@ let book = v2.find((s) => /^<section id="book"/.test(s)).trim().replace(/<\/div>
 book = swap(book, '<span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
   '<span class="eyebrow">Free visibility check</span><h2>See what patients see <span class="hl">when they search for you</span></h2><p class="lead">Tell us about your practice and pick a time. We check your website, Google profile, reviews and directory listings, then walk you through what we find.</p>');
 book = swap(book, '<option value="marketing">Digital marketing</option>', '<option value="marketing" selected>Digital marketing</option>');
-book = swap(book, '<option value="standard">Standard AI, 4.5% of collections</option>', '<option value="growth">Growth, $400 a month</option>');
-book = swap(book, '<option value="velocity">Velocity AI, 5.0% of collections</option>', '<option value="premium">Premium, $800 a month</option>');
-book = swap(book, '<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', '<option value="ads">Ads management (quote)</option>');
+book = swap(book, '<option value="basic">Basic, 2.5% of collections</option>', '<option value="growth">Growth, $400 a month</option>');
+book = swap(book, '<option value="enhanced">Enhanced, 4% of collections</option>', '<option value="premium">Premium, $800 a month</option>');
+book = swap(book, '<option value="comprehensive">Comprehensive, 6% of collections</option>', '<option value="ads">Ads management (quote)</option>');
 book = swap(book, "<h3>What you'll get in 30 minutes</h3><ul class=\"checklist\"><li>A short review of your practice: billing, phones, staffing and patient programs</li><li>Live demos of the services you picked (AI receptionist, ARIA billing, care management)</li><li>Clear pricing for each service</li><li>A start-up plan with dates, so nothing falls through the cracks</li><li>Answers from a physician-led team, not a script</li></ul>",
   "<h3>What your free check covers</h3><ul class=\"checklist\"><li>Your website on a phone, the way patients see it</li><li>Your Google profile: hours, photos, posts and map position</li><li>Your reviews compared with practices near you</li><li>Your name, address and phone across directories</li><li>A short call with a plan, no obligation</li></ul>");
-book = swap(book, '<label for="h-plan">Billing plan you\'re curious about (revenue cycle only)</label>', '<label for="h-plan">Plan you\'re interested in</label>');
+book = swap(book, '<label for="h-plan">Billing package you\'re curious about (medical billing only)</label>', '<label for="h-plan">Plan you\'re interested in</label>');
 if (book.split("<section").length !== 2) throw new Error("booking section not isolated");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

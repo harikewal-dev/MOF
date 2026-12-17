@@ -29,6 +29,8 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // The font may be used by copies of our pages pasted into other sites (scripts/export-embed.mjs).
+      { source: "/assets/fonts/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/:path*",
         headers: [

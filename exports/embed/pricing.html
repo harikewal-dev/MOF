@@ -1,0 +1,1408 @@
+<!-- Medical Office Force: Pricing page. Paste ALL of this into one custom HTML block. Made 2026-12-17 by scripts/export-embed.mjs; do not edit by hand. -->
+<style>
+#mof-embed#mof-embed{display:block;width:100%;margin:0;padding:0;border:0;float:none;text-align:left;letter-spacing:normal;word-spacing:normal;text-transform:none;font-style:normal;text-shadow:none;text-indent:0;white-space:normal;box-sizing:border-box}
+#mof-embed#mof-embed :where(div,section,nav,article,aside,header,footer,main,figure,figcaption,blockquote,h1,h2,h3,h4,h5,h6,p,ul,ol,li,dl,dt,dd,a,span,b,strong,em,i,small,sup,button,input,select,option,textarea,label,fieldset,legend,table,caption,thead,tbody,tfoot,tr,th,td,details,summary,form,hr,code,time,mark,abbr,address){all:revert;box-sizing:border-box}
+#mof-embed#mof-embed :where(a){color:inherit}
+#mof-embed#mof-embed :where(img,svg,picture,video,iframe){border:0;filter:none;box-shadow:none;margin:0;padding:0;opacity:1;float:none;border-radius:0;outline:0;max-width:none;min-width:0;max-height:none;vertical-align:baseline;background:none;transform:none;object-fit:fill}
+#mof-embed#mof-embed [hidden]{display:none!important}
+/* Medical Office Force: AI Revenue Velocity site
+   One stylesheet for every page. Colors come from the MOF logo:
+   royal medical blue #0023AD, sky blue #D0E8FF, plus a medical green for money metrics. */
+@font-face{font-family:"Outfit";font-style:normal;font-weight:400 800;font-display:swap;src:url("https://mof-eta.vercel.app/assets/fonts/outfit-latin.woff2") format("woff2")}
+#mof-embed#mof-embed{
+  --blue:#0023AD;          /* logo royal blue, primary */
+  --blue-700:#001A82;      /* hover / pressed */
+  --blue-900:#0B1B4D;      /* deep navy headings, footer */
+  --sky:#D0E8FF;           /* logo sky blue */
+  --sky-50:#F2F8FF;        /* section tint */
+  --sky-100:#E6F1FF;
+  --green:#047857;         /* money text (AA on white) */
+  --green-500:#10B981;     /* money fills */
+  --green-50:#E9FBF2;
+  --teal:#0E7490;
+  --amber:#B45309;
+  --amber-50:#FFF7E6;
+  --red:#B91C1C;
+  --red-50:#FEF2F2;
+  --ink:#0B1220;           /* body text, 18:1 on white */
+  --ink-2:#2E3A4F;         /* secondary text, 11:1 */
+  --ink-3:#4B5568;         /* captions, 7.6:1 */
+  --line:#C9D4E5;
+  --line-2:#E3E9F2;
+  --bg:#FFFFFF;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 1px 2px rgba(11,27,77,.06),0 8px 24px rgba(11,27,77,.08);
+  --shadow-lg:0 2px 6px rgba(11,27,77,.08),0 24px 48px rgba(11,27,77,.14);
+  --max:1200px;
+  /* spacing scale: every gap on the site comes from these */
+  --gap-s:16px; --gap-m:24px; --gap-l:40px; --gap-xl:56px;
+  --sec:clamp(64px,7vw,104px);
+  --card-pad:32px;
+  --font-display:var(--font-head);
+  --font-head:Outfit,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --font-body:Outfit,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+}
+#mof-embed#mof-embed *,#mof-embed#mof-embed *::before,#mof-embed#mof-embed *::after{box-sizing:border-box}
+#mof-embed#mof-embed{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){#mof-embed#mof-embed{scroll-behavior:auto}#mof-embed#mof-embed *{transition:none!important;animation:none!important}}
+#mof-embed#mof-embed{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:18px;line-height:1.7;letter-spacing:-.001em;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"kern","liga","calt"}
+#mof-embed#mof-embed a{color:var(--blue);text-underline-offset:3px}
+#mof-embed#mof-embed a:hover{color:var(--blue-700)}
+#mof-embed#mof-embed :focus-visible{outline:3px solid #F59E0B;outline-offset:3px;border-radius:6px}
+#mof-embed#mof-embed h1,#mof-embed#mof-embed h2,#mof-embed#mof-embed h3{font-family:var(--font-head);color:var(--blue-900);line-height:1.3;margin:0 0 .55em;letter-spacing:-.004em;text-wrap:balance}
+#mof-embed#mof-embed h1,#mof-embed#mof-embed h2{font-weight:600;letter-spacing:-.008em}
+#mof-embed#mof-embed h1{font-size:clamp(33.6px,4.2vw,53.6px);line-height:1.16;margin-bottom:.5em}
+#mof-embed#mof-embed h2{font-size:clamp(27.2px,3vw,39.2px);line-height:1.22}
+#mof-embed#mof-embed h3{font-size:20px;font-weight:600;line-height:1.35}
+#mof-embed#mof-embed p{margin:0 0 1.1em;text-wrap:pretty}
+#mof-embed#mof-embed h1 + p,#mof-embed#mof-embed h2 + p{margin-top:0}
+#mof-embed#mof-embed ul{padding-left:1.25em;margin:0 0 1em}
+#mof-embed#mof-embed li{margin:.4em 0}
+#mof-embed#mof-embed strong{color:var(--blue-900)}
+#mof-embed#mof-embed .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+@media (max-width:640px){#mof-embed#mof-embed .wrap{padding:0 16px}}
+#mof-embed#mof-embed section{padding:var(--sec) 0}
+#mof-embed#mof-embed .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:15.2px;letter-spacing:0;text-transform:none;color:var(--blue);background:var(--sky-100);border:1px solid var(--sky);padding:7px 16px;border-radius:999px;margin-bottom:var(--gap-m);line-height:1.3}
+#mof-embed#mof-embed .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green-500);flex:none}
+#mof-embed#mof-embed .lead{font-size:20.8px;line-height:1.62;color:var(--ink-2);max-width:60ch;font-weight:400;margin-bottom:var(--gap-m)}
+#mof-embed#mof-embed .center .eyebrow + h2,#mof-embed#mof-embed .center .eyebrow + h1{margin-top:0}
+#mof-embed#mof-embed .center{text-align:center}
+#mof-embed#mof-embed .center .lead{margin-left:auto;margin-right:auto}
+#mof-embed#mof-embed .muted{color:var(--ink-3)}
+#mof-embed#mof-embed .small{font-size:15.2px}
+#mof-embed#mof-embed .money{color:var(--green);font-weight:700}
+
+/* ---------- Buttons ---------- */
+#mof-embed#mof-embed .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 28px;border-radius:12px;font-family:var(--font-head);font-weight:600;font-size:16.32px;letter-spacing:.005em;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;line-height:1.2;text-align:center}
+#mof-embed#mof-embed .btn-ghost{background:#fff;color:var(--blue);border-color:var(--blue)}
+#mof-embed#mof-embed .btn-ghost:hover{background:var(--sky-100);color:var(--blue-700)}
+#mof-embed#mof-embed .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ---------- Top bar + header ---------- */
+#mof-embed#mof-embed .nav{display:flex;align-items:center;gap:2px}
+#mof-embed#mof-embed .nav > a,#mof-embed#mof-embed .nav-dd > button{font-family:var(--font-head);font-weight:500;font-size:16px;color:var(--ink);text-decoration:none;padding:10px 10px;border-radius:10px;min-height:48px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer}
+#mof-embed#mof-embed .nav > a:hover,#mof-embed#mof-embed .nav-dd > button:hover,#mof-embed#mof-embed .nav > a[aria-current="page"],#mof-embed#mof-embed .nav-dd.is-current > button{color:var(--blue);background:var(--sky-50)}
+#mof-embed#mof-embed .nav-dd{position:relative}
+#mof-embed#mof-embed .nav-dd > button::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);margin-left:4px}
+#mof-embed#mof-embed .menu-toggle{display:none;min-width:52px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;align-items:center;justify-content:center}
+#mof-embed#mof-embed .menu-toggle span{display:block;width:22px;height:2px;background:var(--blue-900);position:relative}
+#mof-embed#mof-embed .menu-toggle span::before,#mof-embed#mof-embed .menu-toggle span::after{content:"";position:absolute;left:0;width:22px;height:2px;background:var(--blue-900)}
+#mof-embed#mof-embed .menu-toggle span::before{top:-7px}#mof-embed#mof-embed .menu-toggle span::after{top:7px}
+@media (max-width:1240px){
+  #mof-embed#mof-embed .menu-toggle{display:inline-flex}
+  #mof-embed#mof-embed .nav{position:fixed;inset:124px 0 0 0;background:#fff;flex-direction:column;align-items:stretch;padding:16px 16px 120px;overflow-y:auto;display:none;gap:2px;border-top:1px solid var(--line-2)}
+  #mof-embed#mof-embed .mof-never{display:flex}
+  #mof-embed#mof-embed .mof-never{overflow:hidden}
+  #mof-embed#mof-embed .nav > a,#mof-embed#mof-embed .nav-dd > button{width:100%;justify-content:space-between;font-size:17.6px;min-height:56px;padding:12px 14px}
+}
+@media (max-width:760px){#mof-embed#mof-embed .nav{inset:80px 0 0 0}}
+
+/* ---------- Breadcrumbs ---------- */
+
+/* ---------- Hero ---------- */
+#mof-embed#mof-embed .answer{background:#fff;border:1px solid var(--sky);border-left:5px solid var(--blue);border-radius:var(--radius);padding:var(--gap-m) 28px;margin:var(--gap-m) 0 var(--gap-m);max-width:760px;box-shadow:var(--shadow)}
+#mof-embed#mof-embed .answer p{margin:0;font-size:17.6px;line-height:1.65;color:var(--ink)}
+
+/* ---------- Cards / grids ---------- */
+#mof-embed#mof-embed .steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:var(--gap-s)}
+#mof-embed#mof-embed .steps li{counter-increment:s;position:relative;padding:var(--gap-m) var(--gap-m) var(--gap-m) 88px;background:#fff;border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:var(--shadow);margin:0}
+#mof-embed#mof-embed .steps li::before{content:counter(s);position:absolute;left:var(--gap-m);top:var(--gap-m);width:42px;height:42px;border-radius:12px;background:var(--blue);color:#fff;font-family:var(--font-head);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:19.2px}
+#mof-embed#mof-embed .steps li h3{margin-bottom:.25em}
+#mof-embed#mof-embed .steps li p{margin:0;color:var(--ink-2);font-size:16.32px}
+#mof-embed#mof-embed .split{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap-xl);align-items:center}
+@media (max-width:900px){#mof-embed#mof-embed .split{grid-template-columns:1fr;gap:var(--gap-l)}}
+
+/* ---------- Tables ---------- */
+#mof-embed#mof-embed td{padding:18px 20px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-2)}
+#mof-embed#mof-embed td.no{color:var(--ink-3)}
+
+/* ---------- ROI calculator ---------- */
+#mof-embed#mof-embed .calc{background:#fff;border:2px solid var(--sky);border-radius:20px;box-shadow:var(--shadow-lg);padding:28px}
+#mof-embed#mof-embed .calc h2{font-size:24px;margin-bottom:4px}
+#mof-embed#mof-embed .calc label,#mof-embed#mof-embed .form label{display:block;font-family:var(--font-head);font-weight:600;color:var(--blue-900);margin-bottom:8px;font-size:16.32px}
+#mof-embed#mof-embed input[type=range]{flex:1;accent-color:var(--blue);height:32px;min-width:0}
+#mof-embed#mof-embed details.math{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+#mof-embed#mof-embed details.math p,#mof-embed#mof-embed details.math li{font-size:15.68px;color:var(--ink-2)}
+
+/* ---------- Inputs ---------- */
+#mof-embed#mof-embed select,#mof-embed#mof-embed input[type=text],#mof-embed#mof-embed input[type=email],#mof-embed#mof-embed input[type=tel],#mof-embed#mof-embed input[type=number]{width:100%;font:inherit;font-size:16.8px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:54px}
+#mof-embed#mof-embed select:focus,#mof-embed#mof-embed input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 4px rgba(0,35,173,.15)}
+#mof-embed#mof-embed .err{border-color:var(--red)!important}
+#mof-embed#mof-embed .err-msg{color:var(--red);font-size:15.2px;font-weight:600;margin-top:6px;display:none}
+#mof-embed#mof-embed .err-msg.show{display:block}
+
+/* ---------- Toggle (Switch & Save) ---------- */
+#mof-embed#mof-embed .switch{display:inline-flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px;gap:6px;flex-wrap:wrap;justify-content:center}
+#mof-embed#mof-embed .switch button{min-height:52px;padding:10px 22px;border-radius:999px;border:0;background:none;font-family:var(--font-head);font-weight:600;font-size:16.32px;color:var(--ink-2);cursor:pointer}
+#mof-embed#mof-embed .switch button[aria-pressed="true"]{background:var(--blue);color:#fff}
+#mof-embed#mof-embed .tl-fill{position:absolute;inset:0 auto 0 0;border-radius:12px;display:flex;align-items:center;padding-left:16px;color:#fff;font-family:var(--font-head);font-weight:700;transition:width .6s ease,background .3s;white-space:nowrap}
+
+/* ---------- Pricing ---------- */
+#mof-embed#mof-embed .vol-filter{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 8px}
+#mof-embed#mof-embed .vol-filter button{min-height:52px;padding:10px 20px;border-radius:12px;border:2px solid var(--line);background:#fff;font-family:var(--font-head);font-weight:600;font-size:16.32px;cursor:pointer;color:var(--blue-900)}
+#mof-embed#mof-embed .vol-filter button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+#mof-embed#mof-embed .plan{position:relative;background:#fff;border:2px solid var(--line-2);border-radius:20px;padding:var(--card-pad);box-shadow:var(--shadow);display:flex;flex-direction:column}
+#mof-embed#mof-embed .plan h3{font-size:24px;margin-bottom:4px}
+#mof-embed#mof-embed .plan .best{color:var(--ink-2);min-height:3.2em}
+#mof-embed#mof-embed .plan .pct{font-family:var(--font-display);font-weight:600;letter-spacing:-.008em;font-size:48px;color:var(--blue-900);line-height:1}
+#mof-embed#mof-embed .plan .pct small{font-size:16.8px;font-weight:600;color:var(--ink-2)}
+#mof-embed#mof-embed .plan ul{list-style:none;padding:0;margin:0 0 24px}
+#mof-embed#mof-embed .plan li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line-2);margin:0}
+#mof-embed#mof-embed .plan .btn{margin-top:auto}
+#mof-embed#mof-embed .tip{position:relative;display:inline-flex}
+#mof-embed#mof-embed .tip-btn{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:#fff;color:var(--blue);font-weight:700;font-size:16px;cursor:pointer;margin-left:6px;flex:none;line-height:1}
+#mof-embed#mof-embed .tip-btn:hover,#mof-embed#mof-embed .tip.open .tip-btn{border-color:var(--blue);background:var(--sky-100)}
+@media (max-width:900px){#mof-embed#mof-embed .tip-btn{width:44px;height:44px;font-size:17.6px}}
+
+/* ---------- FAQ ---------- */
+#mof-embed#mof-embed .faq{display:grid;gap:var(--gap-s)}
+#mof-embed#mof-embed .faq details{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+#mof-embed#mof-embed .faq-cat{margin-top:var(--gap-l)}
+#mof-embed#mof-embed .faq-search{max-width:640px;margin:0 auto 12px}
+
+/* ---------- Glossary ---------- */
+#mof-embed#mof-embed dl.terms{display:grid;gap:var(--gap-s)}
+#mof-embed#mof-embed dl.terms > div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;scroll-margin-top:120px}
+#mof-embed#mof-embed dl.terms dt{font-family:var(--font-head);font-weight:700;color:var(--blue-900);font-size:18.4px}
+#mof-embed#mof-embed dl.terms dd{margin:6px 0 0;color:var(--ink-2)}
+
+/* ---------- Related links ---------- */
+
+/* ---------- CTA band ---------- */
+
+/* ---------- Demo booking ---------- */
+#mof-embed#mof-embed .form{background:#fff;border:2px solid var(--sky);border-radius:20px;box-shadow:var(--shadow-lg);padding:var(--gap-l)}
+@media (max-width:640px){#mof-embed#mof-embed .form{padding:24px 18px}}
+#mof-embed#mof-embed .form-steps{display:flex;gap:10px;margin-bottom:24px}
+#mof-embed#mof-embed .form-steps .fs{flex:1;display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--sky-50);border:1px solid var(--line-2);font-family:var(--font-head);font-weight:600;color:var(--ink-3);font-size:15.68px}
+#mof-embed#mof-embed .form-steps .fs b{width:34px;height:34px;flex:none;border-radius:50%;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
+#mof-embed#mof-embed .form-steps .fs.on{color:var(--blue-900);border-color:var(--blue);background:#fff}
+#mof-embed#mof-embed .form-steps .fs.on b{background:var(--blue);border-color:var(--blue);color:#fff}
+#mof-embed#mof-embed .form-steps .fs.done b{background:var(--green);border-color:var(--green);color:#fff}
+#mof-embed#mof-embed .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){#mof-embed#mof-embed .chips{grid-template-columns:1fr}}
+#mof-embed#mof-embed .dates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:640px){#mof-embed#mof-embed .dates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#mof-embed#mof-embed .date-btn,#mof-embed#mof-embed .time-btn{min-height:64px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-family:var(--font-head);color:var(--blue-900);padding:6px 4px;line-height:1.2}
+#mof-embed#mof-embed .date-btn small{display:block;font-family:var(--font-body);font-weight:600;color:var(--ink-3);font-size:13.6px}
+#mof-embed#mof-embed .date-btn b{font-size:18.4px}
+#mof-embed#mof-embed .time-btn{min-height:52px;font-weight:600;font-size:16px}
+#mof-embed#mof-embed .times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){#mof-embed#mof-embed .times{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#mof-embed#mof-embed .date-btn[aria-pressed="true"],#mof-embed#mof-embed .time-btn[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+#mof-embed#mof-embed .date-btn[aria-pressed="true"] small{color:#DCE6FF}
+#mof-embed#mof-embed .date-btn:hover,#mof-embed#mof-embed .time-btn:hover{border-color:var(--blue)}
+#mof-embed#mof-embed .tz-note{font-size:15.2px;color:var(--ink-3);margin:8px 0 0}
+#mof-embed#mof-embed .selected-slot{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--green-50);border:1px solid #A7E9C9;font-weight:600;color:var(--green);display:none}
+#mof-embed#mof-embed .selected-slot.show{display:block}
+#mof-embed#mof-embed .notice{font-size:15.2px;color:var(--ink-2);background:var(--amber-50);border:1px solid #F8D79A;border-radius:12px;padding:12px 14px;margin:14px 0}
+#mof-embed#mof-embed .consent{display:flex;gap:12px;align-items:flex-start;font-size:15.68px;color:var(--ink-2)}
+#mof-embed#mof-embed .consent input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--blue)}
+
+/* ---------- Floating demo button / mobile bar ---------- */
+@media (max-width:860px){#mof-embed#mof-embed{padding-bottom:84px}}
+#mof-embed#mof-embed .mof-never{padding-bottom:0}
+
+/* ---------- Footer ----------
+   One heading style (.f-title) and one link style (.f-list) for every column, so headings always
+   read bigger than the links under them and every row has the same rhythm. */
+#mof-embed#mof-embed .site-footer{background:var(--blue-900);color:#C9D6F4;padding:var(--gap-xl) 0 0;font-size:15.2px;line-height:1.6}
+#mof-embed#mof-embed .site-footer ul{list-style:none;padding:0;margin:0}
+#mof-embed#mof-embed .site-footer li{margin:0}
+#mof-embed#mof-embed .site-footer a:not(.btn){color:inherit;text-decoration:none;transition:color .15s}
+#mof-embed#mof-embed .site-footer a:not(.btn):hover,#mof-embed#mof-embed .site-footer a:not(.btn):focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
+
+/* top row: brand on the left, contact card on the right */
+
+/* link columns */
+
+/* bottom bar */
+@media (max-width:560px){
+  #mof-embed#mof-embed .site-footer{padding-top:var(--gap-l)}
+}
+
+/* ---------- Misc ---------- */
+
+/* ---------- Umbrella site additions ---------- */
+#mof-embed#mof-embed .nav > .nav-dd:first-child{position:static}
+@media (max-width:1240px){
+  #mof-embed#mof-embed .nav > .nav-dd:first-child{position:relative}
+}
+
+/* Home: "what do you need" goal tiles */
+/* Service family cards */
+
+/* ---------- Pictures ---------- */
+
+/* MOF 2026 breadcrumb/hero rhythm fix */
+
+/* Styles for CMS-driven pages (blog, careers, legal) on top of site.css. */
+
+/* Blog grid */
+
+/* Article */
+
+/* Long-form text: blog posts, jobs, legal pages */
+
+/* Careers */
+
+/* Legal pages imported from WordPress: keep their own headings readable under the page title */
+
+/* ---- Conversion blocks for service pages: problem -> fix, why MOF, what happens next ---- */
+
+/* Daisy voice widget: the panel is a <section>, so undo the site's section padding. */
+/* Daisy voice widget: sit above the floating "Book a demo" button (desktop) and the bottom call bar (mobile). */
+
+/* Welcome guide: centred welcome window on desktop, bottom sheet on phones */
+/* Phones: a sheet from the bottom that never covers the whole page, no dimming. */
+@media (max-width:640px){
+}
+
+/* Testimonials & case studies */
+
+/* Medical Office Force: line icons and the homepage.
+   Icons are SVG files used as masks, so they take the colour of the text around them:
+   <span class="ic ic-phone" aria-hidden="true"></span> */
+#mof-embed#mof-embed .ic{display:inline-block;width:1.2em;height:1.2em;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-.2em}#mof-embed#mof-embed .ic-building{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%2216%22%20height%3D%2220%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%2022v-4h6v4M8%206h.01M16%206h.01M12%206h.01M12%2010h.01M12%2014h.01M16%2010h.01M16%2014h.01M8%2010h.01M8%2014h.01%22%2F%3E%3C%2Fsvg%3E")}#mof-embed#mof-embed .ic-check{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22%2F%3E%3C%2Fsvg%3E")}#mof-embed#mof-embed .ic-phone{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2016.9v3a2%202%200%200%201-2.2%202%2019.8%2019.8%200%200%201-8.6-3.1%2019.5%2019.5%200%200%201-6-6A19.8%2019.8%200%200%201%201.1%204.2%202%202%200%200%201%203.1%202h3a2%202%200%200%201%202%201.7c.1%201%20.4%201.9.7%202.8a2%202%200%200%201-.4%202.1L7.1%209.9a16%2016%200%200%200%206%206l1.3-1.3a2%202%200%200%201%202.1-.4c.9.3%201.8.6%202.8.7a2%202%200%200%201%201.7%202z%22%2F%3E%3C%2Fsvg%3E")}#mof-embed#mof-embed .ic-search{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228%22%2F%3E%3Cpath%20d%3D%22m21%2021-4.3-4.3%22%2F%3E%3C%2Fsvg%3E")}#mof-embed#mof-embed .ic-users{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.9M16%203.1a4%204%200%200%201%200%207.8%22%2F%3E%3C%2Fsvg%3E")}#mof-embed#mof-embed .ic-wallet{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%207V5a2%202%200%200%200-2-2H5a2%202%200%200%200%200%204h15a1%201%200%200%201%201%201v4h-3a2%202%200%200%200%200%204h3a1%201%200%200%200%201-1v-2%22%2F%3E%3Cpath%20d%3D%22M3%205v14a2%202%200%200%200%202%202h15a1%201%200%200%200%201-1v-4%22%2F%3E%3C%2Fsvg%3E")}
+
+/* ---------- Homepage ---------- */
+
+/* Hero */
+#mof-embed#mof-embed .btn-lg{min-height:58px;padding:14px 30px;font-size:16.96px}
+#mof-embed#mof-embed .btn .ic{width:20px;height:20px}
+
+/* The check-up card */
+
+/* Credentials */
+
+/* Services tabs */
+
+/* Live AI line */
+
+/* Why us */
+
+/* Steps */
+
+/* Specialties */
+
+/* Closing band */
+#mof-embed#mof-embed .hp-final{padding-top:0}
+#mof-embed#mof-embed .hp-final-band{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:32px;align-items:center;padding:48px;border-radius:28px;background:var(--blue);color:#fff}
+#mof-embed#mof-embed .hp-final-band h2{color:#fff;margin-bottom:10px}
+#mof-embed#mof-embed .hp-final-band p{margin:0;color:#DCE6FF;font-size:17.6px;max-width:56ch}
+#mof-embed#mof-embed .hp-final-actions{display:grid;gap:14px;justify-items:start}
+#mof-embed#mof-embed .btn-white{background:#fff;color:var(--blue);border-color:#fff}
+#mof-embed#mof-embed .btn-white:hover{background:var(--sky-50)}
+#mof-embed#mof-embed .hp-final-call{display:inline-flex;align-items:center;gap:8px;color:#fff;font-family:var(--font-head);font-weight:600;text-decoration:none}
+#mof-embed#mof-embed .hp-final-call:hover{text-decoration:underline}
+@media (max-width:900px){
+  #mof-embed#mof-embed .hp-final-band{grid-template-columns:1fr;padding:32px 24px}
+}
+
+/* ---------- Practice assistant (welcome guide) ---------- */
+
+/* Fixes */
+
+
+/* ---------- Homepage v3: collage hero and check-up section ---------- */
+
+#mof-embed#mof-embed .call{position:absolute;right:2%;bottom:0;width:54%;z-index:3;padding:16px 18px;background:#fff;border:1px solid var(--line-2);border-radius:20px;box-shadow:0 24px 60px rgba(11,27,77,.2);font-size:13.76px}
+#mof-embed#mof-embed .call p{margin:0 0 10px;color:var(--ink-2);line-height:1.5}
+
+/* Check-up */
+@media (max-width:640px){
+  #mof-embed#mof-embed .call{position:static;width:100%}
+}
+@media (min-width:641px){
+  #mof-embed#mof-embed .call{right:0;width:50%}
+}
+@media (min-width:641px){
+  #mof-embed#mof-embed .call{right:-12px;width:50%}
+}
+
+/* Service photos with a product illustration inset */
+
+/* 15 minutes with Dr. Agrawal */
+#mof-embed#mof-embed .hp-final-actions .hp-final-call + .hp-final-call{opacity:.95}
+
+
+/* =================================================================================
+   AI-first homepage (.mx): same look as the AI Receptionist landing page.
+   Green and navy, "Outfit", large type, people and live product scenes.
+   ================================================================================= */
+
+/* hero */
+
+/* sticky section bar */
+#mof-embed#mof-embed .mx-subnav{position:sticky;top:80px;z-index:40;background:rgba(255,255,255,.97);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);backdrop-filter:blur(6px);font-size:17px}
+
+/* trust */
+
+/* services */
+
+/* see it work */
+
+/* stories */
+
+/* how we start */
+
+/* closing */
+
+/* the page's own FAQ and booking form sit between these sections */
+@media (max-width:900px){#mof-embed#mof-embed .mx-subnav{top:72px}}
+/* FAQ and booking form on the AI-first page take the same green */
+
+
+/* AI-first homepage, theme colours: MOF royal blue with bright medical teal and green, sharp high-contrast type */
+
+/* Jumped-to sections clear the header plus the sticky section bar */
+
+/* AI Receptionist page (draft copy): sections from the landing page, in the site theme */
+/* pain */
+/* flow */
+/* features */
+/* setup */
+/* calm */
+/* ROI */
+/* pricing */
+/* faq */
+/* sign-up form on this page */
+
+/* Homepage hero, AI-first copy: three proof points and a reassurance line */
+
+/* ===== Homepage v7: one heading style, one spacing scale, sections that fit a screen ===== */
+#mof-embed#mof-embed .hp-page{--hp-navy:#050B2E;--hp-blue:#0023AD;--hp-teal:#00B4C8;--hp-teal-d:#007C8A;--hp-mute:#46526B;--hp-line:#D7E0EE;--hp-soft:#F3F6FB}
+#mof-embed#mof-embed .hp-page > section{padding:72px 0}
+#mof-embed#mof-embed .hp-page h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:clamp(32px,3.3vw,46px);line-height:1.08;letter-spacing:-.012em;color:var(--hp-navy);text-align:left;margin:0 0 14px}
+#mof-embed#mof-embed .hp-page h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.006em}
+#mof-embed#mof-embed .hp-page .hl{color:var(--hp-blue)}
+#mof-embed#mof-embed .hp-page .lead{color:var(--hp-mute);font-size:19px;line-height:1.55;max-width:62ch}
+#mof-embed#mof-embed .hp-page .eyebrow{color:var(--hp-teal-d)}
+/* hero */
+/* trust pills */
+/* client logos */
+/* testimonials (dashboard block) in the reference card style */
+/* problem finder, dark */
+/* reviews band */
+/* responsive */
+@media (max-width:900px){#mof-embed#mof-embed .hp-page > section{padding:56px 0}}
+@media (max-width:640px){#mof-embed#mof-embed .hp-page h2{font-size:30px}}
+/* v7 fit-to-screen fixes */
+/* v7: sections sized to one screen */
+/* v8: scrolling client names; light text on every blue or dark section */
+#mof-embed#mof-embed .hp-page .hp-final h2,#mof-embed#mof-embed .hp-page .hp-final h3{color:#fff}
+#mof-embed#mof-embed .hp-page .hp-final p{color:#D6E4FF}
+#mof-embed#mof-embed .hp-page .hp-final .hl{color:#7FE3EF}
+/* v9 hero: one photo, a compact call card overlapping its corner, badge on the photo */
+
+/* ===== Welcome guide, branded (royal blue + medical teal, Outfit) ===== */
+
+/* ===== Homepage v10: AI voice console in the hero, compliance marks ===== */
+/* compliance marks */
+/* v10 balance: more of the patient visible, call tag clear of the console */
+/* v11: green as the third brand colour, for safety and done states only */
+#mof-embed#mof-embed .hp-page{--hp-green:#00A86B;--hp-green-d:#00804F;--hp-green-l:#E6F7EF}
+/* v12: text-only hero pill with a live dot; HIPAA logo cropped to its artwork */
+
+/* ===== AI receptionist page in the homepage system (.hp-page.hp-ai) ===== */
+/* dark problem section */
+/* testimonials, as on the homepage */
+/* light text on the blue closing band */
+
+/* ===== AI receptionist copy, reference layout in brand colours ===== */
+
+/* ===== AI receptionist copy: green for "try it" actions, one type and card scale ===== */
+/* green = start the free trial or call the AI */
+/* most popular = the recommended way to start */
+/* sign-up journey: blue to green as the practice goes live */
+/* one card style */
+/* one type scale: card titles 22, card text 17, small labels 15 */
+
+/* ===== AI receptionist copy: motion, hover and type polish ===== */
+/* smooth, clean text */
+/* the example call plays out: hidden until its turn */
+/* the 10:00 slot fills when the visit is booked */
+/* the call-the-AI icon rings softly */
+/* hover: cards lift and their icon fills */
+/* buttons press in, outline buttons fill */
+/* FAQ: plus turns into a minus, answer slides in */
+/* section bar shows where you are */
+/* ROI result breathes when it changes */
+/* most popular plan: a slow light across its badge */
+/* typing dots sit where the reply will appear, so nothing below moves */
+
+/* ===== RCM page (.hp-rcm), same system as the AI receptionist page ===== */
+/* hero snapshot */
+/* green for the free analysis, everywhere it is offered */
+/* leaks + industry numbers */
+/* AI panel */
+/* free analysis */
+/* fee table in the calculator */
+/* pricing details */
+/* roles and who we serve */
+/* stories, client reference, physician */
+/* security: five cards */
+
+/* ===== RCM v2: same type system as the live homepage ===== */
+/* hero: two-line heading so both buttons sit in the first screen */
+/* labels above headings: the homepage eyebrow */
+/* headings and text: homepage weights and sizes */
+/* subnav: quiet, the same size as the main menu */
+/* calculator results: one row each, label left and amount right, so large amounts never spill */#mof-embed#mof-embed .ic-star{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%22%2F%3E%3C%2Fsvg%3E")}
+
+/* ===== Practice growth page (.hp-growth), built on the RCM page styles ===== */
+/* what you get: four columns */
+/* real example */
+/* booking demo */
+@keyframes gwIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 60-mile reach */
+/* calculator plan picker */
+/* compare table */
+/* pricing: two plans and add-ons */
+#mof-embed#mof-embed .hp-final-legal{max-width:860px;margin:18px auto 0;text-align:center;color:var(--hp-mute);font-size:14px;line-height:1.6}
+
+/* ===== One type system for every service page (.hp-ai = AI receptionist, RCM, practice growth, virtual assistant, practice management) =====
+   Outfit throughout, as on Dr. Agrawal's reference pages: 700 for H1/H2, 600 for H3, 400 for text,
+   bold sentence-case labels above headings.
+   Scale: H1 40–50px · H2 46px · H3 section 24px · H3 card 20px · lead 19px · body 16px · small 14px */
+/* H1 */
+/* labels above headings */
+/* H2 */
+/* H3: one weight everywhere */
+/* H3 card size */
+/* H3 section size (sub-headings and plan names) */
+/* H3 in the booking area: same as the homepage */
+/* body text */
+
+/* ===== Virtual assistant page (.hp-va), built on the RCM and growth page styles ===== */
+
+/* ===== Outfit labels above headings, as on the reference pages: bold, sentence case, no letter-spacing ===== */
+#mof-embed#mof-embed .hp-page .eyebrow{font:700 17px/1.35 Outfit,"Segoe UI",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+
+/* ===== Practice management page (.hp-pm) ===== */
+/* 90-day plan */
+/* what you get */
+/* AI agents */
+/* no-show demo */
+#mof-embed#mof-embed .pm-ns-fill{grid-column:1/-1;margin-top:4px;padding:6px 10px;border-radius:8px;background:var(--try);color:#fff;font-size:13px;font-weight:700;animation:gwIn .35s ease}
+/* fee calculator */
+/* pricing */
+
+/* ===== Homepage sections added from the reference home page ===== */
+#mof-embed#mof-embed .hp-ways-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:#EAF0FF;color:var(--hp-blue)}
+#mof-embed#mof-embed .hp-ways-ic .ic{width:22px;height:22px}
+/* five ways */
+/* problem finder */
+#mof-embed#mof-embed .hp-f2-tag{position:absolute;top:-11px;right:14px;padding:3px 10px;border-radius:999px;background:var(--hp-green);color:#fff;font-size:12.5px;font-weight:700}
+/* solutions */
+/* three steps */
+/* data safe */
+
+/* ===== Pricing page (.pr-page) ===== */
+#mof-embed#mof-embed .pr-hero{padding:56px 0 24px;background:linear-gradient(180deg,#F3F7FF,#fff)}
+#mof-embed#mof-embed .hp-page.pr-page h1{font-size:clamp(36px,3.6vw,52px);line-height:1.08;margin:10px 0 12px;color:var(--hp-navy)}
+#mof-embed#mof-embed .pr-hero .lead{max-width:760px;font-size:19px;color:var(--hp-mute)}
+#mof-embed#mof-embed .pr-jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#mof-embed#mof-embed .pr-jump a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--hp-line);color:var(--hp-navy);font-weight:600;font-size:15.5px;text-decoration:none;transition:border-color .2s,color .2s}
+#mof-embed#mof-embed .pr-jump a:hover{border-color:var(--hp-blue);color:var(--hp-blue)}
+#mof-embed#mof-embed .pr-jump .ic{width:18px;height:18px;color:var(--hp-blue)}
+#mof-embed#mof-embed .pr-list{display:grid;gap:22px;padding-top:24px;padding-bottom:56px}
+#mof-embed#mof-embed .pr-svc{padding:28px;border-radius:24px;background:#fff;border:1px solid var(--hp-line);scroll-margin-top:110px}
+#mof-embed#mof-embed .pr-svc-head{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+#mof-embed#mof-embed .pr-svc-head > div{flex:1}
+#mof-embed#mof-embed .hp-page .pr-svc h2{font-size:26px;margin:0 0 2px;color:var(--hp-navy)}
+#mof-embed#mof-embed .pr-svc-head p{margin:0;color:var(--hp-mute);font-size:16.5px}
+#mof-embed#mof-embed .pr-tiers{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+#mof-embed#mof-embed .pr-tier{position:relative;padding:18px;border-radius:18px;background:var(--hp-soft);border:1px solid var(--hp-line)}
+#mof-embed#mof-embed .pr-tier b{display:block;font-size:16px;color:var(--hp-navy)}
+#mof-embed#mof-embed .pr-tier strong{display:inline-block;margin-top:6px;font-size:36px;line-height:1;color:var(--hp-blue)}
+#mof-embed#mof-embed .pr-tier small{margin-left:6px;font-size:15px;color:var(--hp-mute)}
+#mof-embed#mof-embed .pr-tier p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--hp-mute)}
+#mof-embed#mof-embed .pr-pop{background:#fff;border:2px solid var(--hp-green)}
+#mof-embed#mof-embed .pr-badge{position:absolute;top:-11px;right:14px;padding:3px 10px;border-radius:999px;background:var(--hp-green);color:#fff;font-size:12.5px;font-weight:700}
+#mof-embed#mof-embed .pr-fee .pr-tier{background:#fff}
+#mof-embed#mof-embed .pr-terms{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px}
+#mof-embed#mof-embed .pr-terms li{display:flex;gap:8px;font-size:15.5px;color:var(--hp-navy)}
+#mof-embed#mof-embed .pr-terms .ic{flex:none;width:16px;height:16px;margin-top:4px;color:var(--hp-green)}
+#mof-embed#mof-embed .pr-other{padding:22px 28px;border-radius:20px;background:var(--hp-soft);border:1px solid var(--hp-line)}
+#mof-embed#mof-embed .hp-page .pr-other h2{font-size:22px;margin:0 0 6px}
+#mof-embed#mof-embed .pr-other p{margin:0;color:var(--hp-mute)}
+@media (max-width:860px){#mof-embed#mof-embed .pr-tiers{grid-template-columns:minmax(0,1fr)}#mof-embed#mof-embed .pr-svc-head{flex-wrap:wrap}#mof-embed#mof-embed .pr-svc{padding:20px}}
+/* Elements hidden with the hidden attribute stay hidden, whatever display a component style gives them */
+#mof-embed#mof-embed .hp-page [hidden]{display:none!important}
+
+#mof-embed#mof-embed{margin:0;padding:0;min-height:0}
+</style>
+<div id="mof-embed">
+<div class="hp-page pr-page">
+<section class="pr-hero"><div class="wrap">
+<span class="eyebrow">Pricing</span>
+<h1>Clear prices, <span class="hl">published for every service</span></h1>
+<p class="lead">No hidden fees and no setup fees. Start with one service or hand us the whole back office. Each service page has a calculator, so you can see your own numbers.</p>
+<nav class="pr-jump" aria-label="Jump to a service"><a href="#billing"><span class="ic ic-wallet" aria-hidden="true"></span><span>Medical billing (RCM)</span></a><a href="#ai"><span class="ic ic-phone" aria-hidden="true"></span><span>AI receptionist</span></a><a href="#growth"><span class="ic ic-star" aria-hidden="true"></span><span>Website and Google reviews</span></a><a href="#va"><span class="ic ic-users" aria-hidden="true"></span><span>Virtual medical assistants</span></a><a href="#pm"><span class="ic ic-building" aria-hidden="true"></span><span>Full practice management</span></a></nav>
+</div></section>
+<div class="wrap pr-list">
+<section class="pr-svc" id="billing" aria-labelledby="h-billing">
+<div class="pr-svc-head"><span class="hp-ways-ic"><span class="ic ic-wallet" aria-hidden="true"></span></span><div><h2 id="h-billing">Medical billing (RCM)</h2><p>A percent of what we collect. No setup fee, no monthly minimum.</p></div><a class="btn btn-ghost" href="/revenue-cycle-management/">See billing details</a></div>
+<div class="pr-tiers" style="--n:3"><div class="pr-tier"><b>Basic</b><strong>2.5%</strong><small>of collections</small><p>Claims, payment posting, denials, follow-up and reports</p></div><div class="pr-tier pr-pop"><span class="pr-badge">Most chosen</span><b>Enhanced</b><strong>4%</strong><small>of collections</small><p>Adds daily eligibility checks, prior authorizations and patient payments</p></div><div class="pr-tier"><b>Comprehensive</b><strong>6%</strong><small>of collections</small><p>Adds patient statements and collections; clearinghouse and software fees covered</p></div></div>
+<ul class="pr-terms"><li><span class="ic ic-check" aria-hidden="true"></span><span>Free billing analysis in 5 business days</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>Monthly invoice, due within 15 days</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>After the first term, 30 days' written notice</span></li></ul>
+</section>
+<section class="pr-svc" id="ai" aria-labelledby="h-ai">
+<div class="pr-svc-head"><span class="hp-ways-ic"><span class="ic ic-phone" aria-hidden="true"></span></span><div><h2 id="h-ai">AI receptionist</h2><p>A monthly plan plus usage. Your first 30 days are free.</p></div><a class="btn btn-ghost" href="/ai-voice-agent-for-healthcare/">See AI receptionist details</a></div>
+<div class="pr-tiers" style="--n:3"><div class="pr-tier"><b>Standalone</b><strong>$250</strong><small>a month</small><p>24/7 answering, confirmations, no-show recovery and review requests</p></div><div class="pr-tier pr-pop"><span class="pr-badge">Most chosen</span><b>Google Calendar</b><strong>$349</strong><small>a month</small><p>Books, moves and cancels visits in Google Calendar</p></div><div class="pr-tier"><b>EMR integrated</b><strong>$499</strong><small>a month</small><p>Books visits directly in your EMR or practice system</p></div></div>
+<ul class="pr-terms"><li><span class="ic ic-check" aria-hidden="true"></span><span>Plus $0.35 per AI minute and $0.08 per text</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>Standalone also $1,500 a year</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>Hear it now: call 706-813-3552</span></li></ul>
+</section>
+<section class="pr-svc" id="growth" aria-labelledby="h-growth">
+<div class="pr-svc-head"><span class="hp-ways-ic"><span class="ic ic-star" aria-hidden="true"></span></span><div><h2 id="h-growth">Website and Google reviews</h2><p>Per location. Website build included, no setup fee.</p></div><a class="btn btn-ghost" href="/digital-marketing-solutions/">See practice growth details</a></div>
+<div class="pr-tiers" style="--n:2"><div class="pr-tier pr-pop"><span class="pr-badge">Most chosen</span><b>Growth</b><strong>$400</strong><small>a month</small><p>Website, online booking, Google profile, review requests, monthly report</p></div><div class="pr-tier"><b>Premium</b><strong>$800</strong><small>a month</small><p>Adds town pages, blog articles, review replies and more listings, up to 60 miles</p></div></div>
+<ul class="pr-terms"><li><span class="ic ic-check" aria-hidden="true"></span><span>Price fixed for your first 12 months</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>First 90 days, then month to month with 30 days' notice</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>You own your website, domain and Google profile</span></li></ul>
+</section>
+<section class="pr-svc" id="va" aria-labelledby="h-va">
+<div class="pr-svc-head"><span class="hp-ways-ic"><span class="ic ic-users" aria-hidden="true"></span></span><div><h2 id="h-va">Virtual medical assistants</h2><p>Pay by the hour for one dedicated, HIPAA-trained assistant.</p></div><a class="btn btn-ghost" href="/virtual-staffing-solutions/">See virtual assistant details</a></div>
+<div class="pr-tiers" style="--n:2"><div class="pr-tier pr-pop"><span class="pr-badge">Most chosen</span><b>Full time</b><strong>$9</strong><small>an hour</small><p>40 hours a week, about $1,560 a month</p></div><div class="pr-tier"><b>Part time</b><strong>$12</strong><small>an hour</small><p>At least 4 hours a day or 20 hours a week, about $1,040 a month</p></div></div>
+<ul class="pr-terms"><li><span class="ic ic-check" aria-hidden="true"></span><span>No setup fee: matching, training and onboarding included</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>Business Associate Agreement signed with your practice</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>30 days' written notice</span></li></ul>
+</section>
+<section class="pr-svc" id="pm" aria-labelledby="h-pm">
+<div class="pr-svc-head"><span class="hp-ways-ic"><span class="ic ic-building" aria-hidden="true"></span></span><div><h2 id="h-pm">Full practice management</h2><p>One fee for billing, the AI-assisted EMR, the AI receptionist, booking and your website.</p></div><a class="btn btn-ghost" href="/practice-management/">See practice management details</a></div>
+<div class="pr-tiers pr-fee" style="--n:3"><div class="pr-tier"><b>Monthly minimum</b><strong>$2,000</strong><small>a month</small><p>The least you pay in any month</p></div><div class="pr-tier"><b>Or</b><strong>10%</strong><small>of collections</small><p>Of the money your practice receives that month</p></div><div class="pr-tier"><b>Or</b><strong>50%</strong><small>of the increase</small><p>Over the same month last year</p></div></div>
+<ul class="pr-terms"><li><span class="ic ic-check" aria-hidden="true"></span><span>Your fee is whichever of the three is highest</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>No setup fee. Billing starts within 7 days of signing</span></li><li><span class="ic ic-check" aria-hidden="true"></span><span>3-year minimum only if we move your old charts; otherwise 30 days' notice</span></li></ul>
+</section>
+<section class="pr-other"><h2>Other services</h2><p>Chronic care management, remote patient and therapeutic monitoring, provider credentialing, healthcare IT and telehealth are quoted to your practice. <a href="/our-services/">See all services</a>.</p></section>
+</div>
+<section class="hp-final"><div class="wrap"><div class="hp-final-band">
+<div><h2>Not sure which fits?</h2><p>Tell us what is hardest in your practice. We will show you the right service and your exact price, at no cost.</p></div>
+<div class="hp-final-actions"><a class="btn btn-white btn-lg" href="/request-a-demo/">Book a free consultation</a><a class="hp-final-call" href="tel:+1-877-581-8810"><span class="ic ic-phone" aria-hidden="true"></span><span>Or call 877-581-8810</span></a><a class="hp-final-call" href="/#finder"><span class="ic ic-search" aria-hidden="true"></span><span>Or use the problem finder</span></a></div>
+</div>
+<p class="hp-final-legal">Prices shown are starting prices; your written agreement sets the final terms. Results depend on each practice and are not guaranteed.</p>
+</div></section>
+</div>
+</div>
+<script>
+window.MOF_INTEGRATION_CONFIG = window.MOF_INTEGRATION_CONFIG || { demoEndpoint: "https://mof-eta.vercel.app/api/submit-demo" };
+if (!window.__mofEmbedLoaded) { window.__mofEmbedLoaded = true;
+/* Medical Office Force: AI Revenue Velocity site. One script for every page. No libraries. */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var money = function (n) {
+    var neg = n < 0; n = Math.abs(Math.round(n));
+    return (neg ? "−$" : "$") + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  };
+  var PLANS = {
+    standard: { name: "Standard AI", pct: 4.5, ar: 45 },
+    velocity: { name: "Velocity AI", pct: 5.0, ar: 30 },
+    enterprise: { name: "Complete Enterprise AI", pct: 7.5, ar: 30 }
+  };
+  var CONTACT_EMAIL = "contact@medicalofficeforce.com";
+  var CONTACT_PHONE = "+1-877-581-8810";
+
+  /* ---------------- Navigation ---------------- */
+  function initNav() {
+    var toggle = $(".menu-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var open = document.body.classList.toggle("nav-open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      });
+    }
+    $$(".nav-dd > button").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var dd = btn.parentElement, isOpen = dd.classList.contains("open");
+        $$(".nav-dd.open").forEach(function (o) { o.classList.remove("open"); $("button", o).setAttribute("aria-expanded", "false"); });
+        if (!isOpen) { dd.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+      });
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".nav-dd")) $$(".nav-dd.open").forEach(function (o) { o.classList.remove("open"); $("button", o).setAttribute("aria-expanded", "false"); });
+      if (!e.target.closest(".tip")) $$(".tip.open").forEach(function (t) { t.classList.remove("open"); $(".tip-btn", t).setAttribute("aria-expanded", "false"); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      $$(".nav-dd.open").forEach(function (o) { o.classList.remove("open"); $("button", o).setAttribute("aria-expanded", "false"); });
+      $$(".tip.open").forEach(function (t) { t.classList.remove("open"); });
+      if (document.body.classList.contains("nav-open") && toggle) toggle.click();
+    });
+    // Close the mobile menu when an in-page link is chosen
+    $$(".nav a").forEach(function (a) {
+      a.addEventListener("click", function () {
+        if (document.body.classList.contains("nav-open") && toggle) toggle.click();
+      });
+    });
+  }
+
+  /* ---------------- Floating demo button ---------------- */
+  function initFloat() {
+    if (document.body.classList.contains("no-float")) return;
+    var forms = $$("[data-demo-form]");
+    var visibleForm = false;
+    if ("IntersectionObserver" in window && forms.length) {
+      var io = new IntersectionObserver(function (entries) {
+        visibleForm = entries.some(function (en) { return en.isIntersecting; });
+        update();
+      }, { threshold: 0.05 });
+      forms.forEach(function (f) { io.observe(f); });
+    }
+    var footerVisible = false;
+    var footer = document.querySelector(".site-footer");
+    if ("IntersectionObserver" in window && footer) {
+      new IntersectionObserver(function (entries) {
+        footerVisible = entries.some(function (en) { return en.isIntersecting; });
+        update();
+      }, { threshold: 0 }).observe(footer);
+    }
+    function update() {
+      var show = window.scrollY > 500 && !visibleForm && !footerVisible;
+      document.body.classList.toggle("show-float", show);
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  }
+
+  /* ---------------- Tooltips ---------------- */
+  function initTips() {
+    $$(".tip-btn").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var t = b.closest(".tip"), was = t.classList.contains("open");
+        $$(".tip.open").forEach(function (o) { o.classList.remove("open"); $(".tip-btn", o).setAttribute("aria-expanded", "false"); });
+        if (!was) { t.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+      });
+    });
+  }
+
+  /* ---------------- ROI / money-leaking calculator ---------------- */
+  function initCalc() {
+    $$("[data-calc]").forEach(function (c) {
+      var rev = $("[name=rev]", c), fee = $("[name=fee]", c), ar = $("[name=ar]", c), den = $("[name=den]", c);
+      var o = {
+        rev: $("[data-o=rev]", c), fee: $("[data-o=fee]", c),
+        cash: $("[data-o=cash]", c), denial: $("[data-o=denial]", c),
+        feediff: $("[data-o=feediff]", c), feelbl: $("[data-o=feelbl]", c),
+        net: $("[data-o=net]", c), plan: $("[data-o=plan]", c), cta: $("[data-o=cta]", c),
+        mathRev: $("[data-o=mrev]", c), mathAr: $("[data-o=mar]", c), mathPct: $("[data-o=mpct]", c)
+      };
+      function calc() {
+        var R = +rev.value, F = +fee.value, D = +ar.value, Dn = +den.value;
+        var planKey = (D >= 60 || Dn >= 15) ? "enterprise" : "velocity";
+        var P = PLANS[planKey];
+        var cash = Math.max(0, R * (D - P.ar) / 30);
+        var denial = R * (Dn / 100) * 0.35;
+        var feeDiff = R * 12 * (F - P.pct) / 100;
+        var net = denial * 12 + feeDiff;
+        o.rev.textContent = money(R);
+        o.fee.textContent = F.toFixed(1) + "%";
+        o.cash.textContent = money(cash);
+        o.denial.textContent = money(denial);
+        o.feediff.textContent = money(feeDiff);
+        o.feelbl.textContent = feeDiff >= 0 ? "Billing-fee savings per year" : "Added billing fee per year";
+        o.net.textContent = money(net);
+        o.plan.textContent = P.name + " (" + P.pct.toFixed(1) + "% of collections)";
+        if (o.mathRev) o.mathRev.textContent = money(R);
+        if (o.mathAr) o.mathAr.textContent = D + " → " + P.ar + " days";
+        if (o.mathPct) o.mathPct.textContent = P.pct.toFixed(1) + "%";
+        var bucket = R < 50000 ? "lt50" : R < 150000 ? "50-150" : R < 300000 ? "150-300" : "300plus";
+        o.cta.setAttribute("href", "/request-a-demo/?plan=" + planKey + "&collections=" + bucket + "#book");
+        rev.setAttribute("aria-valuetext", money(R) + " per month");
+        fee.setAttribute("aria-valuetext", F.toFixed(1) + " percent");
+      }
+      [rev, fee, ar, den].forEach(function (i) { i.addEventListener("input", calc); i.addEventListener("change", calc); });
+      calc();
+    });
+  }
+
+  /* ---------------- Switch & Save toggle ---------------- */
+  function initSwitch() {
+    $$("[data-switch]").forEach(function (box) {
+      var btns = $$(".switch button", box);
+      function set(mode) {
+        box.setAttribute("data-mode", mode);
+        btns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-set") === mode ? "true" : "false"); });
+        $$("[data-trad]", box).forEach(function (el) { el.textContent = el.getAttribute(mode === "mof" ? "data-mof" : "data-trad"); });
+        var fill = $(".tl-fill", box);
+        if (fill) {
+          fill.style.width = mode === "mof" ? "33%" : "100%";
+          fill.style.background = mode === "mof" ? "var(--green)" : "#6B7280";
+          fill.textContent = mode === "mof" ? "Cash in by day 30" : "Cash trickles in through day 90+";
+        }
+      }
+      btns.forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-set")); }); });
+      set(box.getAttribute("data-mode") || "mof");
+    });
+  }
+
+  /* ---------------- Pricing volume filter ---------------- */
+  function initPricing() {
+    var box = $("[data-pricing]");
+    if (!box) return;
+    var btns = $$(".vol-filter button", box), custom = $("#custom-collections", box);
+    function show(v) {
+      $$("[data-est]", box).forEach(function (el) {
+        var p = PLANS[el.getAttribute("data-est")];
+        el.innerHTML = "At <b>" + money(v) + "</b>/month in collections, your fee is about <b>" + money(v * p.pct / 100) + "/month</b>.";
+      });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        if (custom) custom.value = "";
+        show(+b.getAttribute("data-vol"));
+      });
+    });
+    if (custom) {
+      custom.addEventListener("input", function () {
+        var v = parseInt(custom.value.replace(/[^0-9]/g, ""), 10);
+        if (!v) return;
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        show(v);
+      });
+    }
+    show(100000);
+  }
+
+  /* ---------------- FAQ search ---------------- */
+  function initFaqSearch() {
+    var input = $("#faq-search");
+    if (!input) return;
+    var count = $("#faq-count");
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      $$(".faq details").forEach(function (d) {
+        var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+        d.hidden = !hit; if (hit) shown++;
+        if (q && hit) d.open = true;
+        if (!q) d.open = false;
+      });
+      $$(".faq-cat").forEach(function (c) { c.hidden = !$$("details", c).some(function (d) { return !d.hidden; }); });
+      if (count) count.textContent = q ? shown + " matching answer" + (shown === 1 ? "" : "s") : "";
+    });
+  }
+
+  /* ---------------- Demo booking (2 steps) ---------------- */
+  var HOLIDAYS = ["2026-11-26","2026-11-27","2026-12-24","2026-12-25","2026-12-31","2027-01-01","2027-01-18","2027-02-15","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-11-26","2027-12-24","2027-12-31"];
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function etOffset(y, m, d) { // minutes, e.g. -300 for EST
+    try {
+      var f = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "shortOffset" });
+      var part = f.formatToParts(new Date(Date.UTC(y, m - 1, d, 17))).filter(function (p) { return p.type === "timeZoneName"; })[0].value; // "GMT-5"
+      var mm = part.match(/GMT([+-]\d+)(?::(\d+))?/);
+      if (mm) return (+mm[1]) * 60 + (mm[2] ? (mm[1][0] === "-" ? -1 : 1) * +mm[2] : 0);
+    } catch (e) {}
+    return -300;
+  }
+  function etDateParts(d) {
+    var f = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" });
+    var o = {}; f.formatToParts(d).forEach(function (p) { o[p.type] = p.value; });
+    return o;
+  }
+  function businessDays(n) {
+    var out = [], t = new Date(), p = etDateParts(t);
+    var y = +p.year, m = +p.month, d = +p.day;
+    var cur = new Date(Date.UTC(y, m - 1, d));
+    while (out.length < n) {
+      cur = new Date(cur.getTime() + 864e5);
+      var dow = cur.getUTCDay(), iso = cur.getUTCFullYear() + "-" + pad(cur.getUTCMonth() + 1) + "-" + pad(cur.getUTCDate());
+      if (dow === 0 || dow === 6 || HOLIDAYS.indexOf(iso) !== -1) continue;
+      out.push({ iso: iso, y: cur.getUTCFullYear(), m: cur.getUTCMonth() + 1, d: cur.getUTCDate(), dow: dow });
+    }
+    return out;
+  }
+  var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function slotDate(day, hh, mm) {
+    var off = etOffset(day.y, day.m, day.d);
+    return new Date(Date.UTC(day.y, day.m - 1, day.d, hh, mm) - off * 60000);
+  }
+  function fmtLocal(date) {
+    return date.toLocaleString(undefined, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+  function fmtET(date) {
+    return date.toLocaleString("en-US", { timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) + " Eastern";
+  }
+  function icsStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+
+
+  /* ---------------- Homepage: "Where does your practice hurt?" and service tabs ---------------- */
+  function track(ev, data) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, data || {})); } catch (e) {} }
+  function initFinder() {
+    $$("[data-finder]").forEach(function (box) {
+      var chips = $$("[data-rx-open]", box);
+      var panels = $$("[data-rx]", box);
+      function show(id, user) {
+        var p = $("[data-rx='" + id + "']", box);
+        if (!p) return false;
+        panels.forEach(function (x) { x.hidden = x !== p; });
+        chips.forEach(function (c) { if (c.getAttribute("data-rx-open") === id) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
+        if (user) {
+          track("finder_problem", { finder_problem: id });
+          if (window.innerWidth < 900) p.scrollIntoView({ behavior: "smooth", block: "start" });
+          p.focus({ preventScroll: true });
+        }
+        return true;
+      }
+      chips.forEach(function (a) {
+        a.addEventListener("click", function (e) { if (show(a.getAttribute("data-rx-open"), true)) e.preventDefault(); });
+      });
+      show(box.getAttribute("data-default") || (chips[0] && chips[0].getAttribute("data-rx-open")), false);
+      $$("[data-track='finder_demo']", box).forEach(function (a) {
+        a.addEventListener("click", function () { track("finder_demo", { finder_problem: a.getAttribute("data-problem") }); });
+      });
+    });
+    $$("[data-track='demo_line']").forEach(function (a) { a.addEventListener("click", function () { track("ai_demo_line_call", {}); }); });
+    $$("[data-track='dr_15min']").forEach(function (a) { a.addEventListener("click", function () { track("dr_agrawal_15min", { link_url: a.href }); }); });
+  }
+  function initTabs() {
+    $$("[data-tabs]").forEach(function (box) {
+      var tabs = $$("[role='tab']", box);
+      if (!tabs.length) return;
+      function select(t, focus) {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute("aria-selected", on ? "true" : "false");
+          x.tabIndex = on ? 0 : -1;
+          var panel = document.getElementById(x.getAttribute("aria-controls"));
+          if (panel) panel.hidden = !on;
+        });
+        if (focus) t.focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { select(t); track("service_tab", { service_tab: t.textContent.trim() }); });
+        t.addEventListener("keydown", function (e) {
+          var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+          if (n === null) return;
+          e.preventDefault();
+          select(tabs[(n + tabs.length) % tabs.length], true);
+        });
+      });
+      box.classList.add("ready");
+      select(tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0]);
+    });
+  }
+
+  function initDemoForms() {
+    var params = new URLSearchParams(location.search);
+    $$("[data-demo-form]").forEach(function (root, idx) {
+      var form = $("form", root);
+      var s1 = $("[data-step='1']", root), s2 = $("[data-step='2']", root), done = $("[data-step='done']", root);
+      var tabs = $$(".form-steps .fs", root);
+      var datesBox = $(".dates", root), timesBox = $(".times", root), slotOut = $(".selected-slot", root);
+      var chosenDay = null, chosenTime = null;
+      var activeRequestId = null;
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      var tzNote = $(".tz-note", root);
+      if (tzNote && tz && tz !== "America/New_York") tzNote.textContent = "Times are shown in Eastern Time. Your local time (" + tz.replace(/_/g, " ") + ") appears after you pick a slot.";
+
+      // Prefill from URL (pricing buttons and calculator)
+      var plan = params.get("plan"), col = params.get("collections"), svc = params.get("service");
+      if (plan && form.plan) { form.plan.value = plan; if (form.service && !svc) form.service.value = "rcm"; }
+      if (svc && form.service) form.service.value = svc;
+      if (col && form.collections) form.collections.value = col;
+      var prob = params.get("problem");
+      if (prob) {
+        var PB = { denials: "High denials", calls: "Missed calls / voicemail", priorauth: "Prior-auth delays", balances: "Slow collections", staffing: "Staffing shortage", care: "Care management revenue", growth: "Need more new patients", "switch": "Slow collections" };
+        $$("input[name='bottleneck']", form).forEach(function (c) { if (c.value === PB[prob]) c.checked = true; });
+      }
+
+      // Dates
+      businessDays(15).forEach(function (day) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "date-btn"; b.setAttribute("aria-pressed", "false");
+        b.innerHTML = "<small>" + DOW[day.dow] + "</small><b>" + MON[day.m - 1] + " " + day.d + "</b>";
+        b.setAttribute("aria-label", DOW[day.dow] + " " + MON[day.m - 1] + " " + day.d);
+        b.addEventListener("click", function () {
+          $$(".date-btn", datesBox).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+          b.setAttribute("aria-pressed", "true");
+          chosenDay = day; chosenTime = null; renderTimes(); showSlot();
+          hideErr("date");
+        });
+        datesBox.appendChild(b);
+      });
+      function renderTimes() {
+        timesBox.innerHTML = "";
+        if (!chosenDay) { timesBox.innerHTML = '<p class="muted small" style="grid-column:1/-1;margin:0">Pick a date first.</p>'; return; }
+        var slots = [];
+        for (var hh = 9; hh < 17; hh++) { slots.push([hh, 0]); slots.push([hh, 30]); }
+        slots.forEach(function (s) {
+          var h = s[0], mi = s[1];
+          var b = document.createElement("button");
+          var label = (h > 12 ? h - 12 : h) + ":" + pad(mi) + (h >= 12 ? " PM" : " AM");
+          b.type = "button"; b.className = "time-btn"; b.textContent = label; b.setAttribute("aria-pressed", "false");
+          b.setAttribute("aria-label", label + " Eastern");
+          b.addEventListener("click", function () {
+            $$(".time-btn", timesBox).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            b.setAttribute("aria-pressed", "true");
+            chosenTime = { h: h, m: mi }; showSlot(); hideErr("time");
+          });
+          timesBox.appendChild(b);
+        });
+      }
+      function showSlot() {
+        if (!chosenDay || !chosenTime) { slotOut.classList.remove("show"); slotOut.textContent = ""; return; }
+        var dt = slotDate(chosenDay, chosenTime.h, chosenTime.m);
+        var txt = "Selected: " + fmtET(dt);
+        if (tz && tz !== "America/New_York") txt += " (your time: " + fmtLocal(dt) + ")";
+        slotOut.textContent = txt; slotOut.classList.add("show");
+      }
+      renderTimes();
+
+      function showErr(name, msg) {
+        var el = $("[data-err='" + name + "']", root);
+        if (el) { el.textContent = msg; el.classList.add("show"); }
+        var f = form.elements[name]; if (f && f.classList) f.classList.add("err");
+      }
+      function hideErr(name) {
+        var el = $("[data-err='" + name + "']", root);
+        if (el) el.classList.remove("show");
+        var f = form.elements[name]; if (f && f.classList) f.classList.remove("err");
+      }
+      ["service", "specialty", "collections", "name", "practice", "email", "phone"].forEach(function (n) {
+        var f = form.elements[n]; if (f) f.addEventListener("input", function () { hideErr(n); });
+      });
+      $$("input[name=bottleneck]", form).forEach(function (c) { c.addEventListener("change", function () { hideErr("bottleneck"); }); });
+      form.elements.consent.addEventListener("change", function () { hideErr("consent"); });
+
+      function go(step, quiet) {
+        s1.hidden = step !== 1; s2.hidden = step !== 2; done.hidden = step !== "done";
+        tabs[0].classList.toggle("on", step === 1); tabs[0].classList.toggle("done", step !== 1);
+        tabs[1].classList.toggle("on", step === 2); tabs[1].classList.toggle("done", step === "done");
+        if (quiet) return;
+        var top = root.getBoundingClientRect().top + window.scrollY - 110;
+        if (Math.abs(window.scrollY - top) > 200) window.scrollTo({ top: top, behavior: "smooth" });
+        var focusEl = step === 1 ? form.specialty : step === 2 ? $(".date-btn", datesBox) : $("h3", done);
+        if (focusEl) setTimeout(function () { focusEl.focus({ preventScroll: true }); }, 350);
+      }
+
+      $("[data-next]", root).addEventListener("click", function () {
+        var ok = true;
+        if (form.service && !form.service.value) { showErr("service", "Please choose what you need help with."); ok = false; }
+        if (!form.specialty.value) { showErr("specialty", "Please choose your specialty."); ok = false; }
+        if (!form.collections.value) { showErr("collections", "Please choose your monthly collections."); ok = false; }
+        if (!$$("input[name=bottleneck]:checked", form).length) { showErr("bottleneck", "Pick at least one bottleneck."); ok = false; }
+        if (ok) go(2);
+      });
+      $("[data-back]", root).addEventListener("click", function () { go(1); });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var ok = true;
+        if (!chosenDay) { showErr("date", "Please pick a date."); ok = false; }
+        else if (!chosenTime) { showErr("time", "Please pick a time."); ok = false; }
+        if (form.name.value.trim().length < 2) { showErr("name", "Please enter your name."); ok = false; }
+        if (form.practice.value.trim().length < 2) { showErr("practice", "Please enter your practice name."); ok = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.value.trim())) { showErr("email", "Please enter a valid email."); ok = false; }
+        if (form.phone.value.replace(/\D/g, "").length < 10) { showErr("phone", "Please enter a 10-digit phone number."); ok = false; }
+        if (!form.consent.checked) { showErr("consent", "Please check the box so we can contact you."); ok = false; }
+        if (!ok) { var first = $(".err-msg.show", root); if (first) first.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+
+        var start = slotDate(chosenDay, chosenTime.h, chosenTime.m), end = new Date(start.getTime() + 30 * 60000);
+        var data = {
+          service: form.service ? form.service.value : "", specialty: form.specialty.value, collections: form.collections.value,
+          bottlenecks: $$("input[name=bottleneck]:checked", form).map(function (c) { return c.value; }),
+          plan: form.plan.value, name: form.name.value.trim(), role: form.role.value,
+          practice: form.practice.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim(),
+          providers: form.providers.value, billing: form.billing.value, notes: form.notes.value.trim(),
+          slotISO: start.toISOString(), slotET: fmtET(start), visitorTZ: tz,
+          page: location.pathname, website: form.website.value, consent: form.consent.checked
+        };
+        var btn = $("button[type=submit]", form), old = btn.textContent;
+        btn.disabled = true; btn.textContent = "Sending…";
+        var title = "Medical Office Force: Free Consultation";
+        var details = "Free consultation with Medical Office Force for " + data.practice + ". We will call " + data.phone + " or send a video link to " + data.email + ". Questions: " + CONTACT_PHONE;
+        var gcal = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
+          "&dates=" + icsStamp(start) + "/" + icsStamp(end) + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent("Phone / video call");
+        var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Medical Office Force//Demo//EN","BEGIN:VEVENT",
+          "UID:" + Date.now() + "@medicalofficeforce.com","DTSTAMP:" + icsStamp(new Date()),"DTSTART:" + icsStamp(start),"DTEND:" + icsStamp(end),
+          "SUMMARY:" + title,"DESCRIPTION:" + details.replace(/[,;]/g, "\\$&"),"LOCATION:Phone / video call","END:VEVENT","END:VCALENDAR"].join("\r\n");
+
+        function finish(sent, result) {
+          btn.disabled = false; btn.textContent = old;
+          $("[data-o=slot]", done).textContent = fmtET(start) + (tz && tz !== "America/New_York" ? " | your time: " + fmtLocal(start) : "");
+          $("[data-o=gcal]", done).href = gcal;
+          var dl = $("[data-o=ics]", done);
+          dl.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+          var okMessage = $("[data-o=sent]", done), fb = $("[data-o=fallback]", done);
+          okMessage.hidden = false;
+          fb.hidden = true;
+          if (result && result.dryRun) {
+            okMessage.textContent = "Test submission validated successfully. No lead was created in Monday CRM or Jotform because the local integration is running in safe test mode.";
+          } else {
+            okMessage.textContent = (result && result.message) || "Your enquiry has been received. An MOF specialist will contact you to confirm your requested meeting time. This is a request, not a confirmed calendar reservation.";
+          }
+          go("done");
+          if (window.gtag) window.gtag("event", "generate_lead", { event_category: "demo", value: 1 }); window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "demo_submitted", service: "" }); if (window.fbq) window.fbq("track", "Lead");
+        }
+
+        function createRequestId() {
+          if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+          if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+            throw new Error("This browser cannot create a secure submission reference. Please use an up-to-date browser.");
+          }
+          var bytes = new Uint8Array(16); window.crypto.getRandomValues(bytes);
+          bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
+          var hex = Array.prototype.map.call(bytes, function (b) { return (b + 0x100).toString(16).slice(1); });
+          return hex.slice(0, 4).join("") + "-" + hex.slice(4, 6).join("") + "-" + hex.slice(6, 8).join("") + "-" + hex.slice(8, 10).join("") + "-" + hex.slice(10, 16).join("");
+        }
+
+        var submitError = $("[data-err=submission]", root);
+        if (submitError) { submitError.textContent = ""; submitError.classList.remove("show"); }
+        try {
+          activeRequestId = activeRequestId || createRequestId();
+        } catch (idError) {
+          showErr("submission", idError.message);
+          btn.disabled = false; btn.textContent = old;
+          return;
+        }
+
+        var endpoint = (window.MOF_INTEGRATION_CONFIG && window.MOF_INTEGRATION_CONFIG.demoEndpoint) || "/api/submit-demo";
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Idempotency-Key": activeRequestId },
+          body: JSON.stringify(data)
+        }).then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (payload) {
+            return { httpOk: response.ok, status: response.status, payload: payload };
+          });
+        }).then(function (outcome) {
+          if (outcome.httpOk && outcome.payload && outcome.payload.ok) {
+            activeRequestId = null;
+            finish(true, outcome.payload);
+            return;
+          }
+          var message = (outcome.payload && outcome.payload.message) || "We couldn't deliver your enquiry. Please retry; your information will remain in this form.";
+          showErr("submission", message);
+          btn.disabled = false; btn.textContent = old;
+          var firstError = $("[data-err=submission]", root);
+          if (firstError) firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+        }).catch(function () {
+          showErr("submission", "We couldn't connect to the enquiry service. Check your connection and retry. Your form details are still here.");
+          btn.disabled = false; btn.textContent = old;
+        });
+      });
+
+      $("[data-restart]", root).addEventListener("click", function () {
+        form.reset(); chosenDay = null; chosenTime = null; activeRequestId = null;
+        hideErr("submission");
+        $$(".date-btn", datesBox).forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        renderTimes(); showSlot(); go(1);
+      });
+      go(1, true);
+    });
+  }
+
+  /* ---------------- Year in footer ---------------- */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Example call that plays out once when it comes into view: [data-livecall] with [data-step] items */
+  function initLiveCall() {
+    $$("[data-livecall]").forEach(function (box) {
+      var steps = $$("[data-step]", box), flips = $$("[data-flip]", box);
+      if (reduceMotion || !("IntersectionObserver" in window)) { box.classList.add("is-done"); return; }
+      box.classList.add("is-live");
+      var gaps = { 1: 300, 2: 900, 3: 1700, 4: 3000, 5: 3600, 6: 4400, 7: 5100, 8: 5700 };
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        Object.keys(gaps).forEach(function (n) {
+          setTimeout(function () {
+            steps.forEach(function (el) {
+              if (el.getAttribute("data-step") === n) el.classList.add("is-in");
+              if (el.getAttribute("data-until") === n) el.classList.add("is-gone");
+            });
+            flips.forEach(function (el) { if (el.getAttribute("data-flip") === n) el.classList.add("is-flipped"); });
+          }, gaps[n]);
+        });
+      }, { threshold: 0.35 });
+      io.observe(box);
+    });
+  }
+
+  /* Section bar: underline the section in view */
+  function initSpy() {
+    var bar = $(".mx-subnav"); if (!bar || !("IntersectionObserver" in window)) return;
+    var links = $$('a[href^="#"]', bar).filter(function (a) { return a.getAttribute("href").length > 1 && document.getElementById(a.getAttribute("href").slice(1)); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach(function (a) { io.observe(document.getElementById(a.getAttribute("href").slice(1))); });
+  }
+
+  /* Numbers that glide to their new value */
+  function tween(el, to, fmt) {
+    if (!el) return;
+    var from = +el.getAttribute("data-v") || 0; el.setAttribute("data-v", to);
+    if (reduceMotion || Math.abs(to - from) < 0.01) { el.textContent = fmt(to); return; }
+    var t0 = null, dur = 650;
+    cancelAnimationFrame(el._raf);
+    (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
+  }
+
+  /* Homepage problem finder [data-finder2], as on the reference home page: tap problems, see the best-fit service.
+     Problems in 3 or more areas recommend full practice management. Nothing is sent anywhere. */
+  function initFinder2() {
+    $$("[data-finder2]").forEach(function (box) {
+      var chips = $$("[data-sol]", box), picks = $("[data-f2-picks]", box), order = ["management", "billing", "receptionist", "assistant", "growth"];
+      function render() {
+        var score = {};
+        chips.forEach(function (c) { if (c.getAttribute("aria-pressed") === "true") score[c.getAttribute("data-sol")] = (score[c.getAttribute("data-sol")] || 0) + 1; });
+        var areas = Object.keys(score);
+        if (areas.length >= 3) score.management = (score.management || 0) + 10;
+        var ranked = Object.keys(score).sort(function (a, b) { return (score[b] - score[a]) || (order.indexOf(a) - order.indexOf(b)); });
+        $$("[data-pick]", picks).forEach(function (p) { p.hidden = true; p.classList.remove("is-top"); $(".hp-f2-tag", p).hidden = true; });
+        ranked.forEach(function (k, i) {
+          var p = $('[data-pick="' + k + '"]', picks); if (!p) return;
+          picks.appendChild(p); p.hidden = false;
+          if (i === 0) { p.classList.add("is-top"); $(".hp-f2-tag", p).hidden = false; }
+        });
+        var any = ranked.length > 0;
+        $("[data-f2-empty]", box).hidden = any; $("[data-f2-clear]", box).hidden = !any; $("[data-f2-multi]", box).hidden = areas.length < 3;
+        $("[data-f2-title]", box).textContent = ranked.length > 1 ? "Your best fits, best first" : "Your best fit";
+      }
+      chips.forEach(function (c) {
+        c.addEventListener("click", function () {
+          c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") === "true" ? "false" : "true"); render();
+          track("finder_problem", { finder_problem: c.getAttribute("data-sol") });
+        });
+      });
+      $("[data-f2-clear]", box).addEventListener("click", function () { chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); }); render(); chips[0].focus(); });
+      render();
+    });
+  }
+
+  /* Practice management page: 90-day plan [data-plan90], no-show demo [data-noshow], fee calculator [data-pmcalc] */
+  function initPm() {
+    $$("[data-plan90]").forEach(function (box) {
+      var tabs = $$("[data-ph]", box);
+      function show(id, focus) {
+        tabs.forEach(function (t) { var on = t.getAttribute("data-ph") === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+        $$("[data-ph-panel]", box).forEach(function (p) { p.hidden = p.getAttribute("data-ph-panel") !== id; });
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { show(t.getAttribute("data-ph"), false); });
+        t.addEventListener("keydown", function (e) {
+          var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+          if (!d) return; e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length].getAttribute("data-ph"), true);
+        });
+      });
+    });
+    $$("[data-noshow]").forEach(function (box) {
+      var rows = $$("[data-appt]", box), timers = [], run = $("[data-ns-run]", box);
+      var count = function (k, n) { $('[data-ns="' + k + '"]', box).textContent = n; };
+      function reset() {
+        timers.forEach(clearTimeout); timers = [];
+        rows.forEach(function (r) { r.className = ""; $("em", r).textContent = "Not confirmed yet"; var f = $(".pm-ns-fill", r); if (f) f.remove(); });
+        count("ok", 0); count("move", 0); count("fill", 0); run.disabled = false;
+      }
+      run.addEventListener("click", function () {
+        reset(); run.disabled = true;
+        var ok = 0, mv = 0, fl = 0, gap = reduceMotion ? 0 : 650;
+        rows.forEach(function (r, i) {
+          timers.push(setTimeout(function () {
+            r.className = "is-calling"; $("em", r).textContent = "Calling…";
+            timers.push(setTimeout(function () {
+              if (r.getAttribute("data-r") === "ok") { r.className = "is-ok"; $("em", r).textContent = "Confirmed"; count("ok", ++ok); }
+              else {
+                r.className = "is-move"; $("em", r).textContent = "Moved to " + r.getAttribute("data-to"); count("move", ++mv);
+                var fill = r.getAttribute("data-fill");
+                if (fill) timers.push(setTimeout(function () {
+                  var d = document.createElement("span"); d.className = "pm-ns-fill"; d.textContent = "Slot filled: " + fill; r.appendChild(d); count("fill", ++fl);
+                }, gap));
+              }
+              if (i === rows.length - 1) timers.push(setTimeout(function () { run.disabled = false; }, gap * 2));
+            }, gap));
+          }, i * gap * 1.6));
+        });
+      });
+      $("[data-ns-reset]", box).addEventListener("click", reset);
+    });
+    $$("[data-pmcalc]").forEach(function (box) {
+      var A0 = +box.getAttribute("data-min"), pct = +box.getAttribute("data-pct"), share = +box.getAttribute("data-share");
+      var ecwC = box.getAttribute("data-ecw").split(",").map(Number), amdC = box.getAttribute("data-amd").split(",").map(Number);
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      var why = { A: "The monthly minimum is the highest of the three.", B: pct + "% of your collections is the highest of the three.", C: share + "% of your increase is the highest of the three." };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var now = v.last * (1 + v.grow / 100), inc = Math.max(0, now - v.last);
+        var A = A0, B = now * pct / 100, C = inc * share / 100, fee = Math.max(A, B, C);
+        var which = fee === C && C > Math.max(A, B) ? "C" : fee === B && B > A ? "B" : "A";
+        var ecw = v.prov * ecwC[0] + now * ecwC[1] / 100, amd = v.prov * amdC[0] + now * amdC[1] / 100, top = Math.max(fee, ecw, amd, 1);
+        out("A").textContent = usd(A); out("B").textContent = usd(B); out("C").textContent = usd(C);
+        $$("[data-fp]", box).forEach(function (d) { d.classList.toggle("is-best", d.getAttribute("data-fp") === which); });
+        tween(out("fee"), fee, usd); out("why").textContent = why[which];
+        [["fee", fee, "v1"], ["ecw", ecw, "v2"], ["amd", amd, "v3"]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = (b[1] / top * 100) + "%"; out(b[2]).textContent = usd(b[1]); });
+        out("note").innerHTML = "With " + usd(now) + " a month in collections, you keep <b>" + usd(now - fee) + "</b> a month after our fee. The software prices above do not include an AI receptionist, website, Google profile or old AR clean-up.";
+        out("math").innerHTML = [["Monthly collections last year", usd(v.last)], ["Monthly collections with us (+" + v.grow + "%)", usd(now)], ["Increase over last year", usd(inc)], ["Monthly minimum", usd(A)], [pct + "% of " + usd(now), usd(B)], [share + "% of " + usd(inc), usd(C)], ["Your fee: the highest of the three", usd(fee)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
+  /* Virtual assistant cost calculator: [data-vacalc] */
+  function initVaCalc() {
+    $$("[data-vacalc]").forEach(function (box) {
+      var A = function (k) { return +box.getAttribute("data-" + k); };
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      var month = function (rate, h) { return rate * h * 52 / 12; };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var full = v.hours >= 40, rate = full ? A("full") : A("part");
+        var mof = month(rate, v.hours), inhouse = month(v.wage * (1 + v.extra / 100), v.hours), hr = month(A("hr"), v.hours), pv = month(A("pv"), v.hours);
+        var save = (inhouse - mof) * 12, max = Math.max(mof, inhouse, hr, pv, 1);
+        tween(out("mof"), mof, usd); tween(out("inhouse"), inhouse, usd); tween(out("save"), save, function (n) { return n < 0 ? "-" + usd(-n) : usd(n); });
+        out("mof2").textContent = usd(mof); out("inhouse2").textContent = usd(inhouse); out("hr").textContent = usd(hr); out("pv").textContent = usd(pv);
+        [["mof", mof], ["inhouse", inhouse], ["hr", hr], ["pv", pv]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = (b[1] / max * 100) + "%"; });
+        out("rate").textContent = "Rate used: $" + rate + " an hour (" + (full ? "full time" : "part time") + "). Monthly cost is the hourly rate × hours × 52 weeks ÷ 12. Estimates only.";
+        out("math").innerHTML = [["Hours each week", v.hours], ["Our rate", "$" + rate + " an hour (" + (full ? "full time, 40+ hours" : "part time, under 40 hours") + ")"], ["Your assistant per month", "$" + rate + " × " + v.hours + " × 52 ÷ 12 = " + usd(mof)], ["In-house wage with taxes and benefits", "$" + v.wage.toFixed(2) + " + " + v.extra + "% = $" + (v.wage * (1 + v.extra / 100)).toFixed(2) + " an hour"], ["Hiring in-house per month", usd(inhouse)], ["You save per year", "(" + usd(inhouse) + " − " + usd(mof) + ") × 12 = " + usd(save)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
+  /* Practice growth page: booking demo [data-bookdemo], 60-mile reach [data-reach], value calculator [data-growcalc] */
+  function initGrowth() {
+    $$("[data-bookdemo]").forEach(function (box) {
+      var times = (box.getAttribute("data-times") || "").split("|"), pick = {};
+      var go = function (n) {
+        $$("[data-bd]", box).forEach(function (p) { p.classList.toggle("is-on", p.getAttribute("data-bd") === String(n)); });
+        $("[data-bd-n]", box).textContent = Math.min(n, 3);
+        var f = $('[data-bd="' + n + '"] button', box); if (f && n > 1) f.focus({ preventScroll: true });
+      };
+      var days = [], d = new Date(); d.setDate(d.getDate() + 1);
+      while (days.length < 5) { if (d.getDay() % 6) days.push(new Date(d)); d.setDate(d.getDate() + 1); }
+      var dayBox = $("[data-bd-days]", box), timeBox = $("[data-bd-times]", box);
+      dayBox.innerHTML = days.map(function (x, i) { return '<button type="button" data-day="' + i + '" aria-pressed="' + (i === 0) + '"><small>' + x.toLocaleDateString("en-US", { weekday: "short" }) + "</small>" + x.getDate() + "</button>"; }).join("");
+      timeBox.innerHTML = times.map(function (t) { return '<button type="button" data-time="' + t + '">' + t + "</button>"; }).join("");
+      pick.day = 0;
+      $$("[data-reason]", box).forEach(function (b) { b.addEventListener("click", function () { pick.reason = b.getAttribute("data-reason"); go(2); }); });
+      $$("[data-day]", box).forEach(function (b) { b.addEventListener("click", function () { pick.day = +b.getAttribute("data-day"); $$("[data-day]", box).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); });
+      $$("[data-time]", box).forEach(function (b) { b.addEventListener("click", function () {
+        $("[data-bd-reason]", box).textContent = pick.reason;
+        $("[data-bd-when]", box).textContent = days[pick.day].toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + ", " + b.getAttribute("data-time");
+        go(3);
+      }); });
+      $("[data-bd-send]", box).addEventListener("click", function () { go(4); });
+      $$("[data-bd-back]", box).forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-bd-back")); }); });
+    });
+    $$("[data-reach]").forEach(function (box) {
+      var set = function (m) {
+        box.setAttribute("data-reach", m);
+        $$("[data-mi]", box).forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-mi") === m)); });
+        $$("[data-ring]", box).forEach(function (e) { e.classList.toggle("is-on", +e.getAttribute("data-ring") <= m); });
+      };
+      $$("[data-mi]", box).forEach(function (b) { b.addEventListener("click", function () { set(+b.getAttribute("data-mi")); }); });
+      set(+box.getAttribute("data-reach") || 60);
+    });
+    $$("[data-growcalc]").forEach(function (box) {
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var usd2 = function (n) { return "$" + n.toFixed(2); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var price = +$('input[name="gc-plan"]:checked', box).value, plan = price === 800 ? "Premium" : "Growth";
+        var perPatient = v.visits * v.pay, rev = v["new"] * 12 * perPatient, cost = price * 12, need = Math.max(1, Math.ceil(price / perPatient));
+        tween(out("rev"), rev, usd); tween(out("cost"), cost, usd); tween(out("roi"), cost ? rev / cost : 0, usd2);
+        out("rev2").textContent = usd(rev); out("cost2").textContent = usd(cost);
+        var max = Math.max(rev, cost, 1);
+        $('[data-bar="rev"]', box).style.width = (rev / max * 100) + "%"; $('[data-bar="cost"]', box).style.width = (cost / max * 100) + "%";
+        out("pays").textContent = "About " + need + " new patient" + (need === 1 ? "" : "s") + " a month pays for the " + plan + " plan.";
+        out("math").innerHTML = [["Extra new patients a month", v["new"]], ["Times 12 months", v["new"] * 12 + " patients a year"], ["Visits per patient a year", v.visits], ["Payment per visit", usd(v.pay)], ["Revenue per new patient a year", usd(perPatient)], ["New-patient revenue a year", usd(rev)], [plan + " plan, " + usd(price) + " times 12", usd(cost)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      $$('input[name="gc-plan"]', box).forEach(function (r) { r.addEventListener("change", calc); });
+      calc();
+    });
+  }
+
+  /* RCM calculator: [data-rcmcalc] — money stuck in denials and old claims, and each package's monthly fee */
+  function initRcmCalc() {
+    $$("[data-rcmcalc]").forEach(function (box) {
+      var rates = (box.getAttribute("data-rates") || "").split(",").map(Number);
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var denied = v.billed * v.denied / 100, unfixed = denied * v.unfixed / 100, year = unfixed * 12;
+        tween(out("denied"), denied, usd); tween(out("lost"), year, usd); tween(out("old"), v.old, usd);
+        $$("[data-fee]", box).forEach(function (td) { tween(td, v.collected * (+td.getAttribute("data-fee")) / 100, usd); });
+        out("math").innerHTML = [["Claims billed each month", usd(v.billed)], ["× share denied (" + v.denied + "%)", usd(denied)], ["× share never fixed (" + v.unfixed + "%)", usd(unfixed) + " / month"], ["× 12 months", usd(year) + " / year"], ["Old unpaid balance (your number)", usd(v.old)], ["Fee = money collected × package rate", rates.map(function (r) { return r + "%"; }).join(", ")]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
+  /* ROI calculator (AI receptionist page): [data-roi] with range inputs [data-k], number boxes [data-n], plan select [data-plan] */
+  function initRoi() {
+    $$("[data-roi]").forEach(function (box) {
+      var perMin = +box.getAttribute("data-per-minute") || 0, perText = +box.getAttribute("data-per-text") || 0;
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function vals() { var o = {}; $$("[data-k]", box).forEach(function (r) { o[r.getAttribute("data-k")] = +r.value; }); return o; }
+      function calc() {
+        var v = vals(), plan = +$("[data-plan]", box).value, days = 22, weeks = 4.33;
+        var callsMo = v.calls * days, newBooked = callsMo * (v.missed / 100) * (v.book / 100), recovered = v.noshow * weeks * (v.recover / 100);
+        var revCalls = newBooked * v.value, revNs = recovered * v.value, revenue = revCalls + revNs;
+        var minutes = callsMo * v.mins, visits = callsMo * 0.5, texts = Math.round(visits * 2 + v.noshow * weeks * 2 + visits * 0.6);
+        var cost = plan + minutes * perMin + texts * perText, x = cost > 0 ? revenue / cost : 0, net = revenue - cost, max = Math.max(revenue, cost, 1);
+        tween(out("rev"), revenue, usd); tween(out("cost"), cost, usd); tween(out("x"), x, function (v) { return v.toFixed(1) + "x"; });
+        out("revCalls").textContent = usd(revCalls); out("revNs").textContent = usd(revNs); out("cost2").textContent = usd(cost);
+        [["calls", revCalls], ["ns", revNs], ["cost", cost]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = Math.max(1, b[1] / max * 100) + "%"; });
+        var n = out("net"); n.textContent = net >= 0 ? "About " + usd(net) + " more each month than it costs." : "At these numbers the cost is " + usd(-net) + " more than the recovered revenue."; n.classList.toggle("neg", net < 0);
+        var pay = Math.ceil(cost / v.value);
+        out("pay").textContent = "It pays for itself after about " + pay + " recovered visit" + (pay === 1 ? "" : "s") + " a month. Estimate: " + Math.round(newBooked) + " new bookings from missed calls and " + Math.round(recovered) + " rebooked no-shows a month.";
+        out("math").innerHTML = [["Calls per month (22 work days)", Math.round(callsMo).toLocaleString()], ["New visits from answered missed calls", Math.round(newBooked)], ["No-shows rebooked per month", Math.round(recovered)], ["AI minutes (if the AI answers every call)", Math.round(minutes).toLocaleString()], ["Texts (reminders, no-shows, reviews)", texts.toLocaleString()], ["Plan", usd(plan)], ["Minutes at $" + perMin.toFixed(2), usd(minutes * perMin)], ["Texts at $" + perText.toFixed(2), usd(texts * perText)], ["Total monthly cost", usd(cost)]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      $("[data-plan]", box).addEventListener("change", calc);
+      calc();
+    });
+  }
+
+  function initYear() { $$("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); }); }
+
+  function start() {
+    initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
+    initFinder(); initFinder2(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initPm(); initLiveCall(); initSpy();
+    initDemoForms();
+    
+    if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+
+}
+</script>

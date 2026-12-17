@@ -8,7 +8,7 @@
 //   - only the CSS that page uses, locked to a wrapper (#mof-embed) with ID strength, plus a reset, so the
 //     host site's own styles cannot change it; rem units turned into px so a different root font size has no effect
 //   - every icon built in as a data URI (no cross-site requests), images and files as full addresses
-//   - the Google fonts link
+//   - the Outfit font, loaded from this site (allowed for other sites in next.config.mjs)
 //   - the page's script (calculators, animations, booking form). The booking form sends to this site's
 //     /api/submit-demo, which accepts the staging CMS's address (lib/embed-cors.js).
 import fs from "node:fs";
@@ -27,16 +27,18 @@ const OUT = path.join(root, "exports", "embed");
 
 const PAGES = [
   { file: "homepage", path: "/", title: "Homepage" },
-  { file: "ai-receptionist", path: process.env.EMBED_AI_PATH || "/ai-voice-agent-for-healthcare-copy/", title: "AI receptionist" },
-  { file: "revenue-cycle-management", path: process.env.EMBED_RCM_PATH || "/revenue-cycle-management-copy/", title: "Revenue cycle management" },
-  { file: "practice-growth", path: process.env.EMBED_GROWTH_PATH || "/digital-marketing-solutions-copy/", title: "Practice growth" },
-  { file: "virtual-assistant", path: process.env.EMBED_VA_PATH || "/virtual-staffing-solutions-copy/", title: "Virtual assistant" },
+  { file: "ai-receptionist", path: "/ai-voice-agent-for-healthcare/", title: "AI receptionist" },
+  { file: "revenue-cycle-management", path: "/revenue-cycle-management/", title: "Revenue cycle management" },
+  { file: "practice-growth", path: "/digital-marketing-solutions/", title: "Practice growth" },
+  { file: "virtual-assistant", path: "/virtual-staffing-solutions/", title: "Virtual assistant" },
+  { file: "practice-management", path: "/practice-management/", title: "Full practice management" },
+  { file: "pricing", path: "/pricing/", title: "Pricing" },
 ];
 
 const assets = path.join(root, "public", "assets");
 const CSS = ["site.css", "cms.css", "ui.css"].map((f) => fs.readFileSync(path.join(assets, f), "utf8")).join("\n");
 const SITE_JS = fs.readFileSync(path.join(assets, "site.js"), "utf8");
-const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap";
+
 
 /* ---------- page body ---------- */
 async function pageBody(p) {
@@ -121,8 +123,6 @@ for (const p of PAGES) {
   const body = await pageBody(p);
   const css = await pageCss(body);
   const file = `<!-- Medical Office Force: ${p.title} page. Paste ALL of this into one custom HTML block. Made ${new Date().toISOString().slice(0, 10)} by scripts/export-embed.mjs; do not edit by hand. -->
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS}">
 <style>
 ${css}
 </style>

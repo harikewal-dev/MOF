@@ -13,10 +13,10 @@ let book = v2.find((s) => /^<section id="book"/.test(s)).trim().replace(/<\/div>
 book = swap(book, '<span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
   '<span class="eyebrow">Free planning call</span><h2>Request your <span class="hl">virtual assistant</span></h2><p class="lead">Tell us about your practice and the tasks you want help with, then pick a time. The planning call is free, with no obligation.</p>');
 book = swap(book, '<option value="staffing">Virtual staffing</option>', '<option value="staffing" selected>Virtual staffing</option>');
-book = swap(book, '<label for="h-plan">Billing plan you\'re curious about (revenue cycle only)</label>', '<label for="h-plan">Plan you\'re interested in</label>');
-book = swap(book, '<option value="standard">Standard AI, 4.5% of collections</option>', '<option value="va-full">Full time, $9 an hour</option>');
-book = swap(book, '<option value="velocity">Velocity AI, 5.0% of collections</option>', '<option value="va-part">Part time, $12 an hour</option>');
-book = swap(book, '<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', "");
+book = swap(book, '<label for="h-plan">Billing package you\'re curious about (medical billing only)</label>', '<label for="h-plan">Plan you\'re interested in</label>');
+book = swap(book, '<option value="basic">Basic, 2.5% of collections</option>', '<option value="va-full">Full time, $9 an hour</option>');
+book = swap(book, '<option value="enhanced">Enhanced, 4% of collections</option>', '<option value="va-part">Part time, $12 an hour</option>');
+book = swap(book, '<option value="comprehensive">Comprehensive, 6% of collections</option>', "");
 book = swap(book, "<h3>What you'll get in 30 minutes</h3><ul class=\"checklist\"><li>A short review of your practice: billing, phones, staffing and patient programs</li><li>Live demos of the services you picked (AI receptionist, ARIA billing, care management)</li><li>Clear pricing for each service</li><li>A start-up plan with dates, so nothing falls through the cracks</li><li>Answers from a physician-led team, not a script</li></ul>",
   "<h3>What happens next</h3><ul class=\"checklist\"><li>Today: you fill in this short form</li><li>Within 1 business day: a 30-minute planning call about your tasks and systems</li><li>We sign the HIPAA Business Associate Agreement</li><li>Your assistant is matched and trained on your system, in about 2 weeks</li><li>Go live on your schedule, with manager check-ins</li></ul>");
 if (book.split("<section").length !== 2) throw new Error("booking section not isolated");

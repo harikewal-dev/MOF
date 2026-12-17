@@ -38,7 +38,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // that should reach sites already running; it is applied once per version. The page that was there before
 // is kept in its history, so it can be restored from the dashboard.
 {
-  const HOME_VERSION = 13;
+  const HOME_VERSION = 14;
   const v2Done = (await db.query("SELECT 1 FROM settings WHERE site_id = 1 AND key = 'home_v2'")).rowCount;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'home_version'")).rows[0]?.value;
   const current = stored?.v || (v2Done ? 2 : 0);
@@ -171,6 +171,127 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
       "INSERT INTO settings (key, value) VALUES ('va_copy_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
       [JSON.stringify({ v: VA_COPY_VERSION, at: new Date().toISOString() })]
     );
+  }
+}
+
+// Go-live of the redesigned service pages (Dr. Agrawal's reference pages, in the site theme).
+// The live pages take the same content as their working copies; the old content is kept in page history.
+// The new full-service page /practice-management/ is created, and added to the Services menu and the footer.
+{
+  const LIVE_SERVICES_VERSION = 2;
+  const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'live_services_version'")).rows[0]?.value;
+  if ((stored?.v || 0) < LIVE_SERVICES_VERSION) {
+    const LIVE = [
+      ["ai-voice-agent-for-healthcare", "ai-voice-v2.html"],
+      ["revenue-cycle-management", "rcm-v2.html"],
+      ["digital-marketing-solutions", "growth-v2.html"],
+      ["virtual-staffing-solutions", "va-v2.html"],
+      ["pricing", "pricing-v2.html"],
+    ];
+    for (const [slug, file] of LIVE) {
+      const html = fs.readFileSync(path.join(root, "content", file), "utf8");
+      const row = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = $1", [slug])).rows[0];
+      if (!row) { console.log(`[seed] live page ${slug} not found, skipped.`); continue; }
+      if (row.html === html) continue;
+      await db.query(
+        "INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [row.id, row.title, row.meta_title, row.meta_description, row.html, `Before the redesign went live (version ${LIVE_SERVICES_VERSION})`]
+      );
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [row.id, html]);
+      console.log(`[seed] /${slug}/ now shows the redesigned page.`);
+    }
+    const pmHtml = fs.readFileSync(path.join(root, "content", "pm-v2.html"), "utf8");
+    const pm = (await db.query("SELECT id, html FROM pages WHERE site_id = 1 AND slug = 'practice-management'")).rows[0];
+    if (!pm) {
+      await db.query(
+        "INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source) VALUES ('practice-management', 'Full Practice Management', $1, $2, $3, 'published', 'manual')",
+        ["Full-Service Practice Management for Independent Practices | Medical Office Force",
+          "One partner for billing, old AR, a new AI-assisted EMR, the AI receptionist, online booking and your website. Billing starts in 7 days. From $2,000 a month.", pmHtml]
+      );
+      console.log("[seed] /practice-management/ created and published.");
+    } else if (pm.html !== pmHtml) {
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [pm.id, pmHtml]);
+    }
+    // Menu: a "Practice Management" group first in Services, and a footer link.
+    const nav = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'navigation'")).rows[0]?.value;
+    if (nav && !nav.pmAdded) {
+      const next = JSON.parse(JSON.stringify(nav));
+      const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>';
+      const group = { title: "Practice Management", href: "/practice-management", icon: ICON, links: [{ label: "Full Practice Management", href: "/practice-management" }] };
+      let added = false;
+      (function walk(x) {
+        if (added || !x || typeof x !== "object") return;
+        if (Array.isArray(x)) {
+          const i = x.findIndex((g) => g && g.title === "Virtual Staffing" && Array.isArray(g.links));
+          if (i >= 0) { x.splice(0, 0, group); added = true; return; }
+          x.forEach(walk); return;
+        }
+        Object.values(x).forEach(walk);
+      })(next.header);
+      let footerAdded = false;
+      (function walk(x) {
+        if (footerAdded || !x || typeof x !== "object") return;
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x.title === "Staffing & Marketing" && Array.isArray(x.links)) { x.links.unshift({ label: "Full Practice Management", href: "/practice-management" }); footerAdded = true; return; }
+        Object.values(x).forEach(walk);
+      })(next.footer);
+      next.pmAdded = true;
+      await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE site_id = 1 AND key = 'navigation'", [JSON.stringify(next)]);
+      console.log(`[seed] menu: practice management added (services menu ${added ? "yes" : "not found"}, footer ${footerAdded ? "yes" : "not found"}).`);
+    }
+    await db.query(
+      "INSERT INTO settings (key, value) VALUES ('live_services_version', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value",
+      [JSON.stringify({ v: LIVE_SERVICES_VERSION, at: new Date().toISOString() })]
+    );
+  }
+}
+
+// Older pages: the retired billing plan names and prices (Standard / Velocity / Complete Enterprise AI, 4.5% to 7.5%)
+// are replaced with the current packages (Basic 2.5%, Enhanced 4%, Comprehensive 6%), matching what each package includes.
+{
+  const row = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'old_plans_fixed'")).rows[0]?.value;
+  if (!row?.v) {
+    const OPTS = [
+      ['<option value="standard">Standard AI, 4.5% of collections</option>', '<option value="basic">Basic, 2.5% of collections</option>'],
+      ['<option value="velocity">Velocity AI, 6.0% of collections</option>', '<option value="enhanced">Enhanced, 4% of collections</option>'],
+      ['<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', '<option value="comprehensive">Comprehensive, 6% of collections</option>'],
+      ["Billing plan you're curious about (revenue cycle only)", "Billing package you're curious about (medical billing only)"],
+    ];
+    const FIX = {
+      "contact-us": OPTS,
+      "request-a-demo": OPTS,
+      "denial-management": [['The autonomous denial prevention engine is included in <a href="/pricing#enterprise">Complete Enterprise AI</a>. Denial follow-up is part of every plan.', 'Denial handling, payer follow-up and first-level appeals are part of every billing package, from <a href="/pricing#billing">2.5% of collections</a>.']],
+      "prior-authorization": [
+        ['Predictive prior authorization is included in our <a href="/pricing#enterprise">Complete Enterprise AI</a> plan.', 'Prior authorizations are part of our <a href="/pricing#billing">Enhanced and Comprehensive</a> billing packages.'],
+        ["<summary>Is prior authorization included in every plan?</summary>", "<summary>Which billing packages include prior authorization?</summary>"],
+        ['Predictive AI prior authorization is part of the Complete Enterprise AI plan (7.5% of collections). <a href="/pricing">Compare plans</a>.', 'Prior authorizations and referrals are part of the Enhanced (4% of collections) and Comprehensive (6%) billing packages. <a href="/pricing">Compare packages</a>.'],
+      ],
+      "patient-cost-estimates": [
+        ['The out-of-pocket estimator is included in the <a href="/pricing#velocity">Velocity AI</a> and <a href="/pricing#enterprise">Complete Enterprise AI</a> plans.', 'Daily eligibility and benefits checks, which estimates are built on, are part of our <a href="/pricing#billing">Enhanced and Comprehensive</a> billing packages.'],
+        ["<summary>Which plans include the estimator?</summary>", "<summary>Which billing packages include benefits checks?</summary>"],
+        ['Velocity AI (6.0%) and Complete Enterprise AI (7.5%). <a href="/pricing">See pricing</a>.', 'Enhanced (4% of collections) and Comprehensive (6%). <a href="/pricing">See pricing</a>.'],
+      ],
+      "rcm-glossary": [["Lower is better; our Velocity AI plan targets collecting most charges within 30 days.", "Lower is better; we report it to you every month, and the goal for most practices is under 40 days."]],
+      "patient-collection-solutions-improve-healthcare-revenue-recovery": [["Our Velocity AI plan targets collecting the bulk of each month's charges within 30 days.", "We report days to get paid every month; the goal for most practices is under 40 days."]],
+      faq: [
+        ["Billing costs 4.5%–7.5% of net collections; the AI receptionist is $250 a month plus usage.", "Billing costs 2.5% to 6% of collections; the AI receptionist is from $250 a month plus usage."],
+        ['A percentage of net collections: 4.5% (Standard AI), 6.0% (Velocity AI) or 7.5% (Complete Enterprise AI). <a href="/pricing">See pricing</a>.', 'A percentage of what we collect: 2.5% (Basic), 4% (Enhanced) or 6% (Comprehensive), with no setup fee and no monthly minimum. <a href="/pricing">See all prices</a>.'],
+        ['High-volume primary care often starts with Standard AI; multi-specialty and medium practices usually choose Velocity AI; practices with many authorizations or high denials choose Complete Enterprise AI. Try the <a href="/revenue-cycle-management#calculator">calculator</a>.', 'Basic suits practices whose front desk already handles insurance checks and statements. Enhanced adds daily insurance checks, prior authorizations and patient payment posting. Comprehensive adds patient statements and collections, with clearinghouse and software fees covered. Try the <a href="/revenue-cycle-management/#calc">calculator</a>.'],
+        ["Our Velocity AI and Complete Enterprise AI plans target collecting the bulk of each month's charges within 30 days; Standard AI targets 45 days.", "We follow up on every unpaid claim and report days to get paid every month; the goal for most practices is under 40 days."],
+      ],
+    };
+    for (const [slug, pairs] of Object.entries(FIX)) {
+      const page = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = $1", [slug])).rows[0];
+      if (!page) continue;
+      let html = page.html, n = 0;
+      for (const [a, b] of pairs) if (html.includes(a)) { html = html.split(a).join(b); n++; }
+      if (!n) continue;
+      await db.query("INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [page.id, page.title, page.meta_title, page.meta_description, page.html, "Before retired billing plan names were updated"]);
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [page.id, html]);
+      console.log(`[seed] /${slug}/: ${n} of ${pairs.length} old plan mentions updated.`);
+    }
+    await db.query("INSERT INTO settings (key, value) VALUES ('old_plans_fixed', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ v: 1, at: new Date().toISOString() })]);
   }
 }
 

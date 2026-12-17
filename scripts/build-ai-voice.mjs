@@ -12,7 +12,11 @@ book = book
   .replace('<span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2><p class="lead">Two quick steps. A specialist confirms within one business hour.</p>',
     '<span class="eyebrow">Start your free trial</span><h2>Create your <span class="hl">AI receptionist</span></h2><p class="lead">Tell us about your practice and pick a time for your setup call. Nothing to pay today.</p>')
   .replace('<option value="ai-receptionist">', '<option value="ai-receptionist" selected>')
-  .replace('<div class="center" style="margin-bottom:28px">', '<div class="hp-head" style="margin-bottom:28px">');
+  .replace('<div class="center" style="margin-bottom:28px">', '<div class="hp-head" style="margin-bottom:28px">')
+  .replace("Billing package you're curious about (medical billing only)", "Plan you're interested in")
+  .replace('<option value="basic">Basic, 2.5% of collections</option>', '<option value="standalone">Standalone, $250 a month</option>')
+  .replace('<option value="enhanced">Enhanced, 4% of collections</option>', '<option value="calendar">Google Calendar, $349 a month</option>')
+  .replace('<option value="comprehensive">Comprehensive, 6% of collections</option>', '<option value="emr">EMR integrated, $499 a month</option>');
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (n) => `<span class="ic ic-${n}" aria-hidden="true"></span>`;

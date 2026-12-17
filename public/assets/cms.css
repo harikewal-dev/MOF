@@ -154,13 +154,13 @@
 .wg{margin:0;padding:0;width:min(620px,100%);max-height:min(720px,calc(100vh - 48px));display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:0 30px 90px rgba(5,8,31,.35);color:#303a5c;font-size:15px;line-height:1.45;outline:none;overflow:hidden;animation:wg-rise .35s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.wg,.wg-layer{animation:none}}
 .wg-head{display:flex;align-items:flex-start;gap:14px;padding:22px 22px 18px;border-bottom:1px solid #e6ebf7;background:linear-gradient(180deg,#f5f7ff,#fff)}
-.wg-mark{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#0023ad;color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em}
+.wg-mark{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#0023ad;color:#fff;font-weight:700;font-size:13px;letter-spacing:.04em}
 .wg-logo{flex:0 0 44px;height:44px;border-radius:12px;object-fit:contain}
 .wg-back{flex:0 0 44px;height:44px;border:1px solid #dfe5f5;border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer}
 .wg-back svg{width:20px;height:20px;fill:#0023ad}
 .wg-back:hover{background:#eef2ff}
 .wg-heading{flex:1;min-width:0}
-.wg-title{margin:0;font-size:21px;line-height:1.25;font-weight:700;color:#05081f;letter-spacing:-.015em}
+.wg-title{margin:0;font-size:21px;line-height:1.25;font-weight:700;color:#05081f;letter-spacing:-.006em}
 .wg-sub{margin:4px 0 0;font-size:15px;color:#5a6484}
 .wg-close{flex:0 0 36px;height:36px;margin:-4px -6px 0 0;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;cursor:pointer}
 .wg-close svg{width:20px;height:20px;fill:#5a6484}
