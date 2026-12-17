@@ -734,7 +734,7 @@
 @media (max-width:640px){.hp-wins li{font-size:1rem}.hp-assure{margin-top:-10px}}
 
 /* ===== Homepage v7: one heading style, one spacing scale, sections that fit a screen ===== */
-.hp-page{--hp-navy:#050B2E;--hp-blue:#0023AD;--hp-teal:#00B4C8;--hp-teal-d:#007C8A;--hp-mute:#46526B;--hp-line:#D7E0EE;--hp-soft:#F3F6FB}
+.hp-page{--hp-navy:#050B2E;--hp-blue:#0023AD;--hp-teal:#00B4C8;--hp-teal-d:#006B77;--hp-mute:#46526B;--hp-line:#D7E0EE;--hp-soft:#F3F6FB}
 .hp-page > section,.hp-page > .hp-proof > section{padding:72px 0}
 .hp-page h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:clamp(32px,3.3vw,46px);line-height:1.08;letter-spacing:-.012em;color:var(--hp-navy);text-align:left;margin:0 0 14px}
 .hp-page h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.006em}
@@ -1802,3 +1802,22 @@
 .hp-ways-panel a:hover .hp-ways-go .ic{transform:translateX(3px)}
 @media (max-width:1100px){.hp-ways-panel{margin-top:8px}}
 @media (max-width:640px){.hp-ways-panel{padding:12px 6px}.hp-ways-panel a{grid-template-columns:42px minmax(0,1fr) 20px;gap:10px;padding:10px 6px}.hp-ways-panel .hp-ways-ic{width:42px;height:42px}.hp-ways-txt b{font-size:17.5px}.hp-ways-txt span{font-size:15px}}
+
+/* ===== Readability fixes from the site-wide check (December 18, 2026) ===== */
+/* small print under the closing band sits on white, not on the blue band */
+.hp-page .hp-final .hp-final-legal,.hp-final .hp-final-legal{color:var(--hp-mute,#46526B)}
+.hp-page .hp-final .hp-final-legal b{color:var(--hp-navy,#050B2E)}
+/* label in the dark problem finder */
+.hp-page .hp-finder2 .eyebrow{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.24);color:#A6EEF6}
+.hp-page .hp-finder2 .eyebrow::before{background:#36E0A1}
+/* badges: solid dark green so white text is easy to read */
+.mx-badge,.hp-page .mx-badge{background:var(--try,#00875A);animation:none}
+.hp-sol-badge,.pr-badge,.hp-f2-tag{background:var(--hp-green-d,#00804F)}
+.hp-page .mx-live,.mx-live{color:#00626D}
+.rv-stars{color:#D97706}
+.eyebrow{color:var(--hp-teal-d,#006B77)}
+/* Developer API page: keep the single column inside the screen on phones; code samples scroll within their box */
+@media (max-width:992px){.mof-api-layout{grid-template-columns:minmax(0,1fr)!important}}
+.mof-api-main{min-width:0}.mof-api-main pre,.mof-api-main table{max-width:100%;overflow-x:auto}
+.mof-api-main p,.mof-api-main li,.mof-api-main td,.mof-api-main code{overflow-wrap:anywhere}
+.hp-page #book .eyebrow,#book .eyebrow{color:#006B77}

@@ -626,7 +626,7 @@
 /* Homepage hero, AI-first copy: three proof points and a reassurance line */
 
 /* ===== Homepage v7: one heading style, one spacing scale, sections that fit a screen ===== */
-#mof-embed#mof-embed .hp-page{--hp-navy:#050B2E;--hp-blue:#0023AD;--hp-teal:#00B4C8;--hp-teal-d:#007C8A;--hp-mute:#46526B;--hp-line:#D7E0EE;--hp-soft:#F3F6FB}
+#mof-embed#mof-embed .hp-page{--hp-navy:#050B2E;--hp-blue:#0023AD;--hp-teal:#00B4C8;--hp-teal-d:#006B77;--hp-mute:#46526B;--hp-line:#D7E0EE;--hp-soft:#F3F6FB}
 #mof-embed#mof-embed .hp-page > section{padding:72px 0}
 #mof-embed#mof-embed .hp-page h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:clamp(32px,3.3vw,46px);line-height:1.08;letter-spacing:-.012em;color:var(--hp-navy);text-align:left;margin:0 0 14px}
 #mof-embed#mof-embed .hp-page h3{font-family:Outfit,system-ui,sans-serif;letter-spacing:-.006em}
@@ -1027,6 +1027,16 @@
 #mof-embed#mof-embed .hp-page [hidden]{display:none!important}
 
 /* ===== Homepage hero: "Five ways we help" panel on the right, as on the reference home page ===== */
+
+/* ===== Readability fixes from the site-wide check (December 18, 2026) ===== */
+/* small print under the closing band sits on white, not on the blue band */
+/* label in the dark problem finder */
+/* badges: solid dark green so white text is easy to read */
+#mof-embed#mof-embed .mx-badge,#mof-embed#mof-embed .hp-page .mx-badge{background:var(--try,#00875A);animation:none}
+#mof-embed#mof-embed .hp-f2-tag{background:var(--hp-green-d,#00804F)}
+#mof-embed#mof-embed .eyebrow{color:var(--hp-teal-d,#006B77)}
+/* Developer API page: keep the single column inside the screen on phones; code samples scroll within their box */
+#mof-embed#mof-embed .hp-page #book .eyebrow,#mof-embed#mof-embed #book .eyebrow{color:#006B77}
 
 #mof-embed#mof-embed{margin:0;padding:0;min-height:0}
 </style>

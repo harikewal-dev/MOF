@@ -295,6 +295,27 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// Legal pages the footer links to: created once if they do not exist (never overwritten, so edits made in the dashboard stay).
+{
+  const LEGAL = JSON.parse(fs.readFileSync(path.join(root, "content", "legal-pages.json"), "utf8"));
+  for (const [slug, p] of Object.entries(LEGAL)) {
+    const exists = (await db.query("SELECT 1 FROM pages WHERE site_id = 1 AND slug = $1", [slug])).rows[0];
+    if (exists) continue;
+    await db.query("INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source) VALUES ($1,$2,$3,$4,$5,'published','manual')", [slug, p.title, p.meta_title, p.meta_description, p.html]);
+    console.log(`[seed] legal page /${slug}/ created.`);
+  }
+}
+
+// The old AI-first homepage draft (/home-copy/) duplicates the live homepage: keep it hidden (draft, not indexed).
+{
+  const done = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'home_copy_hidden'")).rows[0]?.value;
+  if (!done?.v) {
+    const r = await db.query("UPDATE pages SET status = 'draft', noindex = true, updated_at = now() WHERE site_id = 1 AND slug = 'home-copy' AND (status <> 'draft' OR noindex = false)");
+    if (r.rowCount) console.log("[seed] /home-copy/ set back to a hidden draft.");
+    await db.query("INSERT INTO settings (key, value) VALUES ('home_copy_hidden', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ v: 1, at: new Date().toISOString() })]);
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
