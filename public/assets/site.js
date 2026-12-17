@@ -559,6 +559,29 @@
     (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
   }
 
+  /* RCM calculator: [data-rcmcalc] — money stuck in denials and old claims, and each package's monthly fee */
+  function initRcmCalc() {
+    $$("[data-rcmcalc]").forEach(function (box) {
+      var rates = (box.getAttribute("data-rates") || "").split(",").map(Number);
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      var out = function (k) { return $('[data-out="' + k + '"]', box); };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var denied = v.billed * v.denied / 100, unfixed = denied * v.unfixed / 100, year = unfixed * 12;
+        tween(out("denied"), denied, usd); tween(out("lost"), year, usd); tween(out("old"), v.old, usd);
+        $$("[data-fee]", box).forEach(function (td) { tween(td, v.collected * (+td.getAttribute("data-fee")) / 100, usd); });
+        out("math").innerHTML = [["Claims billed each month", usd(v.billed)], ["× share denied (" + v.denied + "%)", usd(denied)], ["× share never fixed (" + v.unfixed + "%)", usd(unfixed) + " / month"], ["× 12 months", usd(year) + " / year"], ["Old unpaid balance (your number)", usd(v.old)], ["Fee = money collected × package rate", rates.map(function (r) { return r + "%"; }).join(", ")]].map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("");
+      }
+      $$("[data-k]", box).forEach(function (r) {
+        var k = r.getAttribute("data-k"), n = $('[data-n="' + k + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); });
+        n.addEventListener("blur", function () { n.value = r.value; });
+      });
+      calc();
+    });
+  }
+
   /* ROI calculator (AI receptionist page): [data-roi] with range inputs [data-k], number boxes [data-n], plan select [data-plan] */
   function initRoi() {
     $$("[data-roi]").forEach(function (box) {
@@ -595,7 +618,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs(); initRoi(); initLiveCall(); initSpy();
+    initFinder(); initTabs(); initRoi(); initRcmCalc(); initLiveCall(); initSpy();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
