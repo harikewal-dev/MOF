@@ -53,21 +53,23 @@ const hero = `<section class="mx mx-hero hp-hero2 rf-hero">
 <li>${ic("check")}<span>30 days free, starting the day your line is forwarded</span></li>
 </ul>
 <div class="mx-row"><a class="mx-btn mx-big" href="#book">Start my 30-day free trial</a><a class="mx-btn mx-big mx-out" href="#pricing">See pricing</a></div>
-<div class="mx-callbox"><span class="mx-callbox-ic">${ic("phone")}</span><div><p>Call now and talk to the AI receptionist yourself:</p><a href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></div></div>
+<div class="mx-callbox"><span class="mx-callbox-ic rf-ring">${ic("phone")}</span><div><p>Call now and talk to the AI receptionist yourself:</p><a href="${DEMO.href}" data-track="demo_line">${DEMO.text}</a></div></div>
 </div>
-<div class="rf-scene" role="img" aria-label="Example of the AI receptionist booking a visit: the caller asks for a visit this week, the AI books Thursday at 10 AM and texts a confirmation">
+<div class="rf-scene" data-livecall role="img" aria-label="Example of the AI receptionist booking a visit: the caller asks for a visit this week, the AI books Thursday at 10 AM and texts a confirmation">
 <div class="rf-top"><span class="mx-live"><span class="mx-dot"></span>Live call, 6:42 PM</span><small>Example call</small></div>
-<p class="rf-bub rf-pt"><small>Caller</small>Hi, I need to see the doctor about my back. Do you have anything this week?</p>
-<p class="rf-bub rf-ai"><small>AI Receptionist</small>I can help with that. I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
-<p class="rf-bub rf-pt"><small>Caller</small>Thursday at 10, please.</p>
-<p class="rf-bub rf-ai"><small>AI Receptionist</small>You're booked for Thursday at 10:00 AM. I'll text you a confirmation now.</p>
+<p class="rf-bub rf-pt" data-step="1"><small>Caller</small>Hi, I need to see the doctor about my back. Do you have anything this week?</p>
+<p class="rf-typing" data-step="2" data-until="3" aria-hidden="true"><i></i><i></i><i></i></p>
+<p class="rf-bub rf-ai" data-step="3"><small>AI Receptionist</small>I can help with that. I have Thursday at 10:00 AM or Friday at 2:30 PM. Which works better?</p>
+<p class="rf-bub rf-pt" data-step="4"><small>Caller</small>Thursday at 10, please.</p>
+<p class="rf-typing" data-step="5" data-until="6" aria-hidden="true"><i></i><i></i><i></i></p>
+<p class="rf-bub rf-ai" data-step="6"><small>AI Receptionist</small>You're booked for Thursday at 10:00 AM. I'll text you a confirmation now.</p>
 <div class="rf-row">
 <div class="rf-mini"><b>Thursday schedule</b>
 <div class="rf-slot"><span>9:00</span><span>Booked</span></div>
-<div class="rf-slot rf-new"><span>10:00</span><span>New patient</span></div>
+<div class="rf-slot rf-new" data-flip="7"><span>10:00</span><span class="rf-flip"><span class="rf-was">Open</span><span class="rf-now">New patient</span></span></div>
 <div class="rf-slot"><span>11:00</span><span>Open</span></div>
 </div>
-<div class="rf-mini"><b>Text sent to caller</b><div class="rf-sms">Your visit is Thu at 10:00 AM. Reply C to confirm or R to reschedule.</div></div>
+<div class="rf-mini"><b>Text sent to caller</b><div class="rf-sms" data-step="8">Your visit is Thu at 10:00 AM. Reply C to confirm or R to reschedule.</div></div>
 </div>
 </div>
 </div>

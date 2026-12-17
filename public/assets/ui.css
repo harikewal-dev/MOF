@@ -1125,3 +1125,75 @@
 .hp-ai .mx-pfoot b{font-size:16.5px}
 .hp-ai #book h3{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;color:var(--hp-navy)}
 @media (max-width:640px){.hp-ai .mx-pain > div,.hp-ai .mx-flow li,.hp-ai .mx-feat > div,.hp-ai .mx-setup article,.hp-ai .mx-cmp > div,.hp-ai .mx-plan,.hp-ai .mx-roi-in{padding:20px}.hp-ai .mx-pain h3,.hp-ai .mx-flow h3,.hp-ai .mx-feat h3,.hp-ai .mx-setup h3,.hp-ai .mx-cmp h3,.hp-ai .mx-plan h3,.hp-ai .mx-journey b{font-size:20px}.hp-ai .mx-faq summary{font-size:18px}}
+
+/* ===== AI receptionist copy: motion, hover and type polish ===== */
+/* smooth, clean text */
+.hp-ai{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01","ss03"}
+.hp-ai h1,.hp-ai h2,.hp-ai h3{text-wrap:balance}
+.hp-ai p,.hp-ai li{text-wrap:pretty}
+/* the example call plays out: hidden until its turn */
+.rf-scene.is-live [data-step]{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.rf-scene.is-live [data-step].is-in{opacity:1;transform:none}
+.rf-scene.is-live .rf-typing:not(.is-in),.rf-scene .rf-typing.is-gone,.rf-scene.is-done .rf-typing{display:none}
+.rf-typing{display:inline-flex;gap:5px;margin:0 0 10px auto;padding:12px 16px;border-radius:16px;border-bottom-right-radius:4px;background:#E8EEFF;width:max-content;float:right;clear:both}
+.rf-typing + .rf-bub{clear:both}
+.rf-typing i{width:7px;height:7px;border-radius:50%;background:#0023AD;opacity:.35;animation:rf-dot 1s infinite}
+.rf-typing i:nth-child(2){animation-delay:.15s}.rf-typing i:nth-child(3){animation-delay:.3s}
+@keyframes rf-dot{40%{opacity:1;transform:translateY(-3px)}}
+.rf-bub{clear:both}
+/* the 10:00 slot fills when the visit is booked */
+.rf-flip{display:inline-grid}
+.rf-flip > span{grid-area:1/1;transition:opacity .35s,transform .35s}
+.rf-scene.is-live .rf-new:not(.is-flipped){background:#fff;border-color:#E5EAF3;color:var(--hp-mute);font-weight:400}
+.rf-scene.is-live .rf-new:not(.is-flipped) .rf-now{opacity:0;transform:translateY(6px)}
+.rf-scene.is-live .rf-new.is-flipped .rf-was,.rf-scene.is-done .rf-was,.rf-scene:not(.is-live) .rf-was{opacity:0;transform:translateY(-6px)}
+.rf-scene.is-live .rf-new{transition:background .4s,border-color .4s,color .4s}
+.rf-scene.is-live .rf-new.is-flipped{animation:rf-pop .5s ease}
+@keyframes rf-pop{50%{transform:scale(1.04)}}
+/* the call-the-AI icon rings softly */
+.rf-ring{position:relative}
+.rf-ring::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(0,135,90,.45);animation:rf-ring 2.2s infinite}
+@keyframes rf-ring{70%{box-shadow:0 0 0 12px rgba(0,135,90,0)}100%{box-shadow:0 0 0 0 rgba(0,135,90,0)}}
+/* hover: cards lift and their icon fills */
+.hp-ai .mx-pain > div,.hp-ai .mx-flow li,.hp-ai .mx-feat > div,.hp-ai .mx-setup article,.hp-ai .mx-plan,.hp-ai .mx-wins > div,.hp-ai .mx-journey li{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.hp-ai .mx-pain > div:hover,.hp-ai .mx-flow li:hover,.hp-ai .mx-feat > div:hover,.hp-ai .mx-setup article:hover,.hp-ai .mx-plan:hover,.hp-ai .mx-wins > div:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(5,11,46,.04),0 22px 44px rgba(5,11,46,.12)}
+.hp-ai .mx-feat > div:hover,.hp-ai .mx-setup article:not(.mx-pop):hover,.hp-ai .mx-plan:not(.mx-pop):hover,.hp-ai .mx-flow li:hover{border-color:#BFD3FF}
+.hp-ai .mx-tile-ic{transition:background .25s,color .25s,transform .25s}
+.hp-ai .mx-feat > div:hover .mx-tile-ic,.hp-ai .mx-setup article:hover .mx-tile-ic{background:#0023AD;color:#fff;transform:rotate(-6deg)}
+.hp-ai .mx-pain > div:hover{box-shadow:0 2px 4px rgba(5,11,46,.04),0 22px 44px rgba(255,176,32,.18)}
+.hp-ai .mx-flow li:hover .mx-when{background:#0023AD;color:#fff}
+.hp-ai .mx-when{transition:background .25s,color .25s}
+.hp-ai .mx-journey li:hover{transform:translateY(-3px)}
+.hp-ai .mx-wins > div:hover .ic{color:var(--try)}
+/* buttons press in, outline buttons fill */
+.hp-ai .mx-btn,.hp-ai #book .btn{transition:background .2s,color .2s,border-color .2s,transform .15s,box-shadow .2s}
+.hp-ai .mx-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(5,11,46,.14)}
+.hp-ai .mx-btn:active{transform:translateY(1px);box-shadow:none}
+.hp-ai .mx-callbox{transition:box-shadow .25s,transform .25s}
+.hp-ai .mx-callbox:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,135,90,.16)}
+/* FAQ: plus turns into a minus, answer slides in */
+.hp-ai .mx-faq details{transition:border-color .2s,box-shadow .2s}
+.hp-ai .mx-faq details:hover{border-color:#BFD3FF}
+.hp-ai .mx-faq details[open]{border-color:#0023AD;box-shadow:0 10px 28px rgba(0,35,173,.08)}
+.hp-ai .mx-faq details[open] p{animation:rf-in .35s ease}
+@keyframes rf-in{from{opacity:0;transform:translateY(-4px)}}
+/* section bar shows where you are */
+.hp-ai .mx-subnav-in > a{position:relative;transition:color .2s}
+.hp-ai .mx-subnav-in > a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:3px;background:var(--try);transform:scaleX(0);transition:transform .25s}
+.hp-ai .mx-subnav-in > a:hover::after,.hp-ai .mx-subnav-in > a.is-active::after{transform:scaleX(1)}
+.hp-ai .mx-subnav-in > a.is-active{color:var(--try)}
+/* ROI result breathes when it changes */
+.hp-ai .mx-big3 strong{font-variant-numeric:tabular-nums}
+.hp-ai .mx-bars b{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+/* most popular plan: a slow light across its badge */
+.hp-ai .mx-badge{background:linear-gradient(110deg,var(--try) 40%,#2BC48A 50%,var(--try) 60%) 0 0/250% 100%;animation:rf-sheen 3.5s linear infinite}
+@keyframes rf-sheen{to{background-position:-150% 0}}
+@media (prefers-reduced-motion:reduce){
+.hp-ai *,.hp-ai *::after{animation:none!important;transition:none!important}
+.hp-ai [data-step]{opacity:1!important;transform:none!important}
+}
+/* typing dots sit where the reply will appear, so nothing below moves */
+.rf-typing{float:none;clear:none;display:flex;box-sizing:border-box;height:31px;margin:0 0 -31px auto;position:relative;z-index:1}
+.rf-scene.is-live .rf-typing:not(.is-in){display:flex;visibility:hidden}
+.rf-scene .rf-typing.is-gone,.rf-scene.is-done .rf-typing{display:none}
+.rf-typing + .rf-bub{clear:none}

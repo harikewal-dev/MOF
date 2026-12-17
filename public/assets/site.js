@@ -510,6 +510,55 @@
   }
 
   /* ---------------- Year in footer ---------------- */
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Example call that plays out once when it comes into view: [data-livecall] with [data-step] items */
+  function initLiveCall() {
+    $$("[data-livecall]").forEach(function (box) {
+      var steps = $$("[data-step]", box), flips = $$("[data-flip]", box);
+      if (reduceMotion || !("IntersectionObserver" in window)) { box.classList.add("is-done"); return; }
+      box.classList.add("is-live");
+      var gaps = { 1: 300, 2: 900, 3: 1700, 4: 3000, 5: 3600, 6: 4400, 7: 5100, 8: 5700 };
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        io.disconnect();
+        Object.keys(gaps).forEach(function (n) {
+          setTimeout(function () {
+            steps.forEach(function (el) {
+              if (el.getAttribute("data-step") === n) el.classList.add("is-in");
+              if (el.getAttribute("data-until") === n) el.classList.add("is-gone");
+            });
+            flips.forEach(function (el) { if (el.getAttribute("data-flip") === n) el.classList.add("is-flipped"); });
+          }, gaps[n]);
+        });
+      }, { threshold: 0.35 });
+      io.observe(box);
+    });
+  }
+
+  /* Section bar: underline the section in view */
+  function initSpy() {
+    var bar = $(".mx-subnav"); if (!bar || !("IntersectionObserver" in window)) return;
+    var links = $$('a[href^="#"]', bar).filter(function (a) { return a.getAttribute("href").length > 1 && document.getElementById(a.getAttribute("href").slice(1)); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach(function (a) { io.observe(document.getElementById(a.getAttribute("href").slice(1))); });
+  }
+
+  /* Numbers that glide to their new value */
+  function tween(el, to, fmt) {
+    if (!el) return;
+    var from = +el.getAttribute("data-v") || 0; el.setAttribute("data-v", to);
+    if (reduceMotion || Math.abs(to - from) < 0.01) { el.textContent = fmt(to); return; }
+    var t0 = null, dur = 650;
+    cancelAnimationFrame(el._raf);
+    (function step(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / dur); k = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * k); if (k < 1) el._raf = requestAnimationFrame(step); })(performance.now());
+  }
+
   /* ROI calculator (AI receptionist page): [data-roi] with range inputs [data-k], number boxes [data-n], plan select [data-plan] */
   function initRoi() {
     $$("[data-roi]").forEach(function (box) {
@@ -523,7 +572,7 @@
         var revCalls = newBooked * v.value, revNs = recovered * v.value, revenue = revCalls + revNs;
         var minutes = callsMo * v.mins, visits = callsMo * 0.5, texts = Math.round(visits * 2 + v.noshow * weeks * 2 + visits * 0.6);
         var cost = plan + minutes * perMin + texts * perText, x = cost > 0 ? revenue / cost : 0, net = revenue - cost, max = Math.max(revenue, cost, 1);
-        out("rev").textContent = usd(revenue); out("cost").textContent = usd(cost); out("x").textContent = x.toFixed(1) + "x";
+        tween(out("rev"), revenue, usd); tween(out("cost"), cost, usd); tween(out("x"), x, function (v) { return v.toFixed(1) + "x"; });
         out("revCalls").textContent = usd(revCalls); out("revNs").textContent = usd(revNs); out("cost2").textContent = usd(cost);
         [["calls", revCalls], ["ns", revNs], ["cost", cost]].forEach(function (b) { $('[data-bar="' + b[0] + '"]', box).style.width = Math.max(1, b[1] / max * 100) + "%"; });
         var n = out("net"); n.textContent = net >= 0 ? "About " + usd(net) + " more each month than it costs." : "At these numbers the cost is " + usd(-net) + " more than the recovered revenue."; n.classList.toggle("neg", net < 0);
@@ -546,7 +595,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initTabs(); initRoi();
+    initFinder(); initTabs(); initRoi(); initLiveCall(); initSpy();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
