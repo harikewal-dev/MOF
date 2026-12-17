@@ -87,7 +87,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // RCM page, draft copy (/revenue-cycle-management-copy/): created as a hidden draft the first time, then the same
 // versioned update as above. The live /revenue-cycle-management/ page is never touched here.
 {
-  const RCM_COPY_VERSION = 1;
+  const RCM_COPY_VERSION = 2;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'rcm_copy_version'")).rows[0]?.value;
   if ((stored?.v || 0) < RCM_COPY_VERSION) {
     const html = fs.readFileSync(path.join(root, "content", "rcm-v2.html"), "utf8");

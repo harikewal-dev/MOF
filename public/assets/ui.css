@@ -1303,3 +1303,40 @@
 .hp-rcm .mx-subnav-in{max-width:100%}
 .hp-rcm .mx-rng{grid-template-columns:minmax(0,1fr) 112px}
 .hp-rcm .rc-fees th{background:transparent;color:var(--hp-mute);text-transform:none;letter-spacing:0}
+
+/* ===== RCM v2: same type system as the live homepage ===== */
+/* hero: two-line heading so both buttons sit in the first screen */
+@media (min-width:1101px){
+  .hp-rcm .rf-hero .mx-hero-grid{grid-template-columns:minmax(0,1.32fr) minmax(0,.88fr);gap:44px}
+  .hp-rcm .rf-hero h1{font-size:clamp(40px,3.2vw,50px);line-height:1.06;text-wrap:initial}
+  .hp-rcm .rc-h1-2{display:block;white-space:nowrap}
+  .hp-rcm .rf-hero{padding-top:44px;padding-bottom:56px}
+}
+.hp-rcm .rf-hero .mx-lead{font-size:18px;line-height:1.6;max-width:600px}
+.hp-rcm .rf-hero .mx-ticks li{font-size:17px;font-weight:400;line-height:1.5}
+.hp-rcm .rf-hero .mx-ticks{gap:6px;margin-bottom:22px}
+.hp-rcm .rs-stat strong{font-size:30px}
+/* labels above headings: the homepage eyebrow */
+.hp-rcm .mx-kick,.hp-rcm #book .eyebrow{font:600 12.8px/1.3 Poppins,Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--hp-teal-d)}
+/* headings and text: homepage weights and sizes */
+.hp-page.hp-rcm h3,.hp-page.hp-rcm .rc-shows h3,.hp-page.hp-rcm .rc-serve h3,.hp-page.hp-rcm .rc-talk h3{font-weight:600;letter-spacing:-.01em}
+.hp-page.hp-rcm .rc-ai h3,.hp-page.hp-rcm .rc-sub{font-weight:700}
+.hp-rcm .mx-feat p,.hp-rcm .rf-pain p,.hp-rcm .rc-shows p,.hp-rcm .rc-talk p,.hp-rcm .rc-sec p{font-size:16px;line-height:1.65;color:var(--hp-mute)}
+.hp-rcm .rc-ai li{font-size:16px}
+.hp-rcm .rc-ai li b{font-weight:600}
+.hp-rcm .rc-cta{font-size:16px}
+.hp-rcm .mx-plan li{font-size:16px;line-height:1.55}
+.hp-rcm .mx-for{font-size:16px}
+.hp-rcm .rc-facts dt{font-weight:700}
+.hp-rcm .rc-facts dd{font-size:16px;color:var(--hp-mute)}
+.hp-rcm .mx-faq summary{font:600 17.28px/1.4 Poppins,Inter,sans-serif;color:var(--hp-navy)}
+.hp-rcm .mx-faq p{font-size:16.5px;line-height:1.7}
+/* subnav: quiet, the same size as the main menu */
+.hp-rcm .mx-subnav a{font-size:15.5px;font-weight:600;line-height:1.4}
+.hp-rcm .mx-subnav .mx-call{font-size:15.5px}
+.hp-rcm .mx-subnav .mx-btn{font-size:15px;padding:10px 18px}
+/* calculator results: one row each, label left and amount right, so large amounts never spill */
+.hp-rcm .mx-big3{grid-template-columns:minmax(0,1fr);gap:8px}
+.hp-rcm .mx-big3 > div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}
+.hp-rcm .mx-big3 span{font-size:15.5px}
+.hp-rcm .mx-big3 strong{margin:0;font-size:28px;font-weight:700;white-space:nowrap}

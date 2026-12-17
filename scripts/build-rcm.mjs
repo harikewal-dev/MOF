@@ -16,6 +16,8 @@ book = swap(book, '<option value="rcm">Revenue cycle management / medical billin
 book = swap(book, '<option value="standard">Standard AI, 4.5% of collections</option>', '<option value="basic">Basic, 2.5% of collections</option>');
 book = swap(book, '<option value="velocity">Velocity AI, 5.0% of collections</option>', '<option value="enhanced">Enhanced, 4% of collections</option>');
 book = swap(book, '<option value="enterprise">Complete Enterprise AI, 7.5% of collections</option>', '<option value="comprehensive">Comprehensive, 6% of collections</option>');
+book = swap(book, "<h3>What you'll get in 30 minutes</h3><ul class=\"checklist\"><li>A short review of your practice: billing, phones, staffing and patient programs</li><li>Live demos of the services you picked (AI receptionist, ARIA billing, care management)</li><li>Clear pricing for each service</li><li>A start-up plan with dates, so nothing falls through the cracks</li><li>Answers from a physician-led team, not a script</li></ul>",
+  "<h3>What your free analysis includes</h3><ul class=\"checklist\"><li>Your denial rate and the top reasons claims are denied</li><li>Unpaid claims by age, and how much is still collectible</li><li>How fast each payer pays you</li><li>Underpayments and front-desk errors to fix first</li><li>A call with a billing specialist to walk you through it</li></ul>");
 if (book.split("<section").length !== 2) throw new Error("booking section not isolated");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,7 +41,7 @@ const hero = `<section class="mx mx-hero hp-hero2 rf-hero">
 <div class="wrap mx-hero-grid">
 <div class="mx-hero-text">
 <p class="mx-kick">Medical billing for independent practices</p>
-<h1>Get paid faster <span class="hl">for the care you already gave.</span></h1>
+<h1>Get paid faster <span class="hl rc-h1-2">for the care you already gave.</span></h1>
 <p class="mx-lead">We send clean claims, work every denial, chase unpaid claims and send you clear reports every week and month. Start with a free billing analysis that shows exactly where your money is stuck.</p>
 <ul class="mx-ticks">
 <li>${ic("check")}<span>From 2.5% of what we collect. No setup fee, no monthly minimum.</span></li>
