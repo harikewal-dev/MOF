@@ -26,7 +26,7 @@ const keep = (re) => {
   return s.trim();
 };
 const faq = keep(/^<section id="faq"/).replace("<h2>Answers for practice owners</h2>", '<h2>Answers for <span class="hl">practice owners</span></h2>');
-const book = keep(/^<section id="book"/).replace('<div class="center" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2>', '<div class="hp-head" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2>');
+const book = keep(/^<section id="book"/).replace('<h2 style="font-size:1.7rem;margin-bottom:4px">Book a free consultation</h2>', '<h3 class="form-title">Book a free consultation</h3>').replace('<div class="center" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. Pick a time.</h2>', '<div class="hp-head" style="margin-bottom:28px"><span class="eyebrow">Free consultation</span><h2>Tell us what you need. <span class="hl">Pick a time.</span></h2>');
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ic = (name) => `<span class="ic ic-${name}" aria-hidden="true"></span>`;

@@ -5,6 +5,7 @@ import { getMondayConfig, sendLeadToMonday, keepInGroup } from "@/lib/monday";
 import { one, query } from "@/lib/db";
 import { currentSiteId } from "@/lib/site";
 import { json } from "@/lib/api";
+import { withCors, preflight } from "@/lib/embed-cors";
 
 export const maxDuration = 60;
 
@@ -12,7 +13,15 @@ export const maxDuration = 60;
  * Demo enquiry from the site's two-step form. The lead is always saved to the dashboard first,
  * then forwarded to Monday CRM and Jotform when their keys are configured.
  */
+export function OPTIONS(request) {
+  return preflight(request);
+}
+
 export async function POST(request) {
+  return withCors(request, await handlePost(request));
+}
+
+async function handlePost(request) {
   let lead;
   try {
     const raw = await request.json();

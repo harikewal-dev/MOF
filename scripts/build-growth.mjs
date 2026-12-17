@@ -162,6 +162,11 @@ ${head("Your 60-mile reach", 'Be visible to patients <span class="hl">up to 60 m
 
 /* ---------- Calculator (site.js [data-growcalc]) ---------- */
 const CF = [["new", "Extra new patients each month", 1, 40, 1, 6, ""], ["visits", "Visits per patient in a year", 1, 12, 1, 4, ""], ["pay", "Average payment per visit ($)", 40, 400, 5, 110, "What insurance and the patient pay together, on average."]];
+const G0 = (() => {
+  const v = Object.fromEntries(CF.map((r) => [r[0], r[5]])), price = 400, per = v.visits * v.pay, rev = v.new * 12 * per, cost = price * 12, max = Math.max(rev, cost, 1), need = Math.max(1, Math.ceil(price / per));
+  return { rev, cost, roi: cost ? rev / cost : 0, wRev: ((rev / max) * 100).toFixed(2) + "%", wCost: ((cost / max) * 100).toFixed(2) + "%", pays: "About " + need + " new patient" + (need === 1 ? "" : "s") + " a month pays for the Growth plan." };
+})();
+const usd0 = (n) => "$" + Math.round(n).toLocaleString("en-US");
 const calc = `<section class="mx mx-band" id="calc"><div class="wrap">
 ${head("Is it worth it?", 'New-patient <span class="hl">value calculator</span>', "Move the sliders to match your practice. The numbers start with example values. This is an estimate, not a promise of results.")}
 <div class="mx-roi rc-calc" data-growcalc>
@@ -170,9 +175,9 @@ ${CF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="gc-${k
 <fieldset class="gw-plan"><legend>Plan</legend><label><input type="radio" name="gc-plan" value="400" checked><span>Growth, $400</span></label><label><input type="radio" name="gc-plan" value="800"><span>Premium, $800</span></label></fieldset>
 </div>
 <div class="mx-roi-out" aria-live="polite">
-<div class="mx-big3"><div><span>New-patient revenue, per year</span><strong data-out="rev">$0</strong></div><div class="mx-cost"><span>Plan cost, per year</span><strong data-out="cost">$0</strong></div><div><span>Return on each $1</span><strong data-out="roi">$0</strong></div></div>
-<div class="mx-bars"><div><span>New-patient revenue</span><i><b data-bar="rev"></b></i><em data-out="rev2">$0</em></div><div><span>Plan cost</span><i><b class="mx-bar-cost" data-bar="cost"></b></i><em data-out="cost2">$0</em></div></div>
-<p class="mx-net" data-out="pays"></p>
+<div class="mx-big3"><div><span>New-patient revenue, per year</span><strong data-out="rev" data-v="${G0.rev}">${usd0(G0.rev)}</strong></div><div class="mx-cost"><span>Plan cost, per year</span><strong data-out="cost" data-v="${G0.cost}">${usd0(G0.cost)}</strong></div><div><span>Return on each $1</span><strong data-out="roi" data-v="${G0.roi}">$${G0.roi.toFixed(2)}</strong></div></div>
+<div class="mx-bars"><div><span>New-patient revenue</span><i><b data-bar="rev" style="width:${G0.wRev}"></b></i><em data-out="rev2">${usd0(G0.rev)}</em></div><div><span>Plan cost</span><i><b class="mx-bar-cost" data-bar="cost" style="width:${G0.wCost}"></b></i><em data-out="cost2">${usd0(G0.cost)}</em></div></div>
+<p class="mx-net" data-out="pays">${G0.pays}</p>
 <details><summary>Show the math</summary><table data-out="math"></table></details>
 <a class="mx-btn" href="#book">Get my free visibility check</a>
 </div>

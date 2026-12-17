@@ -1465,3 +1465,42 @@
 @media (max-width:640px){.hp-growth .gw-get{grid-template-columns:minmax(0,1fr)}.gw-site{padding:24px 20px}.gw-site b{font-size:22px}.gw-phone{padding:16px;border-width:8px}.gw-miles{display:flex}.gw-miles button{flex:1;padding:11px 8px}.gw-prac{flex-wrap:wrap}.gw-rate{text-align:left;width:100%}}
 @media (prefers-reduced-motion:reduce){.gw-pane.is-on{animation:none}.gw-ring{transition:none}}
 .hp-final-legal{max-width:860px;margin:18px auto 0;text-align:center;color:var(--hp-mute);font-size:14px;line-height:1.6}
+
+/* ===== One type system for every service page (.hp-ai = AI receptionist, RCM, practice growth) =====
+   Matches the live homepage: Inter Tight 800 for H1/H2, Inter Tight 600 for H3, Inter 400 for text,
+   Poppins 600 uppercase for the small labels above headings.
+   Scale: H1 40–50px · H2 46px · H3 section 24px · H3 card 20px · lead 19px · body 16px · small 14px */
+.form-title{font:800 26px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:var(--navy,#050B2E);margin:0 0 4px}
+.hp-page.hp-ai{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+/* H1 */
+.hp-page.hp-ai .rf-hero h1{font:800 clamp(38px,3.2vw,50px)/1.06 "Inter Tight",Inter,sans-serif;letter-spacing:-.035em;color:var(--hp-navy)}
+@media (min-width:1101px){.hp-page.hp-ai .rf-hero .mx-hero-grid{grid-template-columns:minmax(0,1.32fr) minmax(0,.88fr);gap:44px}.hp-page.hp-ai .rf-hero{padding-top:44px;padding-bottom:56px}}
+.hp-page.hp-ai .rf-hero .mx-lead{font-size:18px;line-height:1.6}
+.hp-page.hp-ai .rf-hero .mx-ticks li{font-size:17px;font-weight:400;line-height:1.5}
+/* labels above headings */
+.hp-page.hp-ai .mx-kick,.hp-page.hp-ai #book .eyebrow{font:600 12.8px/1.3 Poppins,Inter,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--hp-teal-d)}
+/* H2 */
+.hp-page.hp-ai .mx-head h2,.hp-page.hp-ai .hp-head h2,.hp-page.hp-ai .gw-ex h2{font-weight:800;letter-spacing:-.025em}
+/* H3: one weight everywhere */
+.hp-page.hp-ai h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.01em}
+/* H3 card size */
+.hp-page.hp-ai .mx-feat h3,.hp-page.hp-ai .rf-pain h3,.hp-page.hp-ai .mx-pain h3,.hp-page.hp-ai .mx-flow h3,.hp-page.hp-ai .mx-setup h3,.hp-page.hp-ai .mx-cmp h3,
+.hp-page.hp-ai .rc-shows h3,.hp-page.hp-ai .rc-sec h3,.hp-page.hp-ai .rc-serve h3,.hp-page.hp-ai .rc-talk h3,.hp-page.hp-ai .gw-addons h3,.hp-page.hp-ai .gw-pane h3{font-size:20px;line-height:1.3}
+/* H3 section size (sub-headings and plan names) */
+.hp-page.hp-ai .rc-ai h3,.hp-page.hp-ai .rc-sub,.hp-page.hp-ai .mx-plan h3{font-size:24px;line-height:1.2;font-weight:600}
+/* H3 in the booking area: same as the homepage */
+.hp-page.hp-ai #book .side-card h3{font-size:19.2px;line-height:1.35}
+.hp-page.hp-ai #book .success h3{font-size:25.6px}
+/* body text */
+.hp-page.hp-ai .mx-feat p,.hp-page.hp-ai .rf-pain p,.hp-page.hp-ai .mx-pain p,.hp-page.hp-ai .mx-flow p,.hp-page.hp-ai .mx-setup p,.hp-page.hp-ai .rc-shows p,.hp-page.hp-ai .rc-talk p,.hp-page.hp-ai .rc-sec p,.hp-page.hp-ai .gw-addons p,.hp-page.hp-ai .mx-journey p{font-size:16px;line-height:1.65;color:var(--hp-mute)}
+.hp-page.hp-ai .mx-head .mx-lead{font-size:19px;line-height:1.6}
+.hp-page.hp-ai .mx-plan li,.hp-page.hp-ai .mx-cmp li,.hp-page.hp-ai .gw-list li,.hp-page.hp-ai .gw-reach-list li,.hp-page.hp-ai .rc-for li{font-size:16px;line-height:1.55}
+.hp-page.hp-ai .mx-for{font-size:16px}
+.hp-page.hp-ai .mx-faq summary{font:600 17.28px/1.4 Poppins,Inter,sans-serif;color:var(--hp-navy)}
+.hp-page.hp-ai .mx-faq p{font-size:16.5px;line-height:1.7}
+.hp-page.hp-ai .mx-subnav a{font-size:15.5px;font-weight:600}
+.hp-page.hp-ai .mx-note,.hp-page.hp-ai .gw-src,.hp-page.hp-ai .rc-pnote{font-size:14px}
+@media (max-width:640px){.hp-page.hp-ai .rf-hero h1{font-size:34px}.hp-page.hp-ai .mx-head .mx-lead{font-size:17.5px}.hp-page.hp-ai .rc-ai h3,.hp-page.hp-ai .rc-sub,.hp-page.hp-ai .mx-plan h3{font-size:22px}.hp-page.hp-ai .mx-faq summary{font-size:16px}}
+.hp-page.hp-ai #book .side-card h3{font-weight:600}
+.hp-page.hp-ai #book .success h3{font-weight:600}
+.hp-page.hp-ai #book .form-title{font:800 26px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}

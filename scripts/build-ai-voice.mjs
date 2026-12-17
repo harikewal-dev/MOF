@@ -164,6 +164,21 @@ const RF = [
   ["recover", "No-shows the AI rebooks (%)", 0, 80, 5, 30, ""],
   ["mins", "Average minutes per AI call", 1, 8, 0.5, 2.5, ""],
 ];
+/* Starting results, worked out here with the same formulas as site.js, so the calculator reads correctly
+   before the script runs (or where a host site does not run it). */
+const ROI0 = (() => {
+  const v = Object.fromEntries(RF.map((r) => [r[0], r[5]])), plan = PLANS.find((p) => p.popular).price, days = 22, weeks = 4.33;
+  const callsMo = v.calls * days, newBooked = callsMo * (v.missed / 100) * (v.book / 100), recovered = v.noshow * weeks * (v.recover / 100);
+  const revCalls = newBooked * v.value, revNs = recovered * v.value, revenue = revCalls + revNs;
+  const minutes = callsMo * v.mins, visits = callsMo * 0.5, texts = Math.round(visits * 2 + v.noshow * weeks * 2 + visits * 0.6);
+  const cost = plan + minutes * PRICE.perMinute + texts * PRICE.perText, max = Math.max(revenue, cost, 1), net = revenue - cost, pay = Math.ceil(cost / v.value);
+  const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
+  const w = (n) => Math.max(1, (n / max) * 100).toFixed(2) + "%";
+  return { revenue, cost, x: cost > 0 ? revenue / cost : 0, usd, revCalls, revNs, wCalls: w(revCalls), wNs: w(revNs), wCost: w(cost),
+    net: net >= 0 ? "About " + usd(net) + " more each month than it costs." : "At these numbers the cost is " + usd(-net) + " more than the recovered revenue.",
+    pay: "It pays for itself after about " + pay + " recovered visit" + (pay === 1 ? "" : "s") + " a month. Estimate: " + Math.round(newBooked) + " new bookings from missed calls and " + Math.round(recovered) + " rebooked no-shows a month." };
+})();
+
 const roi = `<section class="mx mx-sec" id="roi"><div class="wrap">
 <div class="mx-head"><p class="mx-kick">ROI calculator</p><h2>See what it could return <span class="hl">for your practice</span></h2><p class="mx-lead">Move the sliders to match your practice. The numbers update as you go.</p></div>
 <div class="mx-roi" data-roi data-per-minute="${PRICE.perMinute}" data-per-text="${PRICE.perText}">
@@ -172,14 +187,14 @@ ${RF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="roi-${
 <div class="mx-field"><label for="roi-plan">Plan used for cost</label><select id="roi-plan" data-plan>${PLANS.map((p) => `<option value="${p.price}"${p.popular ? " selected" : ""}>${esc(p.name)}, ${money(p.price)} a month</option>`).join("")}</select></div>
 </div>
 <div class="mx-roi-out" aria-live="polite">
-<div class="mx-big3"><div><span>Revenue recovered per month</span><strong data-out="rev">$0</strong></div><div class="mx-cost"><span>Your monthly cost</span><strong data-out="cost">$0</strong></div><div><span>Return on cost</span><strong data-out="x">0x</strong></div></div>
+<div class="mx-big3"><div><span>Revenue recovered per month</span><strong data-out="rev" data-v="${ROI0.revenue}">${ROI0.usd(ROI0.revenue)}</strong></div><div class="mx-cost"><span>Your monthly cost</span><strong data-out="cost" data-v="${ROI0.cost}">${ROI0.usd(ROI0.cost)}</strong></div><div><span>Return on cost</span><strong data-out="x" data-v="${ROI0.x}">${ROI0.x.toFixed(1)}x</strong></div></div>
 <div class="mx-bars">
-<div><span>From missed calls</span><i><b data-bar="calls"></b></i><em data-out="revCalls">$0</em></div>
-<div><span>From rebooked no-shows</span><i><b data-bar="ns"></b></i><em data-out="revNs">$0</em></div>
-<div><span>Total monthly cost</span><i><b class="mx-bar-cost" data-bar="cost"></b></i><em data-out="cost2">$0</em></div>
+<div><span>From missed calls</span><i><b data-bar="calls" style="width:${ROI0.wCalls}"></b></i><em data-out="revCalls">${ROI0.usd(ROI0.revCalls)}</em></div>
+<div><span>From rebooked no-shows</span><i><b data-bar="ns" style="width:${ROI0.wNs}"></b></i><em data-out="revNs">${ROI0.usd(ROI0.revNs)}</em></div>
+<div><span>Total monthly cost</span><i><b class="mx-bar-cost" data-bar="cost" style="width:${ROI0.wCost}"></b></i><em data-out="cost2">${ROI0.usd(ROI0.cost)}</em></div>
 </div>
-<p class="mx-net" data-out="net"></p>
-<p class="mx-note" data-out="pay"></p>
+<p class="mx-net" data-out="net">${ROI0.net}</p>
+<p class="mx-note" data-out="pay">${ROI0.pay}</p>
 <details><summary>Show the math</summary><table data-out="math"></table></details>
 <p class="mx-note">Estimates only, based on the numbers you enter. Your results will vary.</p>
 <a class="mx-btn" href="#book">Try it free for 30 days</a>

@@ -141,6 +141,9 @@ const CF = [
   ["collected", "Money collected each month ($)", 10000, 1000000, 5000, 100000, "Used to show what each package would cost you."],
 ];
 const PK = [["Basic", 2.5], ["Enhanced", 4], ["Comprehensive", 6]];
+const C0 = Object.fromEntries(CF.map((r) => [r[0], r[5]]));
+const usd0 = (n) => "$" + Math.round(n).toLocaleString("en-US");
+const D0 = { denied: (C0.billed * C0.denied) / 100, lost: ((C0.billed * C0.denied) / 100) * (C0.unfixed / 100) * 12, old: C0.old };
 const calc = `<section class="mx mx-sec" id="calc"><div class="wrap">
 ${head("Calculator", 'How much money <span class="hl">could be stuck?</span>', "Move the sliders to match your practice. If you are not sure, leave the starting values. This is an estimate, not a promise. Your free analysis gives you the real numbers.")}
 <div class="mx-roi rc-calc" data-rcmcalc data-rates="${PK.map((p) => p[1]).join(",")}">
@@ -148,8 +151,8 @@ ${head("Calculator", 'How much money <span class="hl">could be stuck?</span>', "
 ${CF.map(([k, l, mn, mx, st, v, h]) => `<div class="mx-field"><label for="rc-${k}">${esc(l)}</label><div class="mx-rng"><input type="range" id="rc-${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input type="number" data-n="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(l)}"></div>${h ? `<small>${esc(h)}</small>` : ""}</div>`).join("\n")}
 </div>
 <div class="mx-roi-out" aria-live="polite">
-<div class="mx-big3"><div><span>Denied each month</span><strong data-out="denied">$0</strong></div><div class="mx-cost"><span>Never fixed, per year</span><strong data-out="lost">$0</strong></div><div><span>Old unpaid balance</span><strong data-out="old">$0</strong></div></div>
-<table class="rc-fees"><caption>What each package would cost you</caption><thead><tr><th>Package</th><th>Rate</th><th>Monthly fee</th></tr></thead><tbody>${PK.map(([n, r]) => `<tr><td>${n}</td><td>${r}%</td><td data-fee="${r}">$0</td></tr>`).join("")}</tbody></table>
+<div class="mx-big3"><div><span>Denied each month</span><strong data-out="denied" data-v="${D0.denied}">${usd0(D0.denied)}</strong></div><div class="mx-cost"><span>Never fixed, per year</span><strong data-out="lost" data-v="${D0.lost}">${usd0(D0.lost)}</strong></div><div><span>Old unpaid balance</span><strong data-out="old" data-v="${D0.old}">${usd0(D0.old)}</strong></div></div>
+<table class="rc-fees"><caption>What each package would cost you</caption><thead><tr><th>Package</th><th>Rate</th><th>Monthly fee</th></tr></thead><tbody>${PK.map(([n, r]) => `<tr><td>${n}</td><td>${r}%</td><td data-fee="${r}" data-v="${(C0.collected * r) / 100}">${usd0((C0.collected * r) / 100)}</td></tr>`).join("")}</tbody></table>
 <p class="mx-note">Fees are a percent of money actually collected for services we manage. Not every denial can be recovered. Your free analysis shows what is really collectible.</p>
 <details><summary>Show the math</summary><table data-out="math"></table></details>
 <a class="mx-btn" href="#book">Get my real numbers free</a>
