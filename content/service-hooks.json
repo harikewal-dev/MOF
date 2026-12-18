@@ -1,0 +1,173 @@
+{
+ "denial-management": [
+  "Denied claims are money you already earned.",
+  [
+   "We find out why each claim was denied and fix the cause, not just the claim",
+   "Appeals and payer calls handled by our billers, not your front desk",
+   "A monthly report of denials recovered and the top reasons to fix"
+  ],
+  "Free denial review: we show you your top 3 denial reasons and what they cost you."
+ ],
+ "prior-authorization": [
+  "Stop losing hours on hold for prior authorizations.",
+  [
+   "We gather the notes, submit through the payer portal and follow up",
+   "Your patients hear the result sooner, so procedures are not delayed",
+   "Your staff get their afternoons back"
+  ],
+  "Free review: tell us your 5 most common prior auths and we show you how we would handle them."
+ ],
+ "ai-eligibility-verification": [
+  "Know a patient's coverage before they walk in.",
+  [
+   "Insurance and benefits checked before every visit",
+   "Wrong or expired plans caught at scheduling, not after the denial",
+   "Fewer surprise bills for patients and fewer write-offs for you"
+  ],
+  "Free check: send us tomorrow's schedule list and see how many coverage problems we would have caught."
+ ],
+ "patient-cost-estimates": [
+  "Patients pay more easily when they know the cost up front.",
+  [
+   "A clear estimate before the visit, built on a real benefits check",
+   "Fewer billing calls and fewer unpaid balances",
+   "Patients trust a practice that is open about cost"
+  ],
+  "Free review: see how estimates would work with your payers and visit types."
+ ],
+ "patient-collection-solutions-improve-healthcare-revenue-recovery": [
+  "Collect what patients owe, kindly and on time.",
+  [
+   "Clear statements and friendly reminders by text and mail",
+   "Payment plans you approve, set up for patients who need them",
+   "Your staff stop chasing balances"
+  ],
+  "Free analysis: we show you how much patient balance is collectible today."
+ ],
+ "provider-credentialing-enrollment-solutions": [
+  "Every week a provider is not credentialed, you cannot bill.",
+  [
+   "We prepare and track every payer application",
+   "CAQH profiles and re-credentialing dates kept up to date",
+   "One status report, so you always know where each application stands"
+  ],
+  "Free credentialing check: we list which payers each provider still needs."
+ ],
+ "ai-technology": [
+  "See the AI that works behind our billing team.",
+  [
+   "Finds denial patterns and sorts the claims worth working first",
+   "Tracks how fast each payer pays you",
+   "People review every claim action; the AI makes them faster"
+  ],
+  "Free demo: see your practice's numbers in ARIA in 30 minutes."
+ ],
+ "high-call-volume-management-for-medical-practices": [
+  "Every missed call can be a patient booking somewhere else.",
+  [
+   "Every call answered on the first ring, even at your busiest hour",
+   "Visits booked, moved and confirmed without putting anyone on hold",
+   "Urgent calls sent straight to your staff"
+  ],
+  "Hear it now: call 706-813-3552 and talk to our AI receptionist yourself."
+ ],
+ "after-hours-support-ai-receptionist": [
+  "Your phones should not stop at 5 PM. Your patients' needs don't.",
+  [
+   "Calls answered all night, weekends and holidays",
+   "Appointments booked while you sleep, ready in the morning",
+   "Emergencies told to call 911; urgent messages sent to your on-call provider"
+  ],
+  "Hear it now: call 706-813-3552, any time of day."
+ ],
+ "30-day-bespoke-ai-receptionist-pilot-program": [
+  "Try the AI receptionist on your own phones for 30 days.",
+  [
+   "Set up with your hours, providers and visit types",
+   "Weekly results: calls answered, visits booked, after-hours calls caught",
+   "Keep it only if the numbers are worth it"
+  ],
+  "Start your free 30-day trial: setup takes about 2 business days."
+ ],
+ "remote-patient-monitoring": [
+  "See your patients' blood pressure and glucose every day, not every 3 months.",
+  [
+   "Cellular devices send readings automatically, no app or Wi-Fi needed",
+   "We watch every reading and alert you to anything out of range",
+   "Medicare pays for monitoring each month when the rules are met"
+  ],
+  "Free program review: see how many of your patients qualify."
+ ],
+ "remote-therapeutic-monitoring": [
+  "Know how patients are doing with therapy between visits.",
+  [
+   "Track pain, function and adherence from home",
+   "Problems spotted early, before progress slips",
+   "Monitoring time documented for billing"
+  ],
+  "Free program review: see which of your patients qualify for RTM."
+ ],
+ "telehealth": [
+  "See patients who cannot easily come in.",
+  [
+   "Secure video visits patients join from a link, no download",
+   "Fill gaps in your schedule with quick follow-ups",
+   "Works alongside your care management and monitoring programs"
+  ],
+  "Free demo: see a telehealth visit from the patient's side in 15 minutes."
+ ],
+ "health-devices": [
+  "Devices that patients actually use.",
+  [
+   "Cellular blood pressure cuffs, glucose meters, scales and pulse oximeters",
+   "Shipped to the patient's home, ready to use out of the box",
+   "Readings go straight to your monitoring dashboard"
+  ],
+  "Free program review: we recommend the right devices for your patients."
+ ],
+ "healthcare-it": [
+  "Technology that works for your practice, not against it.",
+  [
+   "EHR setup, interfaces and data automation from one team",
+   "Fewer clicks and fewer systems that do not talk to each other",
+   "Support from people who understand medical offices"
+  ],
+  "Free IT review: we map your systems and show you the quickest wins."
+ ],
+ "practice-management-software": [
+  "Scheduling, billing and reporting in one place.",
+  [
+   "Set up and trained for your workflow",
+   "Connected to your EHR and clearinghouse",
+   "Reports that show where your money is"
+  ],
+  "Free demo: see your daily workflow in the software in 30 minutes."
+ ],
+ "electronic-health-record": [
+  "An EHR that helps you finish notes before you go home.",
+  [
+   "Set up around your templates and specialty",
+   "AI help drafting notes; your clinicians review and sign",
+   "Your old records moved over and checked"
+  ],
+  "Free demo: see a visit charted from start to finish."
+ ],
+ "hl7": [
+  "Lab results that land in the chart by themselves.",
+  [
+   "HL7 interfaces between your EHR, labs and imaging",
+   "No more scanning and retyping results",
+   "Fewer errors and faster follow-up for patients"
+  ],
+  "Free interface review: tell us your labs and we map the connection."
+ ],
+ "data-automation": [
+  "Stop retyping the same data into three systems.",
+  [
+   "Repeated office tasks automated between your systems",
+   "Reports built automatically every week",
+   "Your staff spend their time on patients, not spreadsheets"
+  ],
+  "Free review: show us one task your team repeats every day and we show you how to automate it."
+ ]
+}

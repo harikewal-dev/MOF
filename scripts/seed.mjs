@@ -386,6 +386,28 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// Remaining service pages: a short, page-specific block under the hero (the doctor's problem, three outcomes and a free,
+// specific reason to book). Layout of the page is unchanged; the old html is kept in page history.
+{
+  const done = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'service_hooks'")).rows[0]?.value;
+  if (!done?.v) {
+    const HOOKS = JSON.parse(fs.readFileSync(path.join(root, "content", "service-hooks.json"), "utf8"));
+    const e = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    for (const [slug, [q, outs, offer]] of Object.entries(HOOKS)) {
+      const page = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND slug = $1 AND status = 'published'", [slug])).rows[0];
+      if (!page || page.html.includes('class="svc-hook"')) continue;
+      const i = page.html.indexOf("</section>");
+      if (i < 0) continue;
+      const block = `\n<section class="svc-hook"><div class="wrap"><div class="svc-hook-in"><div class="svc-hook-q"><span class="svc-hook-k">What this means for your practice</span><h2>${e(q)}</h2></div><ul>${outs.map((o) => `<li><span class="svc-hook-tick" aria-hidden="true">✓</span>${e(o)}</li>`).join("")}</ul><div class="svc-hook-cta"><p>${e(offer)}</p><a class="btn btn-primary" href="/request-a-demo/">Book my free review</a><a class="svc-hook-call" href="tel:+1-877-581-8810">or call 877-581-8810</a></div></div></div></section>`;
+      const html = page.html.slice(0, i + 10) + block + page.html.slice(i + 10);
+      await db.query("INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')", [page.id, page.title, page.meta_title, page.meta_description, page.html, "Before the 'what this means for your practice' block"]);
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [page.id, html]);
+      console.log(`[seed] /${slug}/: practice block added.`);
+    }
+    await db.query("INSERT INTO settings (key, value) VALUES ('service_hooks', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ v: 1, at: new Date().toISOString() })]);
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
