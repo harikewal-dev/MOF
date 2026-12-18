@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { oneH1 } from "@/lib/headings";
 import { one } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { pageMetadata, formatDate } from "@/lib/content";
@@ -64,7 +65,7 @@ export default async function JobPage({ params }) {
       </section>
       <section style={{ paddingTop: 8 }}>
         <div className="wrap blog-layout">
-          <div className="prose" dangerouslySetInnerHTML={{ __html: job.description_html }} />
+          <div className="prose" dangerouslySetInnerHTML={{ __html: oneH1(job.description_html, 0) }} />
           <aside className="blog-aside" id="apply">
             <div className="side-card">
               {!open ? (
