@@ -1821,3 +1821,16 @@
 .mof-api-main{min-width:0}.mof-api-main pre,.mof-api-main table{max-width:100%;overflow-x:auto}
 .mof-api-main p,.mof-api-main li,.mof-api-main td,.mof-api-main code{overflow-wrap:anywhere}
 .hp-page #book .eyebrow,#book .eyebrow{color:#006B77}
+
+/* ===== Services mega menu (desktop): groups packed into balanced columns, no empty gaps, always fits the screen ===== */
+@media (min-width:1241px){
+  .nav .nav-dd.open .dd-menu.mega{display:block;columns:4;column-gap:20px;padding:20px 22px 18px;max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain}
+  .nav .dd-menu.mega .mega-col{break-inside:avoid;-webkit-column-break-inside:avoid;display:flex;flex-direction:column;padding:0;margin:0 0 14px;border-radius:14px}
+  .nav .dd-menu.mega .mega-col a{padding:7px 10px;font-size:15.5px;line-height:1.35;border-radius:8px}
+  .nav .dd-menu.mega .mega-col a:hover{background:var(--sky-50,#EEF4FF)}
+  .nav .dd-menu.mega .mega-col a.mega-head{padding:10px 10px 10px;margin-bottom:4px;font-size:16.5px;border-radius:10px 10px 0 0}
+  .nav .dd-menu.mega .mega-col a.mega-head:hover{background:transparent;color:var(--blue-900,#001A7A)}
+  .nav .dd-menu.mega .mega-col:first-child{background:#F3FBF7;border:1px solid #CDEBDC;padding-bottom:6px}
+  .nav .dd-menu.mega .mega-col:first-child a.mega-head{color:var(--hp-green-d,#00804F);border-bottom-color:#CDEBDC}
+  .nav .dd-menu.mega .mega-all{column-span:all;display:block;margin-top:4px}
+}

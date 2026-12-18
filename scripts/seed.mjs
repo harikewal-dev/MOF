@@ -346,6 +346,45 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// Services menu, second layout: the five core solutions first (same order as the homepage), then the rest.
+// Groups that only repeated their own heading get useful shortcuts into the page instead.
+{
+  const nav = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'navigation'")).rows[0]?.value;
+  const mega = nav?.header?.items?.find((i) => i.type === "mega");
+  if (nav && mega && !nav.servicesMenuV2) {
+    const by = (t) => mega.columns.find((c) => c.title === t);
+    const icon = (t) => by(t)?.icon || "";
+    const old = { rcm: by("Revenue Cycle Management"), ai: by("AI Receptionist"), care: by("Care Management & Monitoring"), it: by("Healthcare IT") };
+    if (old.rcm && old.ai && old.care && old.it) {
+      const rename = (links, from, to) => links.map((l) => (l.label === from ? { ...l, label: to } : l));
+      mega.columns = [
+        { title: "Practice Management", href: "/practice-management", icon: icon("Practice Management"), links: [
+          { label: "Full practice management", href: "/practice-management" },
+          { label: "Your first 90 days", href: "/practice-management#plan90" },
+          { label: "Fee calculator", href: "/practice-management#calc" },
+        ] },
+        { ...old.rcm, title: "Medical Billing (RCM)", links: rename(old.rcm.links, "AI Revenue Cycle Management", "Medical billing overview") },
+        { ...old.ai, links: rename(old.ai.links, "AI Receptionist", "AI receptionist overview") },
+        { title: "Practice Growth", href: "/digital-marketing-solutions", icon: icon("Digital Marketing"), links: [
+          { label: "Website and Google reviews", href: "/digital-marketing-solutions" },
+          { label: "Try online booking", href: "/digital-marketing-solutions#demo" },
+          { label: "Free visibility check", href: "/digital-marketing-solutions#book" },
+        ] },
+        { title: "Virtual Assistants", href: "/virtual-staffing-solutions", icon: icon("Virtual Staffing"), links: [
+          { label: "Virtual medical assistants", href: "/virtual-staffing-solutions" },
+          { label: "What they handle", href: "/virtual-staffing-solutions#tasks" },
+          { label: "Cost calculator", href: "/virtual-staffing-solutions#calc" },
+        ] },
+        old.care,
+        { ...old.it, links: rename(old.it.links, "Healthcare IT", "Healthcare IT overview") },
+      ];
+      nav.servicesMenuV2 = true;
+      await db.query("UPDATE settings SET value = $1, updated_at = now() WHERE site_id = 1 AND key = 'navigation'", [JSON.stringify(nav)]);
+      console.log("[seed] services menu reorganised: five core solutions first.");
+    } else console.log("[seed] services menu: expected groups not found, left as it is.");
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
