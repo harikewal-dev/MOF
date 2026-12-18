@@ -1,4 +1,5 @@
 import { one, many } from "@/lib/db";
+import { oneH1 } from "@/lib/headings";
 import { getUser } from "@/lib/auth";
 import { pageMetadata, formatDate } from "@/lib/content";
 import { siteUrl } from "@/lib/content";
@@ -69,7 +70,7 @@ export default async function BlogPostView({ r }) {
           <div className="wrap blog-layout">
             <div className="blog-article">
               {post.featured_image ? <img className="blog-featured" src={post.featured_image} alt={post.featured_alt || post.title} /> : null}
-              <div className="prose" dangerouslySetInnerHTML={{ __html: slashLinks(post.body_html) }} />
+              <div className="prose" dangerouslySetInnerHTML={{ __html: oneH1(slashLinks(post.body_html), 0) }} />
               {post.tags?.length ? <p className="blog-tags">{post.tags.map((t) => <span key={t}>#{t}</span>)}</p> : null}
               <div className="blog-share">
                 <span>Share:</span>
