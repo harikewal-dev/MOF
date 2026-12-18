@@ -316,6 +316,36 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
   }
 }
 
+// Second pass for the retired billing plan names: production wording differed slightly (Velocity AI 5.0% vs 6.0%,
+// links with or without a trailing slash), so these use patterns rather than exact text.
+{
+  const done = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'old_plans_fixed_2'")).rows[0]?.value;
+  if (!done?.v) {
+    const RULES = [
+      [/<option value="standard">Standard AI, 4\.5% of collections<\/option>/g, '<option value="basic">Basic, 2.5% of collections</option>'],
+      [/<option value="velocity">Velocity AI, \d\.\d% of collections<\/option>/g, '<option value="enhanced">Enhanced, 4% of collections</option>'],
+      [/<option value="enterprise">Complete Enterprise AI, 7\.5% of collections<\/option>/g, '<option value="comprehensive">Comprehensive, 6% of collections</option>'],
+      [/Billing plan you('|&#39;|’)re curious about \(revenue cycle only\)/g, "Billing package you're curious about (medical billing only)"],
+      [/A percentage of net collections: 4\.5% \(Standard AI\), \d\.\d% \(Velocity AI\) or 7\.5% \(Complete Enterprise AI\)\. <a href="\/pricing\/?">See pricing<\/a>\./g, 'A percentage of what we collect: 2.5% (Basic), 4% (Enhanced) or 6% (Comprehensive), with no setup fee and no monthly minimum. <a href="/pricing/">See all prices</a>.'],
+      [/Velocity AI \(\d\.\d%\) and Complete Enterprise AI \(7\.5%\)\. <a href="\/pricing\/?">See pricing<\/a>\./g, 'Enhanced (4% of collections) and Comprehensive (6%). <a href="/pricing/">See pricing</a>.'],
+      [/Billing costs 4\.5%[–-]7\.5% of net collections;/g, "Billing costs 2.5% to 6% of collections;"],
+    ];
+    const pages = (await db.query("SELECT * FROM pages WHERE site_id = 1 AND status = 'published' AND html ~ '(Standard|Velocity|Enterprise) AI|4\\.5%'")).rows;
+    for (const page of pages) {
+      let html = page.html, n = 0;
+      for (const [re, to] of RULES) html = html.replace(re, () => { n++; return to; });
+      if (!n) continue;
+      await db.query("INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,'system')",
+        [page.id, page.title, page.meta_title, page.meta_description, page.html, "Before retired billing plan names were updated (second pass)"]);
+      await db.query("UPDATE pages SET html = $2, updated_at = now() WHERE id = $1", [page.id, html]);
+      console.log(`[seed] /${page.slug}/: ${n} more old plan mentions updated.`);
+    }
+    const left = (await db.query("SELECT slug FROM pages WHERE site_id = 1 AND status = 'published' AND html ~ '(Standard|Velocity|Enterprise) AI'")).rows.map((r) => r.slug);
+    if (left.length) console.log("[seed] old plan names still on:", left.join(", "));
+    await db.query("INSERT INTO settings (key, value) VALUES ('old_plans_fixed_2', $1) ON CONFLICT (site_id, key) DO UPDATE SET value = EXCLUDED.value", [JSON.stringify({ v: 1, at: new Date().toISOString() })]);
+  }
+}
+
 // Old WordPress addresses that have no page of their own here. Everything else keeps its exact WordPress URL.
 const redirects = [
   ["/book-demo", "/request-a-demo/"],
