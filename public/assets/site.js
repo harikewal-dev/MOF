@@ -591,6 +591,21 @@
     });
   }
 
+  /* Care management calculator [data-ccmcalc] */
+  function initCcmCalc() {
+    $$("[data-ccmcalc]").forEach(function (box) {
+      var usd = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
+      function calc() {
+        var v = {}; $$("[data-k]", box).forEach(function (r) { v[r.getAttribute("data-k")] = +r.value; });
+        var e = Math.round(v.pts * v.enr / 100), mo = e * v.pay;
+        $('[data-out="enr"]', box).textContent = e; tween($('[data-out="mo"]', box), mo, usd); tween($('[data-out="yr"]', box), mo * 12, usd);
+      }
+      $$("[data-k]", box).forEach(function (r) { var n = $('[data-n="' + r.getAttribute("data-k") + '"]', box);
+        r.addEventListener("input", function () { n.value = r.value; calc(); });
+        n.addEventListener("input", function () { if (n.value === "") return; r.value = Math.min(+r.max, Math.max(+r.min, +n.value)); calc(); }); });
+    });
+  }
+
   /* Practice management page: 90-day plan [data-plan90], no-show demo [data-noshow], fee calculator [data-pmcalc] */
   function initPm() {
     $$("[data-plan90]").forEach(function (box) {
@@ -813,7 +828,7 @@
 
   function start() {
     initNav(); initTips(); initCalc(); initSwitch(); initPricing(); initFaqSearch(); initYear();
-    initFinder(); initFinder2(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initPm(); initLiveCall(); initSpy();
+    initFinder(); initFinder2(); initTabs(); initRoi(); initRcmCalc(); initGrowth(); initVaCalc(); initPm(); initCcmCalc(); initLiveCall(); initSpy();
     initDemoForms();
     initFloat();
     if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }

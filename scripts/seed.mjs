@@ -178,7 +178,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
 // The live pages take the same content as their working copies; the old content is kept in page history.
 // The new full-service page /practice-management/ is created, and added to the Services menu and the footer.
 {
-  const LIVE_SERVICES_VERSION = 2;
+  const LIVE_SERVICES_VERSION = 3;
   const stored = (await db.query("SELECT value FROM settings WHERE site_id = 1 AND key = 'live_services_version'")).rows[0]?.value;
   if ((stored?.v || 0) < LIVE_SERVICES_VERSION) {
     const LIVE = [
@@ -187,6 +187,7 @@ console.log(`[seed] pages: ${added} added, ${pages.length - added} already prese
       ["digital-marketing-solutions", "growth-v2.html"],
       ["virtual-staffing-solutions", "va-v2.html"],
       ["pricing", "pricing-v2.html"],
+      ["chronic-care-management", "ccm-v2.html"],
     ];
     for (const [slug, file] of LIVE) {
       const html = fs.readFileSync(path.join(root, "content", file), "utf8");
