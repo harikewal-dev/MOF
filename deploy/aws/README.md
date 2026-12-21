@@ -60,7 +60,19 @@ Actions → **Deploy to AWS** → Run workflow. It builds the image, pushes it t
 
 Agree a time with the MOF team: **no edits on mof-eta.vercel.app/admin from now until the switch.**
 
-**Database** — CloudShell → Actions → Create VPC environment (VPC from step 1, a private subnet, security group =
+**Database, easiest way** — the MOF admin downloads it from the dashboard: Settings → **Database copy** →
+Download database copy (`mof-database-YYYY-MM-DD.sql`, all tables, logins and settings). Upload that file to
+CloudShell (Actions → Upload file) in the VPC environment below, then:
+
+```bash
+sudo dnf install -y postgresql16
+psql "<DATABASE_URL from step 3>" -v ON_ERROR_STOP=1 -f mof-database-YYYY-MM-DD.sql
+rm mof-database-YYYY-MM-DD.sql
+```
+
+It loads into the empty RDS database in one go (tables, data, row numbering) and works for Postgres 16 or 17.
+
+**Database, alternative with pg_dump** — CloudShell → Actions → Create VPC environment (VPC from step 1, a private subnet, security group =
 Output `AppSecurityGroup`):
 
 ```bash

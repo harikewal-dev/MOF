@@ -11,12 +11,12 @@ export default function Settings() {
   if (!ctx) return <p>Loading…</p>;
   const team = ctx.canEditCode;
   const mofLook = ctx.site?.mode !== "custom";
-  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["branding", "Site icon (favicon)"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
+  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], team && ["dbcopy", "Database copy"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["branding", "Site icon (favicon)"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
-      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "branding" ? <BrandingSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "dbcopy" ? <DatabaseCopy /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "branding" ? <BrandingSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -440,6 +440,79 @@ function IconLibrary({ onPick, onClose }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+
+/** Downloads the whole database as one .sql file that loads into an empty PostgreSQL database (moving hosts). */
+function DatabaseCopy() {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const [done, setDone] = useState(null);
+  const BIG = { pages: 20, page_versions: 20, posts: 25, sites: 10, settings: 50, media: 500, audit_log: 1000, leads: 500 };
+
+  async function run() {
+    setBusy(true); setDone(null);
+    try {
+      setNote("Reading the list of tables…");
+      const meta = await api("db-export?meta=1");
+      const parts = [];
+      let tag = "mofcopy";
+      const chunks = [];
+      const counts = [];
+      for (const t of meta.tables) {
+        const limit = BIG[t.name] || 200;
+        let got = 0;
+        for (let offset = 0; offset < t.count; offset += limit) {
+          setNote(`Copying ${t.name}: ${Math.min(offset + limit, t.count)} of ${t.count} rows…`);
+          const { rows } = await api(`db-export?table=${t.name}&offset=${offset}&limit=${limit}`);
+          if (!rows.length) break;
+          got += rows.length;
+          chunks.push({ table: t.name, text: JSON.stringify(rows) });
+        }
+        counts.push([t.name, got]);
+      }
+      while (chunks.some((c) => c.text.includes(`$${tag}$`)) || meta.schema.includes(`$${tag}$`)) tag += "x";
+      const day = new Date().toISOString().slice(0, 10);
+      const names = meta.tables.map((t) => `"${t.name}"`).join(", ");
+      parts.push(
+        `-- Medical Office Force CMS: full database copy\n-- Made ${meta.madeAt} from PostgreSQL ${meta.version}.\n` +
+        `-- Contains logins (password hashes), leads and job applications: keep it private, delete it once loaded.\n` +
+        `-- Load into an EMPTY PostgreSQL 16 or 17 database (e.g. the new Amazon RDS):\n` +
+        `--   psql "<DATABASE_URL>" -v ON_ERROR_STOP=1 -f mof-database-${day}.sql\n` +
+        `-- Row counts: ${counts.map(([n, c]) => `${n} ${c}`).join(", ")}\n\n` +
+        `SET client_min_messages = warning;\nBEGIN;\n\n-- Tables (db/schema.sql)\n${meta.schema}\n\n` +
+        `-- Data\nTRUNCATE ${names} RESTART IDENTITY CASCADE;\n`
+      );
+      for (const c of chunks) parts.push(`INSERT INTO "${c.table}" SELECT * FROM json_populate_recordset(NULL::"${c.table}", $${tag}$${c.text}$${tag}$);\n`);
+      parts.push("\n-- Next new row numbers continue after the copied ones\n");
+      const seqs = meta.tables.flatMap((t) => t.serial.map((col) => `setval(pg_get_serial_sequence('"${t.name}"', '${col}'), COALESCE((SELECT max("${col}") FROM "${t.name}"), 0) + 1, false)`));
+      if (seqs.length) parts.push(`SELECT count(*) AS counters_reset FROM (VALUES ${seqs.map((q) => `(${q})`).join(", ")}) v;\n`);
+      parts.push("\nCOMMIT;\n");
+      const blob = new Blob(parts, { type: "application/sql" });
+      const name = `mof-database-${day}.sql`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setDone({ name, size: blob.size, counts });
+      setNote("");
+    } catch (e) { setNote(e.message); }
+    setBusy(false);
+  }
+
+  return (
+    <div className="a-card">
+      <h2>Database copy</h2>
+      <p className="a-muted">Downloads everything in this dashboard (all websites, pages, posts, settings, logins, leads and job applications) as one file. Use it to move the CMS to a new server, for example Amazon RDS. Uploaded images and files are not inside; they are copied separately.</p>
+      <p style={{ background: "#FFF7ED", border: "1px solid #FDBA74", color: "#9A3412", borderRadius: 10, padding: "10px 12px", fontSize: 13.5 }}>The file holds people's contact details and login data. Send it only through a secure channel (not email or chat), and delete it once it is loaded. Saved connector settings inside it only work with the same SESSION_SECRET.</p>
+      <p><button className="a-btn" disabled={busy} onClick={run}>{busy ? "Preparing…" : "Download database copy"}</button> <span className="a-muted">{note}</span></p>
+      {done ? (
+        <div className="a-muted" style={{ fontSize: 13.5 }}>
+          <p><b>{done.name}</b> downloaded ({(done.size / 1048576).toFixed(1)} MB): {done.counts.map(([n, c]) => `${n} ${c}`).join(" · ")}.</p>
+          <p>Load it into an empty database: <code>psql "&lt;DATABASE_URL&gt;" -v ON_ERROR_STOP=1 -f {done.name}</code></p>
+        </div>
+      ) : null}
     </div>
   );
 }
