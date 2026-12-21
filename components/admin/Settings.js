@@ -345,6 +345,7 @@ function MondaySettings() {
 function BrandingSettings() {
   const { v, setV, msg, save, busy } = useSetting("branding");
   const [up, setUp] = useState("");
+  const [lib, setLib] = useState(false);
   if (!v) return <p>Loading…</p>;
   const shown = v.favicon || "/favicon-default.svg";
   async function pick(e) {
@@ -353,19 +354,86 @@ function BrandingSettings() {
     try { setUp("Uploading…"); const r = await uploadFile(file, (p) => setUp(`Uploading… ${p}%`)); setV({ ...v, favicon: r.url }); setUp("Uploaded. Press Save to use it."); }
     catch (err) { setUp(err.message); }
   }
+  const box = { border: "1px solid #E2E8F0", borderRadius: 14, background: "#fff", padding: 14 };
+  const cap = { margin: "0 0 10px", fontSize: 12.5, fontWeight: 600, color: "#64748B" };
   return (
     <div className="a-card">
       <h2>Site icon (favicon)</h2>
-      <p className="a-muted">The small image shown in browser tabs, bookmarks and phone home screens. Use a square PNG or SVG, at least 512 × 512 pixels, with a simple shape that is still clear when tiny.</p>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, margin: "14px 0" }}>
-        {[64, 32, 16].map((n) => <img key={n} src={shown} alt={n === 64 ? "Current site icon" : ""} width={n} height={n} style={{ width: n, height: n, objectFit: "contain", border: "1px solid #E2E8F0", borderRadius: 6, background: "#fff", padding: 2 }} />)}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", border: "1px solid #E2E8F0", borderRadius: "10px 10px 0 0", background: "#F1F5F9", fontSize: 13 }}><img src={shown} alt="" width={16} height={16} style={{ width: 16, height: 16 }} /> Medical Office Force</div>
+      <p className="a-muted">The small image shown in browser tabs, Google results, bookmarks and phone home screens. Use a square PNG or SVG, at least 512 × 512 pixels, with a simple shape that is still clear when tiny.</p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.7fr)", gap: 14, margin: "16px 0" }}>
+        <div style={box}>
+          <p style={cap}>Browser tab</p>
+          <div style={{ background: "#DEE1E6", borderRadius: 10, padding: "8px 8px 0" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, width: "78%", background: "#fff", borderRadius: "8px 8px 0 0", padding: "8px 10px", fontSize: 12.5, color: "#1F2937" }}>
+              <img src={shown} alt="" width={16} height={16} style={{ width: 16, height: 16, objectFit: "contain", flex: "none" }} />
+              <span style={{ overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis", flex: 1 }}>Medical Office Force | Billing, AI Receptionist</span>
+              <span style={{ color: "#6B7280" }}>×</span>
+            </div>
+            <div style={{ background: "#fff", padding: "8px 10px 10px", borderTop: "1px solid #F1F5F9" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#F1F3F4", borderRadius: 999, padding: "6px 12px", fontSize: 12.5, color: "#3C4043" }}>🔒 <span>mof-eta.vercel.app</span></div>
+            </div>
+          </div>
+        </div>
+        <div style={box}>
+          <p style={cap}>Google search result</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ display: "grid", placeItems: "center", width: 28, height: 28, borderRadius: "50%", background: "#F1F3F4", flex: "none" }}><img src={shown} alt="" width={18} height={18} style={{ width: 18, height: 18, objectFit: "contain" }} /></span>
+            <div style={{ lineHeight: 1.3 }}><div style={{ fontSize: 13.5, color: "#202124" }}>Medical Office Force</div><div style={{ fontSize: 12, color: "#4D5156" }}>https://www.medicalofficeforce.com</div></div>
+          </div>
+          <div style={{ marginTop: 8, fontSize: 17, color: "#1A0DAB", lineHeight: 1.3 }}>Medical Billing, AI Receptionist & Practice Services</div>
+          <div style={{ marginTop: 4, fontSize: 12.5, color: "#4D5156", lineHeight: 1.45 }}>Less paperwork. More time for your patients. Billing, an AI receptionist, websites and virtual staff for independent practices.</div>
+        </div>
+        <div style={{ ...box, background: "linear-gradient(160deg,#1E3A8A,#0EA5E9)", textAlign: "center", color: "#fff" }}>
+          <p style={{ ...cap, color: "#E0F2FE" }}>Phone home screen</p>
+          <img src={shown} alt="" width={60} height={60} style={{ width: 60, height: 60, objectFit: "contain", background: "#fff", borderRadius: 14, padding: 6, boxShadow: "0 6px 16px rgba(0,0,0,.25)" }} />
+          <div style={{ marginTop: 6, fontSize: 12 }}>MOF</div>
+        </div>
       </div>
-      <p style={{ margin: "8px 0" }}><label className="a-btn sm" style={{ cursor: "pointer" }}>Upload an image<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" onChange={pick} style={{ display: "none" }} /></label> <span className="a-muted">{up}</span></p>
-      <Field label="Or paste an image address" hint="(from Files & media, starting with https:// or /)"><input value={v.favicon || ""} placeholder="Empty = the built-in icon" onChange={(e) => setV({ ...v, favicon: e.target.value })} /></Field>
+      <p className="a-muted" style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 13 }}>Actual sizes:
+        {[16, 32, 48].map((n) => <img key={n} src={shown} alt={n === 48 ? "Current site icon" : ""} width={n} height={n} style={{ width: n, height: n, objectFit: "contain" }} />)}
+      </p>
+
+      <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "14px 0 10px" }}>
+        <button className="a-btn sm" onClick={() => setLib(true)}>Choose from library</button>
+        <label className="a-btn sm" style={{ cursor: "pointer" }}>Upload an image<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" onChange={pick} style={{ display: "none" }} /></label>
+        <span className="a-muted">{up}</span>
+      </p>
+      <Field label="Or paste an image address" hint="(starting with https:// or /)"><input value={v.favicon || ""} placeholder="Empty = the built-in icon" onChange={(e) => setV({ ...v, favicon: e.target.value })} /></Field>
       <p style={{ display: "flex", gap: 8 }}><button className="a-btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>{v.favicon ? <button className="a-btn sm" onClick={() => setV({ ...v, favicon: "" })}>Use the built-in icon</button> : null}</p>
       <Msg msg={msg} />
       <p className="a-muted" style={{ marginTop: 10 }}>After saving, browsers can keep showing the old icon for a while. Open the site in a private window to see the new one straight away.</p>
+      {lib ? <IconLibrary onPick={(url) => { setV({ ...v, favicon: url }); setUp("Chosen from the library. Press Save to use it."); setLib(false); }} onClose={() => setLib(false)} /> : null}
+    </div>
+  );
+}
+
+/** Picks an image from Files & media. */
+function IconLibrary({ onPick, onClose }) {
+  const [q, setQ] = useState("");
+  const [files, setFiles] = useState(null);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => { api(`media?kind=image&q=${encodeURIComponent(q)}`).then((d) => setFiles((d.files || []).filter((f) => /\.(png|svg|ico|webp|jpe?g|gif)(\?.*)?$/i.test(f.url)))).catch((e) => setErr(e.message)); }, 250);
+    return () => clearTimeout(t);
+  }, [q]);
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  return (
+    <div className="a-modal" role="dialog" aria-modal="true" aria-label="Choose a site icon from the library" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="a-card" style={{ maxWidth: 760 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><h2 style={{ margin: 0 }}>Choose from library</h2><button className="a-btn sm" onClick={onClose}>Close</button></div>
+        <input className="a-in" autoFocus value={q} placeholder="Search images by name" onChange={(e) => setQ(e.target.value)} style={{ margin: "12px 0", width: "100%" }} />
+        {err ? <p className="a-muted">{err}</p> : !files ? <p>Loading…</p> : !files.length ? <p className="a-muted">No images found. Upload one in Files & media, or use “Upload an image”.</p> : (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(110px,1fr))", gap: 10 }}>
+            {files.slice(0, 120).map((f) => (
+              <button key={f.id} onClick={() => onPick(f.url)} title={f.title || f.filename} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: 8, border: "1px solid #E2E8F0", borderRadius: 10, background: "#fff", cursor: "pointer" }}>
+                <span style={{ display: "grid", placeItems: "center", width: "100%", aspectRatio: "1", background: "repeating-conic-gradient(#F1F5F9 0 25%, #fff 0 50%) 0 0/16px 16px", borderRadius: 8 }}><img src={f.url} alt="" loading="lazy" style={{ maxWidth: "80%", maxHeight: "80%", objectFit: "contain" }} /></span>
+                <span style={{ fontSize: 12, color: "#334155", width: "100%", overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{f.title || f.filename}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
