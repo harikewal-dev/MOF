@@ -31,7 +31,7 @@ function HostingSettings() {
   if (!v) return <p>Loading…</p>;
   if (v.provider === "aws") {
     return (
-      <div className="a-card" style={{ maxWidth: 760 }}>
+      <div className="a-card" style={{ maxWidth: 760, width: "100%", height: "min(80vh, 720px)" }}>
         <p>Hosting: <b>Amazon Web Services</b>. Connecting a domain requests its HTTPS certificate from AWS Certificate Manager and adds it to the load balancer automatically, using the server's AWS role (no keys are stored here).</p>
         <p>Status: {v.connected ? <span className="a-badge ok">Ready</span> : <span className="a-badge warn">Missing settings</span>}</p>
         <table className="a-table"><tbody>
@@ -346,6 +346,7 @@ function BrandingSettings() {
   const { v, setV, msg, save, busy } = useSetting("branding");
   const [up, setUp] = useState("");
   const [lib, setLib] = useState(false);
+  const [dim, setDim] = useState(null);
   if (!v) return <p>Loading…</p>;
   const shown = v.favicon || "/favicon-default.svg";
   async function pick(e) {
@@ -391,8 +392,13 @@ function BrandingSettings() {
         </div>
       </div>
       <p className="a-muted" style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 13 }}>Actual sizes:
-        {[16, 32, 48].map((n) => <img key={n} src={shown} alt={n === 48 ? "Current site icon" : ""} width={n} height={n} style={{ width: n, height: n, objectFit: "contain" }} />)}
+        {[16, 32, 48].map((n) => <img key={n} src={shown} alt={n === 48 ? "Current site icon" : ""} width={n} height={n} onLoad={n === 48 ? (e) => setDim([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight]) : undefined} style={{ width: n, height: n, objectFit: "contain" }} />)}
       </p>
+      {v.favicon && dim && dim[0] && (Math.abs(dim[0] / dim[1] - 1) > 0.15 || Math.max(dim[0], dim[1]) < 180) ? (
+        <p style={{ background: "#FFF7ED", border: "1px solid #FDBA74", color: "#9A3412", borderRadius: 10, padding: "10px 12px", fontSize: 13.5 }}>
+          This image is {dim[0]} × {dim[1]} pixels. {Math.abs(dim[0] / dim[1] - 1) > 0.15 ? "It isn't square, so it will be squeezed small in the tab. " : ""}{Math.max(dim[0], dim[1]) < 180 ? "It is small and may look blurry. " : ""}A square image of just the logo mark (at least 512 × 512) works best.
+        </p>
+      ) : null}
 
       <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "14px 0 10px" }}>
         <button className="a-btn sm" onClick={() => setLib(true)}>Choose from library</button>
