@@ -18,7 +18,7 @@ const LINKS = [
     ["/admin/seo-migration", "SEO migration check", { role: "admin" }], ["/admin/redirects", "Redirects"],
     ["/admin/import", "Import from WordPress", { role: "admin" }], ["/admin/settings", "Settings", { role: "admin" }],
   ]],
-  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/sites/import", "Import an existing website", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }]]],
+  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/sites/import", "Import an existing website", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }], ["/admin/audit", "Audit log", { team: true, role: "admin" }]]],
 ];
 
 /** Website picker: a searchable list, so it stays usable with hundreds of sites. */

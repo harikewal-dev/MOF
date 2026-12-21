@@ -18,7 +18,7 @@ export const PUT = handler(async (request, { params }) => {
   }
   if (b.password) {
     if (String(b.password).length < 10) throw new HttpError(400, "Passwords need at least 10 characters.");
-    await query("UPDATE users SET password_hash = $2 WHERE id = $1", [id, await hashPassword(b.password)]);
+    await query("UPDATE users SET password_hash = $2, failed_logins = 0, locked_until = NULL WHERE id = $1", [id, await hashPassword(b.password)]);
   }
   if (b.name !== undefined) await query("UPDATE users SET name = $2 WHERE id = $1", [id, String(b.name).slice(0, 100)]);
   return json({ ok: true });

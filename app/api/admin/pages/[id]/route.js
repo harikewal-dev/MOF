@@ -19,6 +19,17 @@ function safeHtml(next, prev, site, user) {
 
 const PROTECTED = new Set(["home", "404", "request-a-demo"]);
 
+/** SEO extras: focus keyword, canonical address (https:// or /path), page-only CSS and structured data (JSON-LD). */
+function extras(b, cur) {
+  const canonical = String(b.canonical_url ?? cur.canonical_url ?? "").trim().slice(0, 500);
+  if (canonical && !/^(https:\/\/[^\s"'<>]+|\/[^\s"'<>]*)$/.test(canonical)) throw new HttpError(400, "The canonical address must start with https:// or /.");
+  const css = String(b.page_css ?? cur.page_css ?? "").slice(0, 60000);
+  if (/<\/?(script|style)\b/i.test(css)) throw new HttpError(400, "Page CSS takes CSS rules only, without <style> or <script> tags.");
+  const ld = String(b.head_html ?? cur.head_html ?? "").trim().slice(0, 30000);
+  if (ld) { try { JSON.parse(ld); } catch { throw new HttpError(400, "Structured data must be valid JSON (JSON-LD), for example {\"@context\": \"https://schema.org\", ...}."); } }
+  return { focus: String(b.focus_keyword ?? cur.focus_keyword ?? "").trim().slice(0, 120), canonical, css, ld };
+}
+
 export const GET = handler(async (request, { params }) => {
   const { site } = await requireSite(request, "editor");
   const { id } = await params;
@@ -40,10 +51,13 @@ export const PUT = handler(async (request, { params }) => {
     `INSERT INTO page_versions (page_id, title, meta_title, meta_description, html, note, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
     [cur.id, cur.title, cur.meta_title, cur.meta_description, cur.html, String(b.note || "Before edit").slice(0, 200), user.email]
   );
+  const x = extras(b, cur);
   await query(
-    `UPDATE pages SET slug=$2, title=$3, meta_title=$4, meta_description=$5, html=$6, status=$7, noindex=$8, updated_at=now(), updated_by=$9 WHERE id=$1`,
+    `UPDATE pages SET slug=$2, title=$3, meta_title=$4, meta_description=$5, html=$6, status=$7, noindex=$8, updated_at=now(), updated_by=$9,
+       focus_keyword=$10, canonical_url=$11, page_css=$12, head_html=$13 WHERE id=$1`,
     [id, slug, String(b.title ?? cur.title).slice(0, 200), String(b.meta_title ?? cur.meta_title).slice(0, 200), String(b.meta_description ?? cur.meta_description).slice(0, 400),
-     safeHtml(b.html ?? cur.html, cur.html, site, user), b.status === "draft" ? "draft" : "published", !!(b.noindex ?? cur.noindex), user.email]
+     safeHtml(b.html ?? cur.html, cur.html, site, user), b.status === "draft" ? "draft" : "published", !!(b.noindex ?? cur.noindex), user.email,
+     x.focus, x.canonical, x.css, x.ld]
   );
   if (slug !== cur.slug) {
     await query("INSERT INTO redirects (source, destination, site_id) VALUES ($1,$2,$3) ON CONFLICT (site_id, source) DO UPDATE SET destination = EXCLUDED.destination", [`/${cur.slug}`, `/${slug}/`, site.id]);

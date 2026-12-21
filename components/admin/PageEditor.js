@@ -3,6 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { api, fmtDate } from "./api";
 import { Field, Msg, useMsg, Tabs, Badge } from "./ui";
 import { viewUrl } from "./siteLink";
+import { pageQuality } from "./pageQuality";
+
+const DEVICES = [["desktop", "Desktop", "100%"], ["tablet", "Tablet", "820px"], ["phone", "Phone", "390px"]];
 
 const QUICK = [
   "Make the text simpler and easier to read",
@@ -44,6 +47,8 @@ export default function PageEditor({ id }) {
   const [ai, setAi] = useState({ instruction: "", proposal: "", summary: "" });
   const [theme, setTheme] = useState(null);
   const [siteId, setSiteId] = useState(null);
+  const [device, setDevice] = useState("desktop");
+  const [quality, setQuality] = useState(null);
   useEffect(() => { api("design").then((d) => { setTheme(d.theme); setSiteId(d.site.id); }).catch(() => {}); }, []);
 
   async function load() {
@@ -58,7 +63,15 @@ export default function PageEditor({ id }) {
   }, [dirty]);
 
   const set = (k) => (e) => { setPage({ ...page, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }); setDirty(true); };
-  const doc = useMemo(() => previewDoc(tab === "proposal" ? ai.proposal : html, theme, siteId), [html, tab, ai.proposal, theme, siteId]);
+  const css = page?.page_css ? `<style>${String(page.page_css).replace(/<\/style/gi, "")}</style>` : "";
+  const doc = useMemo(() => previewDoc(css + (tab === "proposal" ? ai.proposal : html), theme, siteId), [html, tab, ai.proposal, theme, siteId, css]);
+  // Quality score follows the editor, a moment after typing stops.
+  useEffect(() => { if (!page) return; const t = setTimeout(() => setQuality(pageQuality(page, tab === "proposal" ? ai.proposal : html)), 400); return () => clearTimeout(t); }, [page, html, tab, ai.proposal]);
+
+  async function duplicate() {
+    if (dirty && !confirm("You have unsaved changes. The copy is made from the last saved version. Continue?")) return;
+    try { const { id: copy } = await api("pages", { method: "POST", data: { duplicateOf: id } }); window.location.href = `/admin/pages/${copy}`; } catch (e) { say("err", e.message); }
+  }
 
   async function save(note) {
     setBusy("save"); say();
@@ -105,7 +118,7 @@ export default function PageEditor({ id }) {
       <Msg msg={msg} />
       <div className="a-editor">
         <div>
-          <Tabs value={tab} onChange={setTab} tabs={[["preview", "Preview"], ["html", "HTML"], ...(ai.proposal ? [["proposal", "Claude's proposal"]] : []), ["seo", "SEO & settings"], ["history", `History (${versions.length})`]]} />
+          <Tabs value={tab} onChange={setTab} tabs={[["preview", "Preview"], ["html", "HTML"], ["split", "Side by side"], ...(ai.proposal ? [["proposal", "Claude's proposal"]] : []), ["seo", "SEO & settings"], ["history", `History (${versions.length})`]]} />
           {tab === "preview" || tab === "proposal" ? (
             <>
               {tab === "proposal" ? (
@@ -118,8 +131,19 @@ export default function PageEditor({ id }) {
                   </div>
                 </div>
               ) : null}
-              <iframe className="a-preview" title="Page preview" srcDoc={doc} sandbox="allow-same-origin allow-popups" />
+              <div className="a-row" style={{ justifyContent: "flex-end", gap: 6, margin: "0 0 8px" }} role="group" aria-label="Preview size">
+                {DEVICES.map(([k, label]) => <button key={k} className={`a-btn sm${device === k ? " primary" : ""}`} aria-pressed={device === k} onClick={() => setDevice(k)}>{label}</button>)}
+              </div>
+              <div style={{ background: device === "desktop" ? "transparent" : "#E2E8F0", borderRadius: 12, padding: device === "desktop" ? 0 : 14 }}>
+                <iframe className="a-preview" title="Page preview" srcDoc={doc} sandbox="allow-same-origin allow-popups" style={{ width: DEVICES.find((d) => d[0] === device)[2], maxWidth: "100%", display: "block", margin: "0 auto", background: "#fff" }} />
+              </div>
             </>
+          ) : null}
+          {tab === "split" ? (
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }}>
+              <textarea className="a-in a-code" style={{ height: "72vh" }} spellCheck={false} value={html} onChange={(e) => { setHtml(e.target.value); setDirty(true); }} aria-label="Page HTML" />
+              <iframe className="a-preview" title="Live preview" srcDoc={doc} sandbox="allow-same-origin allow-popups" style={{ height: "72vh" }} />
+            </div>
           ) : null}
           {tab === "html" ? (
             <textarea className="a-in a-code" style={{ height: "72vh" }} spellCheck={false} value={html} onChange={(e) => { setHtml(e.target.value); setDirty(true); }} />
@@ -132,8 +156,18 @@ export default function PageEditor({ id }) {
               <Field label="Meta description" hint={`${(page.meta_description || "").length}/160`}><textarea rows={3} value={page.meta_description} onChange={set("meta_description")} /></Field>
               <Field label="Status"><select value={page.status} onChange={set("status")}><option value="published">Published</option><option value="draft">Draft (hidden from visitors)</option></select></Field>
               <label><input type="checkbox" checked={!!page.noindex} onChange={set("noindex")} /> Hide from search engines (noindex)</label>
+              <div style={{ margin: "14px 0", padding: 14, border: "1px solid #E2E8F0", borderRadius: 10, background: "#fff" }}>
+                <div className="a-muted" style={{ fontSize: 12, marginBottom: 4 }}>Google preview</div>
+                <div style={{ fontSize: 13, color: "#202124" }}>{(viewUrl(path).replace(/^https?:\/\//, "").replace(/\/$/, "") || "").replace(/\//g, " › ")}</div>
+                <div style={{ fontSize: 18, color: "#1A0DAB", lineHeight: 1.3, margin: "3px 0" }}>{(page.meta_title || page.title || "").slice(0, 62)}{(page.meta_title || page.title || "").length > 62 ? "…" : ""}</div>
+                <div style={{ fontSize: 13, color: "#4D5156", lineHeight: 1.45 }}>{(page.meta_description || "Add a meta description: Google may otherwise pick any text from the page.").slice(0, 160)}{(page.meta_description || "").length > 160 ? "…" : ""}</div>
+              </div>
+              <Field label="Focus keyword" hint="(the main phrase people search for; checked in the quality score)"><input value={page.focus_keyword || ""} onChange={set("focus_keyword")} placeholder="for example: cardiology billing services" /></Field>
+              <Field label="Canonical address" hint="(optional; only when this page copies another one. https://… or /path/)"><input value={page.canonical_url || ""} onChange={set("canonical_url")} placeholder="Empty = this page's own address" /></Field>
+              <Field label="Page CSS" hint="(this page only; CSS rules without <style> tags)"><textarea className="a-code" rows={6} spellCheck={false} value={page.page_css || ""} onChange={set("page_css")} placeholder=".page-hero h1 { letter-spacing: -0.5px; }" /></Field>
+              <Field label="Structured data (JSON-LD)" hint="(optional; schema.org JSON for rich results, e.g. Service, MedicalClinic, FAQPage)"><textarea className="a-code" rows={6} spellCheck={false} value={page.head_html || ""} onChange={set("head_html")} placeholder={'{\n  "@context": "https://schema.org",\n  "@type": "Service",\n  "name": "…"\n}'} /></Field>
               <hr style={{ margin: "16px 0", border: 0, borderTop: "1px solid #E2E8F0" }} />
-              <button className="a-btn danger" onClick={remove}>Delete page</button>
+              <div className="a-row" style={{ gap: 8 }}><button className="a-btn" onClick={duplicate}>Duplicate page</button><button className="a-btn danger" onClick={remove}>Delete page</button></div>
             </div>
           ) : null}
           {tab === "history" ? (
@@ -153,6 +187,22 @@ export default function PageEditor({ id }) {
               {QUICK.map((q) => <button key={q} className="a-btn sm" style={{ margin: "0 6px 6px 0" }} disabled={busy === "ai"} onClick={() => askClaude(q)}>{q}</button>)}
             </div>
           </div>
+          {quality ? (
+            <div className="a-card">
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+                <span style={{ display: "grid", placeItems: "center", width: 52, height: 52, borderRadius: "50%", fontWeight: 700, fontSize: 18, color: "#fff", background: quality.score >= 80 ? "#15803D" : quality.score >= 60 ? "#B45309" : "#B91C1C" }}>{quality.score}</span>
+                <div><h3 style={{ margin: 0 }}>SEO & quality score</h3><div className="a-muted" style={{ fontSize: 12.5 }}>{quality.words} words{quality.grade !== null ? ` · reading grade ${quality.grade.toFixed(1)}` : ""}{tab === "proposal" ? " · Claude's proposal" : ""}</div></div>
+              </div>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 13 }}>
+                {quality.checks.map((c) => (
+                  <li key={c.id} style={{ display: "grid", gridTemplateColumns: "18px 1fr", gap: 6, padding: "5px 0", borderTop: "1px solid #F1F5F9" }}>
+                    <span aria-hidden="true" style={{ color: c.state === "ok" ? "#15803D" : c.state === "warn" ? "#B45309" : "#B91C1C", fontWeight: 700 }}>{c.state === "ok" ? "✓" : c.state === "warn" ? "!" : "✕"}</span>
+                    <span><b style={{ fontWeight: 600 }}>{c.label}</b><span className="sr-only"> ({c.state === "ok" ? "passed" : c.state === "warn" ? "could be better" : "needs fixing"})</span><br /><span className="a-muted">{c.detail}</span></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="a-card">
             <h3>Tips</h3>
             <ul className="a-muted" style={{ paddingLeft: 18, fontSize: ".85rem", margin: 0 }}>

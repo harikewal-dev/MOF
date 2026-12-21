@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
   const { page, post } = await load(slug);
   if (post) return postMetadata(post);
   if (!page) return {};
-  return pageMetadata({ title: page.meta_title || page.title, description: page.meta_description, path: pageUrl(page.slug), noindex: page.noindex || page.status !== "published" });
+  return pageMetadata({ title: page.meta_title || page.title, description: page.meta_description, path: pageUrl(page.slug), noindex: page.noindex || page.status !== "published", canonical: page.canonical_url });
 }
 
 export default async function Page({ params }) {

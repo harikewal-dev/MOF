@@ -200,3 +200,12 @@ CREATE TABLE IF NOT EXISTS audit_log (
   ip         TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS audit_log_at_idx ON audit_log (at DESC);
+
+
+-- Page SEO extras (focus keyword, canonical override, page CSS) and sign-in lockout.
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS focus_keyword TEXT NOT NULL DEFAULT '';
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS canonical_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS page_css TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS audit_log_user_idx ON audit_log (user_email, at DESC);
