@@ -35,7 +35,7 @@ Secrets Manager → `mof-cms-staging` → Retrieve secret value → Edit. Replac
 | Key | Value |
 |---|---|
 | `DATABASE_URL` | `postgres://mofadmin:<password>@<DatabaseEndpoint>:5432/mof` — password from secret `mof-cms-staging-db`, endpoint from Outputs |
-| `SESSION_SECRET` | **Exactly** the value from Vercel (sent to you privately). Saved settings won't open with any other value. |
+| `SESSION_SECRET` | A new value: run `openssl rand -base64 48` in CloudShell and paste the result. (Vercel stores the old one as Sensitive, so it can't be copied.) Logins keep working; everyone signs in once; if Settings → monday.com shows disconnected, re-enter the token there once. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Sent to you privately |
 | `MONDAY_API_TOKEN`, `MONDAY_BOARD_ID` | Sent to you privately (leave empty if not given) |
 
