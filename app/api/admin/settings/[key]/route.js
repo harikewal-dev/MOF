@@ -6,7 +6,7 @@ import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
 import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof"];
+const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof", "branding"];
 
 export const GET = handler(async (request, { params }) => {
   const { user, site } = await requireSite(request, "admin");
@@ -18,6 +18,13 @@ export const GET = handler(async (request, { params }) => {
   if (key === "monday") {
     const m = await getMondayConfig(site.id);
     return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", groupId: value.groupId || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
+  }
+  if (key === "branding") {
+    const favicon = String(b.favicon || "").trim().slice(0, 1000);
+    if (favicon && !/^(https:\/\/|\/)[^\s"'<>]+$/i.test(favicon)) throw new HttpError(400, "The site icon must be an image address starting with https:// or /.");
+    if (favicon && !/\.(png|svg|ico|webp|jpe?g|gif)(\?.*)?$/i.test(favicon)) throw new HttpError(400, "Use a PNG, SVG or ICO image for the site icon.");
+    await setSetting("branding", { ...cur, favicon }, site.id);
+    return json({ ok: true });
   }
   if (key === "ai") {
     const cfg = await getAIConfig();

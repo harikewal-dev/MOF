@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { uploadFile } from "./uploadFile";
 import { api } from "./api";
 import { Field, Msg, useMsg, Tabs } from "./ui";
 
@@ -10,12 +11,12 @@ export default function Settings() {
   if (!ctx) return <p>Loading…</p>;
   const team = ctx.canEditCode;
   const mofLook = ctx.site?.mode !== "custom";
-  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
+  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["branding", "Site icon (favicon)"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
-      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "branding" ? <BrandingSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -337,6 +338,34 @@ function MondaySettings() {
         </ol>
         <p className="a-muted" style={{ fontSize: ".85rem" }}>Every request is also kept in Demo requests here, so nothing is lost if monday.com is down. The form asks visitors not to enter patient information.</p>
       </div>
+    </div>
+  );
+}
+
+function BrandingSettings() {
+  const { v, setV, msg, save, busy } = useSetting("branding");
+  const [up, setUp] = useState("");
+  if (!v) return <p>Loading…</p>;
+  const shown = v.favicon || "/favicon-default.svg";
+  async function pick(e) {
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    try { setUp("Uploading…"); const r = await uploadFile(file, (p) => setUp(`Uploading… ${p}%`)); setV({ ...v, favicon: r.url }); setUp("Uploaded. Press Save to use it."); }
+    catch (err) { setUp(err.message); }
+  }
+  return (
+    <div className="a-card">
+      <h2>Site icon (favicon)</h2>
+      <p className="a-muted">The small image shown in browser tabs, bookmarks and phone home screens. Use a square PNG or SVG, at least 512 × 512 pixels, with a simple shape that is still clear when tiny.</p>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, margin: "14px 0" }}>
+        {[64, 32, 16].map((n) => <img key={n} src={shown} alt={n === 64 ? "Current site icon" : ""} width={n} height={n} style={{ width: n, height: n, objectFit: "contain", border: "1px solid #E2E8F0", borderRadius: 6, background: "#fff", padding: 2 }} />)}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", border: "1px solid #E2E8F0", borderRadius: "10px 10px 0 0", background: "#F1F5F9", fontSize: 13 }}><img src={shown} alt="" width={16} height={16} style={{ width: 16, height: 16 }} /> Medical Office Force</div>
+      </div>
+      <p style={{ margin: "8px 0" }}><label className="a-btn sm" style={{ cursor: "pointer" }}>Upload an image<input type="file" accept="image/png,image/svg+xml,image/webp,image/jpeg" onChange={pick} style={{ display: "none" }} /></label> <span className="a-muted">{up}</span></p>
+      <Field label="Or paste an image address" hint="(from Files & media, starting with https:// or /)"><input value={v.favicon || ""} placeholder="Empty = the built-in icon" onChange={(e) => setV({ ...v, favicon: e.target.value })} /></Field>
+      <p style={{ display: "flex", gap: 8 }}><button className="a-btn" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>{v.favicon ? <button className="a-btn sm" onClick={() => setV({ ...v, favicon: "" })}>Use the built-in icon</button> : null}</p>
+      <Msg msg={msg} />
+      <p className="a-muted" style={{ marginTop: 10 }}>After saving, browsers can keep showing the old icon for a while. Open the site in a private window to see the new one straight away.</p>
     </div>
   );
 }
