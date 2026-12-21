@@ -16,7 +16,7 @@ Metadata:
       - Label: { default: AI (Amazon Bedrock) }
         Parameters: [BedrockModelId]
       - Label: { default: Sizes }
-        Parameters: [DbInstanceClass, DbAllocatedStorage, TaskCpu, TaskMemory]
+        Parameters: [PostgresVersion, DbInstanceClass, DbAllocatedStorage, TaskCpu, TaskMemory]
 
 Parameters:
   VpcId:
@@ -56,6 +56,11 @@ Parameters:
     Type: String
     Default: us.anthropic.claude-haiku-5-5
     Description: Claude inference profile enabled in Bedrock → Model access in this region.
+  PostgresVersion:
+    Type: String
+    Default: "16"
+    AllowedValues: ["16", "17"]
+    Description: Match the Vercel (Neon) database - run SHOW server_version; on it. Copying into an older version can fail.
   DbInstanceClass:
     Type: String
     Default: db.t4g.medium
@@ -224,8 +229,8 @@ Resources:
   DbParams:
     Type: AWS::RDS::DBParameterGroup
     Properties:
-      Description: MOF CMS staging - TLS required
-      Family: postgres16
+      Description: MOF CMS staging - TLS required (Postgres version per parameter)
+      Family: !Sub postgres${PostgresVersion}
       Parameters:
         rds.force_ssl: "1"
 
@@ -236,7 +241,7 @@ Resources:
     Properties:
       DBInstanceIdentifier: mof-cms-staging
       Engine: postgres
-      EngineVersion: "16"
+      EngineVersion: !Ref PostgresVersion
       DBInstanceClass: !Ref DbInstanceClass
       AllocatedStorage: !Ref DbAllocatedStorage
       StorageType: gp3

@@ -14,6 +14,8 @@ Origins shows it), where Bedrock access is already on.
 - [ ] **Bedrock → Model access**: Claude Haiku 5.5 is enabled in this region.
 - [ ] **VPC**: note the VPC ID, two public subnets, two private subnets that route out through a NAT gateway.
 - [ ] **VPC → Managed prefix lists**: note the ID of `com.amazonaws.global.cloudfront.origin-facing` (`pl-…`).
+- [ ] **Postgres version of the Vercel database**: Neon console (or any SQL client) on the Vercel `DATABASE_URL` →
+      `SHOW server_version;`. Use the same major version (16 or 17) for the stack's `PostgresVersion`.
 - [ ] **ACM (this region)**: request a certificate for `cms-admin-staging.medicalofficeforce.com`, DNS validation.
       Add the CNAME it shows at GoDaddy; wait for **Issued**. Note its ARN.
 
@@ -62,9 +64,13 @@ Agree a time with the MOF team: **no edits on mof-eta.vercel.app/admin from now 
 Output `AppSecurityGroup`):
 
 ```bash
-sudo dnf install -y postgresql16
-pg_dump "<Vercel DATABASE_URL>" --no-owner --no-privileges -Fc -f mof.dump
-pg_restore --no-owner --no-privileges -d "<DATABASE_URL from step 3>" mof.dump
+# Client = the same major version as the databases (16 or 17)
+sudo dnf install -y postgresql16          # or postgresql17
+# Vercel/Neon: use the DIRECT address (host without "-pooler"), with ?sslmode=require
+pg_dump "<Vercel DATABASE_URL, direct>" --no-owner --no-privileges -Fc -f mof.dump
+pg_restore --list mof.dump | grep -c "TABLE DATA"     # how many tables were copied out
+pg_restore --no-owner --no-privileges --exit-on-error -d "<DATABASE_URL from step 3>" mof.dump
+psql "<DATABASE_URL from step 3>" -c "select count(*) from pages;"   # same number as on Vercel
 ```
 
 **Files** — ECS → cluster `mof-cms` → Tasks → **Run new task**: Fargate, task definition `mof-cms-staging` (latest),
