@@ -455,25 +455,45 @@ function DatabaseCopy() {
     setBusy(true); setDone(null);
     try {
       setNote("Reading the list of tables…");
-      const meta = await api("db-export?meta=1");
       const parts = [];
       let tag = "mofcopy";
       const chunks = [];
       const counts = [];
-      const PAGE = 1800000, CHUNK = 1500000;
-      const get = async (q) => { for (let i = 0; ; i++) { try { return await api(`db-export?${q}`); } catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 2000)); } } };
+      const PAGE = 600000, CHUNK = 1500000;
+      // Each request: 150-second limit, reply checked, up to 5 tries (Vercel replies can stall or arrive empty).
+      const get = async (q, key) => {
+        let last;
+        for (let i = 0; i < 5; i++) {
+          const ctl = new AbortController();
+          const timer = setTimeout(() => ctl.abort(), 150000);
+          try {
+            const res = await fetch(`/api/admin/db-export?${q}`, { headers: { "x-mof-admin": "1" }, signal: ctl.signal, cache: "no-store" });
+            if (res.status === 401 || res.status === 403) throw Object.assign(new Error("Please sign in again as a Medical Office Force admin."), { fatal: true });
+            const out = await res.json();
+            if (!res.ok) throw new Error(out.error || `Request failed (${res.status}).`);
+            if (out[key] === undefined) throw new Error("Incomplete reply.");
+            return out;
+          } catch (e) {
+            if (e.fatal) throw e;
+            last = e;
+            await new Promise((r) => setTimeout(r, 2000 * (i + 1)));
+          } finally { clearTimeout(timer); }
+        }
+        throw new Error(`The server did not answer after 5 tries (${last?.name === "AbortError" ? "timed out" : last?.message}). Press the button again.`);
+      };
+      const meta = await get("meta=1", "tables");
       for (const t of meta.tables) {
         let offset = 0;
         while (offset < t.count) {
           setNote(`Copying ${t.name}: ${offset} of ${t.count} rows…`);
-          const { sizes } = await get(`table=${t.name}&offset=${offset}&limit=100&sizes=1`);
+          const { sizes } = await get(`table=${t.name}&offset=${offset}&limit=100&sizes=1`, "sizes");
           if (!sizes.length) break;
           if (sizes[0] > PAGE) {
             // One very large row: fetch it in pieces and join them.
             let text = "";
             for (let i = 0; i * CHUNK < sizes[0]; i++) {
               setNote(`Copying ${t.name}: row ${offset + 1} of ${t.count} (large, part ${i + 1} of ${Math.ceil(sizes[0] / CHUNK)})…`);
-              text += (await get(`table=${t.name}&offset=${offset}&chunk=${i}`)).text;
+              text += (await get(`table=${t.name}&offset=${offset}&chunk=${i}`, "text")).text;
             }
             chunks.push({ table: t.name, text: `[${text}]` });
             offset += 1;
@@ -481,7 +501,7 @@ function DatabaseCopy() {
           }
           let n = 0, sum = 0;
           while (n < sizes.length && sum + sizes[n] <= PAGE) sum += sizes[n++];
-          const { rows } = await get(`table=${t.name}&offset=${offset}&limit=${n}`);
+          const { rows } = await get(`table=${t.name}&offset=${offset}&limit=${n}`, "rows");
           if (!rows.length) break;
           chunks.push({ table: t.name, text: JSON.stringify(rows) });
           offset += rows.length;
