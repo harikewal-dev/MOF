@@ -450,7 +450,6 @@ function DatabaseCopy() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [done, setDone] = useState(null);
-  const BIG = { pages: 20, page_versions: 20, posts: 25, sites: 10, settings: 50, media: 500, audit_log: 1000, leads: 500 };
 
   async function run() {
     setBusy(true); setDone(null);
@@ -461,17 +460,33 @@ function DatabaseCopy() {
       let tag = "mofcopy";
       const chunks = [];
       const counts = [];
+      const PAGE = 1800000, CHUNK = 1500000;
+      const get = async (q) => { for (let i = 0; ; i++) { try { return await api(`db-export?${q}`); } catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 2000)); } } };
       for (const t of meta.tables) {
-        const limit = BIG[t.name] || 200;
-        let got = 0;
-        for (let offset = 0; offset < t.count; offset += limit) {
-          setNote(`Copying ${t.name}: ${Math.min(offset + limit, t.count)} of ${t.count} rows…`);
-          const { rows } = await api(`db-export?table=${t.name}&offset=${offset}&limit=${limit}`);
+        let offset = 0;
+        while (offset < t.count) {
+          setNote(`Copying ${t.name}: ${offset} of ${t.count} rows…`);
+          const { sizes } = await get(`table=${t.name}&offset=${offset}&limit=100&sizes=1`);
+          if (!sizes.length) break;
+          if (sizes[0] > PAGE) {
+            // One very large row: fetch it in pieces and join them.
+            let text = "";
+            for (let i = 0; i * CHUNK < sizes[0]; i++) {
+              setNote(`Copying ${t.name}: row ${offset + 1} of ${t.count} (large, part ${i + 1} of ${Math.ceil(sizes[0] / CHUNK)})…`);
+              text += (await get(`table=${t.name}&offset=${offset}&chunk=${i}`)).text;
+            }
+            chunks.push({ table: t.name, text: `[${text}]` });
+            offset += 1;
+            continue;
+          }
+          let n = 0, sum = 0;
+          while (n < sizes.length && sum + sizes[n] <= PAGE) sum += sizes[n++];
+          const { rows } = await get(`table=${t.name}&offset=${offset}&limit=${n}`);
           if (!rows.length) break;
-          got += rows.length;
           chunks.push({ table: t.name, text: JSON.stringify(rows) });
+          offset += rows.length;
         }
-        counts.push([t.name, got]);
+        counts.push([t.name, offset]);
       }
       while (chunks.some((c) => c.text.includes(`$${tag}$`)) || meta.schema.includes(`$${tag}$`)) tag += "x";
       const day = new Date().toISOString().slice(0, 10);
