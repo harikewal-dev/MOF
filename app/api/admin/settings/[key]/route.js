@@ -19,13 +19,6 @@ export const GET = handler(async (request, { params }) => {
     const m = await getMondayConfig(site.id);
     return json({ value: { boardId: value.boardId || process.env.MONDAY_BOARD_ID || "", groupId: value.groupId || "", statusLabel: value.statusLabel || "New", connected: m.enabled, tokenSource: m.source } });
   }
-  if (key === "branding") {
-    const favicon = String(b.favicon || "").trim().slice(0, 1000);
-    if (favicon && !/^(https:\/\/|\/)[^\s"'<>]+$/i.test(favicon)) throw new HttpError(400, "The site icon must be an image address starting with https:// or /.");
-    if (favicon && !/\.(png|svg|ico|webp|jpe?g|gif)(\?.*)?$/i.test(favicon)) throw new HttpError(400, "Use a PNG, SVG or ICO image for the site icon.");
-    await setSetting("branding", { ...cur, favicon }, site.id);
-    return json({ ok: true });
-  }
   if (key === "ai") {
     const cfg = await getAIConfig();
     return json({ value: { provider: cfg.provider, model: cfg.provider === "bedrock" ? cfg.model : value.model || "", connected: cfg.connected, keySource: cfg.keySource, defaultModel: DEFAULT_MODEL }, env });
@@ -103,6 +96,13 @@ export const PUT = handler(async (request, { params }) => {
     if (!UUID.test(publicKey)) throw new HttpError(400, "The Vapi public key must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
     if (!UUID.test(assistantId)) throw new HttpError(400, "The Daisy assistant ID must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
     await setSetting("daisy", { ...cur, enabled: !!b.enabled, publicKey, assistantId, supportPhone: String(b.supportPhone || "").slice(0, 30) }, site.id);
+    return json({ ok: true });
+  }
+  if (key === "branding") {
+    const favicon = String(b.favicon || "").trim().slice(0, 1000);
+    if (favicon && !/^(https:\/\/|\/)[^\s"'<>]+$/i.test(favicon)) throw new HttpError(400, "The site icon must be an image address starting with https:// or /.");
+    if (favicon && !/\.(png|svg|ico|webp|jpe?g|gif)(\?.*)?$/i.test(favicon)) throw new HttpError(400, "Use a PNG, SVG or ICO image for the site icon.");
+    await setSetting("branding", { ...cur, favicon }, site.id);
     return json({ ok: true });
   }
   if (key === "ai") {
