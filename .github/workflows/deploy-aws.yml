@@ -1,7 +1,7 @@
 # Deploys the CMS to AWS (ECS Fargate) on every push to main, like Vercel does today.
 # It stays switched off until the AWS setup is done: set the repository variable AWS_DEPLOY_ENABLED=true
 # (GitHub → Settings → Secrets and variables → Actions → Variables) together with the variables below.
-# No AWS keys are stored in GitHub: the workflow signs in through GitHub's OIDC to an IAM role (deploy/github-deploy-role.md).
+# No AWS keys are stored in GitHub: the workflow signs in through GitHub OIDC to the role mof-cms-github-deploy, created by deploy/aws/staging-stack.yaml (steps: deploy/aws/README.md).
 name: Deploy to AWS
 
 on:
@@ -28,6 +28,7 @@ jobs:
       ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
       ECS_SERVICE: ${{ vars.ECS_SERVICE }}
       CONTAINER_NAME: mof-cms
+      TASK_FAMILY: mof-cms-staging
     steps:
       - uses: actions/checkout@v4
 
@@ -51,11 +52,18 @@ jobs:
           docker push "$IMAGE"
           echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
+      # The task definition (settings, secrets, roles) is created by deploy/aws/staging-stack.yaml.
+      # Each deploy copies the live one and only swaps in the new image, so nothing is hand-edited in the repo.
+      - name: Read the live task definition
+        run: |
+          aws ecs describe-task-definition --task-definition "$TASK_FAMILY" --query taskDefinition \
+            | jq 'del(.taskDefinitionArn,.revision,.status,.requiresAttributes,.compatibilities,.registeredAt,.registeredBy)' > taskdef.json
+
       - name: Put the new image in the task definition
         id: taskdef
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition: deploy/ecs-task-definition.json
+          task-definition: taskdef.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ steps.image.outputs.image }}
 

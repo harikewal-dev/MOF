@@ -1,0 +1,518 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MOF CMS staging on AWS (replaces the current app behind cms-admin-staging.medicalofficeforce.com).
+  Creates the image registry, files bucket + CloudFront, encrypted PostgreSQL, the app secret, IAM roles
+  (Bedrock, S3), load balancer and ECS Fargate service. The service starts with 0 tasks; raise it after the data is copied.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Network (use the VPC the current staging runs in) }
+        Parameters: [VpcId, PublicSubnetIds, PrivateSubnetIds, CloudFrontPrefixListId]
+      - Label: { default: Address and certificate }
+        Parameters: [SiteUrl, CertificateArn]
+      - Label: { default: Automatic deploys from GitHub }
+        Parameters: [GithubRepo, CreateGithubOidcProvider]
+      - Label: { default: AI (Amazon Bedrock) }
+        Parameters: [BedrockModelId]
+      - Label: { default: Sizes }
+        Parameters: [DbInstanceClass, DbAllocatedStorage, TaskCpu, TaskMemory]
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC for the app and database.
+  PublicSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Two or more public subnets in different zones (for the load balancer).
+  PrivateSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Two or more private subnets in different zones with a NAT gateway route (for the app and database). The app calls monday.com and Bedrock.
+  CloudFrontPrefixListId:
+    Type: String
+    AllowedPattern: "^pl-[0-9a-f]+$"
+    Description: >-
+      VPC → Managed prefix lists → the one named com.amazonaws.global.cloudfront.origin-facing (starts with pl-).
+      Only CloudFront can then reach the load balancer.
+  SiteUrl:
+    Type: String
+    Default: https://cms-admin-staging.medicalofficeforce.com
+    AllowedPattern: "^https://[^/]+$"
+    Description: Public address of the CMS, no trailing slash.
+  CertificateArn:
+    Type: String
+    AllowedPattern: "^arn:aws:acm:.+"
+    Description: ACM certificate (in THIS region) covering the address above, for the load balancer.
+  GithubRepo:
+    Type: String
+    Default: harikewal-dev/MOF
+    Description: owner/repo allowed to deploy (environment "staging" only).
+  CreateGithubOidcProvider:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Choose false if IAM → Identity providers already lists token.actions.githubusercontent.com.
+  BedrockModelId:
+    Type: String
+    Default: us.anthropic.claude-haiku-5-5
+    Description: Claude inference profile enabled in Bedrock → Model access in this region.
+  DbInstanceClass:
+    Type: String
+    Default: db.t4g.medium
+  DbAllocatedStorage:
+    Type: Number
+    Default: 20
+    MinValue: 20
+  TaskCpu:
+    Type: String
+    Default: "1024"
+    AllowedValues: ["512", "1024", "2048"]
+  TaskMemory:
+    Type: String
+    Default: "2048"
+    AllowedValues: ["1024", "2048", "4096"]
+
+Conditions:
+  MakeOidc: !Equals [!Ref CreateGithubOidcProvider, "true"]
+
+Resources:
+  # ---------- Image registry ----------
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: mof-cms
+      ImageScanningConfiguration: { ScanOnPush: true }
+      EncryptionConfiguration: { EncryptionType: AES256 }
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"Keep the last 30 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":30},"action":{"type":"expire"}}]}'
+
+  # ---------- Files: private bucket, public/ served by CloudFront ----------
+  FilesBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub mof-cms-staging-files-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      VersioningConfiguration: { Status: Enabled }
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref SiteUrl]
+            AllowedMethods: [PUT]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+
+  FilesOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub mof-cms-staging-files-${AWS::Region}
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FilesCdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: MOF CMS staging files (public/ only)
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: files
+            DomainName: !GetAtt FilesBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FilesOac.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+        DefaultCacheBehavior:
+          TargetOriginId: files
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6        # Managed-CachingOptimized
+          ResponseHeadersPolicyId: 60669652-455b-4ae9-85a4-c4c02393f86c # Managed-SimpleCORS
+
+  FilesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FilesBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: CloudFrontReadsPublicFolderOnly
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${FilesBucket.Arn}/public/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${FilesCdn}
+          - Sid: HttpsOnly
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt FilesBucket.Arn, !Sub "${FilesBucket.Arn}/*"]
+            Condition: { Bool: { aws:SecureTransport: "false" } }
+
+  # ---------- Security groups ----------
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MOF CMS staging load balancer - HTTPS from CloudFront only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+          Description: CloudFront origin-facing
+      Tags: [{ Key: Name, Value: mof-cms-staging-alb }]
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MOF CMS staging app tasks
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          SourceSecurityGroupId: !Ref AlbSecurityGroup
+          Description: From the load balancer
+      Tags: [{ Key: Name, Value: mof-cms-staging-app }]
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: MOF CMS staging database - app tasks only
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref AppSecurityGroup
+          Description: From the app tasks (and the one-off copy task)
+      Tags: [{ Key: Name, Value: mof-cms-staging-db }]
+
+  # ---------- Database ----------
+  DbPassword:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: mof-cms-staging-db
+      Description: Master login for the MOF CMS staging database (generated).
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"mofadmin"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+
+  DbSubnets:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: MOF CMS staging private subnets
+      SubnetIds: !Ref PrivateSubnetIds
+
+  DbParams:
+    Type: AWS::RDS::DBParameterGroup
+    Properties:
+      Description: MOF CMS staging - TLS required
+      Family: postgres16
+      Parameters:
+        rds.force_ssl: "1"
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: mof-cms-staging
+      Engine: postgres
+      EngineVersion: "16"
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: !Ref DbAllocatedStorage
+      StorageType: gp3
+      StorageEncrypted: true
+      DBName: mof
+      MasterUsername: !Sub "{{resolve:secretsmanager:${DbPassword}:SecretString:username}}"
+      MasterUserPassword: !Sub "{{resolve:secretsmanager:${DbPassword}:SecretString:password}}"
+      DBSubnetGroupName: !Ref DbSubnets
+      DBParameterGroupName: !Ref DbParams
+      VPCSecurityGroups: [!Ref DbSecurityGroup]
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 14
+      DeletionProtection: true
+      CopyTagsToSnapshot: true
+      AutoMinorVersionUpgrade: true
+      EnablePerformanceInsights: false
+
+  # ---------- App secret (values filled in after the stack is created) ----------
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: mof-cms-staging
+      Description: >-
+        MOF CMS staging app settings. Replace every REPLACE_ME. SESSION_SECRET must equal the value on Vercel.
+        DATABASE_URL = postgres://mofadmin:<password from mof-cms-staging-db>@<DatabaseEndpoint output>:5432/mof
+      SecretString: '{"DATABASE_URL":"REPLACE_ME","SESSION_SECRET":"REPLACE_ME","ADMIN_EMAIL":"REPLACE_ME","ADMIN_PASSWORD":"REPLACE_ME","MONDAY_API_TOKEN":"","MONDAY_BOARD_ID":""}'
+
+  # ---------- IAM ----------
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: mof-cms-execution-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: read-app-secret
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref AppSecret
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/ecs/mof-cms-staging*
+
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: mof-cms-task-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ecs-tasks.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: files-and-bedrock
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Files
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:DeleteObject]
+                Resource: !Sub ${FilesBucket.Arn}/*
+              - Sid: ListFilesForCopyScript
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt FilesBucket.Arn
+              - Sid: ClaudeThroughBedrock
+                Effect: Allow
+                Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+                Resource:
+                  - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockModelId}
+                  - arn:aws:bedrock:*::foundation-model/anthropic.claude-*
+
+  GithubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: mof-cms-github-deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GithubRepo}:environment:staging
+      Policies:
+        - PolicyName: deploy-mof-cms-staging
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload, ecr:PutImage, ecr:BatchGetImage]
+                Resource: !GetAtt Repository.Arn
+              - Effect: Allow
+                Action: [ecs:RegisterTaskDefinition, ecs:DescribeTaskDefinition]
+                Resource: "*"
+              - Effect: Allow
+                Action: [ecs:UpdateService, ecs:DescribeServices]
+                Resource: !Sub arn:aws:ecs:${AWS::Region}:${AWS::AccountId}:service/mof-cms/mof-cms-staging
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: [!GetAtt ExecutionRole.Arn, !GetAtt TaskRole.Arn]
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/mof-cms-staging
+      RetentionInDays: 90
+
+  # ---------- Load balancer ----------
+  LoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: mof-cms-staging
+      Scheme: internet-facing
+      Type: application
+      Subnets: !Ref PublicSubnetIds
+      SecurityGroups: [!Ref AlbSecurityGroup]
+      LoadBalancerAttributes:
+        - { Key: routing.http.drop_invalid_header_fields.enabled, Value: "true" }
+        - { Key: idle_timeout.timeout_seconds, Value: "120" }
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: mof-cms-staging
+      VpcId: !Ref VpcId
+      TargetType: ip
+      Protocol: HTTP
+      Port: 3000
+      HealthCheckPath: /api/health
+      HealthCheckIntervalSeconds: 20
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher: { HttpCode: "200" }
+      TargetGroupAttributes:
+        - { Key: deregistration_delay.timeout_seconds, Value: "30" }
+
+  HttpsListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref LoadBalancer
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+      Certificates: [{ CertificateArn: !Ref CertificateArn }]
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref TargetGroup
+
+  # ---------- ECS ----------
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: mof-cms
+      ClusterSettings: [{ Name: containerInsights, Value: enabled }]
+
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: mof-cms-staging
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      Cpu: !Ref TaskCpu
+      Memory: !Ref TaskMemory
+      RuntimePlatform: { CpuArchitecture: X86_64, OperatingSystemFamily: LINUX }
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: mof-cms
+          # Placeholder until the first GitHub deploy pushes the real image (the service runs 0 tasks until then).
+          Image: public.ecr.aws/docker/library/node:22-bookworm-slim
+          Essential: true
+          PortMappings: [{ ContainerPort: 3000, Protocol: tcp }]
+          Environment:
+            - { Name: SITE_URL, Value: !Ref SiteUrl }
+            - { Name: SITE_INDEXABLE, Value: "false" }
+            - { Name: DATABASE_SSL, Value: require }
+            - { Name: AWS_REGION, Value: !Ref "AWS::Region" }
+            - { Name: AI_PROVIDER, Value: bedrock }
+            - { Name: BEDROCK_MODEL_ID, Value: !Ref BedrockModelId }
+            - { Name: BEDROCK_REGION, Value: !Ref "AWS::Region" }
+            - { Name: S3_BUCKET, Value: !Ref FilesBucket }
+            - { Name: FILES_PUBLIC_URL, Value: !Sub "https://${FilesCdn.DomainName}" }
+            - { Name: SESSION_HOURS, Value: "12" }
+          Secrets:
+            - { Name: DATABASE_URL, ValueFrom: !Sub "${AppSecret}:DATABASE_URL::" }
+            - { Name: SESSION_SECRET, ValueFrom: !Sub "${AppSecret}:SESSION_SECRET::" }
+            - { Name: ADMIN_EMAIL, ValueFrom: !Sub "${AppSecret}:ADMIN_EMAIL::" }
+            - { Name: ADMIN_PASSWORD, ValueFrom: !Sub "${AppSecret}:ADMIN_PASSWORD::" }
+            - { Name: MONDAY_API_TOKEN, ValueFrom: !Sub "${AppSecret}:MONDAY_API_TOKEN::" }
+            - { Name: MONDAY_BOARD_ID, ValueFrom: !Sub "${AppSecret}:MONDAY_BOARD_ID::" }
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref "AWS::Region"
+              awslogs-stream-prefix: app
+
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: HttpsListener
+    Properties:
+      ServiceName: mof-cms-staging
+      Cluster: !Ref Cluster
+      LaunchType: FARGATE
+      TaskDefinition: !Ref TaskDefinition
+      DesiredCount: 0
+      HealthCheckGracePeriodSeconds: 120
+      EnableExecuteCommand: false
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker: { Enable: true, Rollback: true }
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          Subnets: !Ref PrivateSubnetIds
+          SecurityGroups: [!Ref AppSecurityGroup]
+      LoadBalancers:
+        - ContainerName: mof-cms
+          ContainerPort: 3000
+          TargetGroupArn: !Ref TargetGroup
+
+Outputs:
+  DeployRoleArn:
+    Description: GitHub variable AWS_DEPLOY_ROLE_ARN.
+    Value: !GetAtt DeployRole.Arn
+  LoadBalancerDns:
+    Description: Add this as the new CloudFront origin of distribution d12uioqqxp3bad (HTTPS only).
+    Value: !GetAtt LoadBalancer.DNSName
+  DatabaseEndpoint:
+    Description: Host for DATABASE_URL.
+    Value: !GetAtt Database.Endpoint.Address
+  DbPasswordSecret:
+    Description: Secret holding the generated database login.
+    Value: !Ref DbPassword
+  AppSecretArn:
+    Description: Fill this secret's values. Also GitHub variable APP_SECRET_ARN.
+    Value: !Ref AppSecret
+  FilesBucket:
+    Description: GitHub variable FILES_BUCKET.
+    Value: !Ref FilesBucket
+  FilesPublicUrl:
+    Description: GitHub variable FILES_PUBLIC_URL.
+    Value: !Sub https://${FilesCdn.DomainName}
+  EcrRepository:
+    Value: !Ref Repository
+  EcsCluster:
+    Value: !Ref Cluster
+  EcsService:
+    Value: !GetAtt Service.Name
+  AppSecurityGroup:
+    Description: Use for the one-off file-copy task.
+    Value: !Ref AppSecurityGroup
+  PrivateSubnets:
+    Value: !Join [",", !Ref PrivateSubnetIds]

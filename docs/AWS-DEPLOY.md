@@ -1,6 +1,6 @@
 # Running the MOF website platform on AWS (HIPAA)
 
-Staging runs on Vercel. Production runs in Medical Office Force's own AWS account, using only
+Staging on AWS: see deploy/aws/README.md (one CloudFormation stack, deploy/aws/staging-stack.yaml). Below: production reference.
 [HIPAA-eligible AWS services](https://aws.amazon.com/compliance/hipaa-eligible-services-reference/), under the AWS
 Business Associate Addendum (BAA). The same code runs in both places; environment variables decide which services are used.
 
