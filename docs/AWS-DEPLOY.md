@@ -1,6 +1,6 @@
 # Running the MOF website platform on AWS (HIPAA)
 
-Staging on AWS: see deploy/aws/README.md (one CloudFormation stack, deploy/aws/staging-stack.yaml). Below: production reference.
+Staging on AWS: follow [deploy/aws/README.md](../deploy/aws/README.md) (one CloudFormation stack). This page is the production reference: it runs in Medical Office Force's own AWS account, using only
 [HIPAA-eligible AWS services](https://aws.amazon.com/compliance/hipaa-eligible-services-reference/), under the AWS
 Business Associate Addendum (BAA). The same code runs in both places; environment variables decide which services are used.
 
