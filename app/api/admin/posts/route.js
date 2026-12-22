@@ -25,9 +25,9 @@ export const POST = handler(async (request) => {
   let slug = p.slug, n = 2;
   while (await one("SELECT 1 FROM posts WHERE site_id = $2 AND slug = $1", [slug, site.id])) slug = `${p.slug}-${n++}`;
   const row = await one(
-    `INSERT INTO posts (slug, title, excerpt, body_format, body_markdown, body_html, featured_image, featured_alt, author_name, categories, tags, meta_title, meta_description, status, source, created_by, site_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'draft',$14,$15,$16) RETURNING id`,
-    [slug, p.title, p.excerpt, p.body_format, p.body_markdown, p.body_html, p.featured_image, p.featured_alt, p.author_name, p.categories, p.tags, p.meta_title, p.meta_description, b.source === "ai" ? "ai" : "manual", user.email, site.id]
+    `INSERT INTO posts (slug, title, excerpt, body_format, body_markdown, body_html, featured_image, featured_alt, author_name, categories, tags, meta_title, meta_description, status, source, created_by, site_id, ai_content)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'draft',$14,$15,$16,$17) RETURNING id`,
+    [slug, p.title, p.excerpt, p.body_format, p.body_markdown, p.body_html, p.featured_image, p.featured_alt, p.author_name, p.categories, p.tags, p.meta_title, p.meta_description, b.source === "ai" ? "ai" : "manual", user.email, site.id, b.source === "ai"]
   );
   return json({ id: row.id });
 });

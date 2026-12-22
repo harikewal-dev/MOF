@@ -11,12 +11,12 @@ export default function Settings() {
   if (!ctx) return <p>Loading…</p>;
   const team = ctx.canEditCode;
   const mofLook = ctx.site?.mode !== "custom";
-  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], team && ["dbcopy", "Database copy"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["branding", "Site icon (favicon)"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
+  const tabs = [team && ["ai", "Claude AI"], team && ["hosting", "Hosting (Vercel)"], team && ["dbcopy", "Database copy"], team && ["compliance", "Compliance"], ["monday", "monday.com CRM"], mofLook && ["guide", "Welcome guide"], mofLook && ["daisy", "Daisy voice widget"], ["branding", "Site icon (favicon)"], ["tracking", "Tracking & verification"], ["seo", "Search engines"]].filter(Boolean);
   return (
     <>
       <div className="a-head"><div><h1>Settings</h1><p>Claude AI, tracking codes and search engine settings. Admins only.</p></div></div>
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
-      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "dbcopy" ? <DatabaseCopy /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "branding" ? <BrandingSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
+      {tab === "ai" ? <AiSettings /> : tab === "hosting" ? <HostingSettings /> : tab === "dbcopy" ? <DatabaseCopy /> : tab === "compliance" ? <ComplianceSettings /> : tab === "monday" ? <MondaySettings /> : tab === "daisy" ? <DaisySettings /> : tab === "guide" ? <GuideSettings /> : tab === "branding" ? <BrandingSettings /> : tab === "tracking" ? <TrackingSettings /> : <SeoSettings />}
     </>
   );
 }
@@ -548,6 +548,25 @@ function DatabaseCopy() {
           <p>Load it into an empty database: <code>psql "&lt;DATABASE_URL&gt;" -v ON_ERROR_STOP=1 -f {done.name}</code></p>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+
+/** Healthcare rule: clinician sign-off for AI-written content (per website). */
+function ComplianceSettings() {
+  const { v, setV, msg, save, busy } = useSetting("compliance");
+  if (!v) return <p>Loading…</p>;
+  return (
+    <div className="a-card">
+      <h2>Compliance</h2>
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontWeight: 400, margin: "6px 0 10px" }}>
+        <input type="checkbox" style={{ marginTop: 4 }} checked={v.medicalReview !== false} onChange={(e) => setV({ ...v, medicalReview: e.target.checked })} />
+        <span><b>Clinician sign-off for AI-written content</b> (recommended)<br /><span className="a-muted">Pages and blog posts that Claude wrote or changed can only go live after a clinician reviewer signs off that exact version. Any later change needs a new sign-off. A live page keeps showing its previous version until then. Content written by hand is not affected.</span></span>
+      </label>
+      <p className="a-muted" style={{ fontSize: 13 }}>Choose reviewers under <a href="/admin/users">Users</a> → Clinician reviewer. Every sign-off is recorded in the <a href="/admin/audit">Audit log</a> with the reviewer's name, credentials and note. This applies to the website selected at the top of the menu.</p>
+      <button className="a-btn primary" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save"}</button>
+      <Msg msg={msg} />
     </div>
   );
 }

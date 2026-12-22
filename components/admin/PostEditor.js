@@ -24,9 +24,14 @@ export default function PostEditor({ id, canPublish }) {
   const [dirty, setDirty] = useState(false);
   const [ai, setAi] = useState({ instruction: "", proposal: "", summary: "" });
   const ta = useRef(null);
+  const [review, setReview] = useState(null);
+  const [aiApplied, setAiApplied] = useState(false);
+  const [signCheck, setSignCheck] = useState(false);
+  const [signNote, setSignNote] = useState("");
 
   async function load() {
-    const { post } = await api(`posts/${id}`);
+    const { post, review: rv } = await api(`posts/${id}`);
+    setReview(rv); setAiApplied(false); setSignCheck(false); setSignNote("");
     setP({ ...post, categories: post.categories || [], tags: (post.tags || []).join(", "), published_at: post.published_at ? toLocalInput(post.published_at) : "" });
     setDirty(false);
   }
@@ -60,14 +65,14 @@ export default function PostEditor({ id, canPublish }) {
     upd({ body_markdown: value.slice(0, start) + prefix + value.slice(start) });
   }
 
-  async function act(action) {
-    if (action === "publish" && !confirm("Publish this post on the live website now?")) return;
+  async function act(action, extra = {}) {
+    if (action === "publish" && !extra.signoff && !confirm("Publish this post on the live website now?")) return;
     if (action === "unpublish" && !confirm("Take this post off the website? It becomes a draft.")) return;
     setBusy(action); say();
     try {
-      const out = await api(`posts/${id}`, { method: "PUT", data: { ...p, tags: p.tags, published_at: p.published_at ? new Date(p.published_at).toISOString() : null, action } });
+      const out = await api(`posts/${id}`, { method: "PUT", data: { ...p, tags: p.tags, published_at: p.published_at ? new Date(p.published_at).toISOString() : null, action, ai_applied: aiApplied, ...extra } });
       const words = { save: "Saved.", submit: "Submitted for review. A publisher can now approve it.", publish: "Published. It is live on the blog.", unpublish: "Unpublished. It is now a draft.", reject: "Sent back to draft." };
-      say("ok", words[action]);
+      say("ok", extra.signoff ? (action === "publish" ? "Signed off and published." : "Signed off and saved.") : words[action]);
       await load();
       return out;
     } catch (e) { say("err", e.message); } finally { setBusy(""); }
@@ -133,7 +138,7 @@ export default function PostEditor({ id, canPublish }) {
             <>
               <div className="a-msg info"><b>Claude's revision — not applied yet.</b>{ai.summary ? <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{ai.summary}</div> : null}
                 <div className="a-row" style={{ marginTop: 8 }}>
-                  <button className="a-btn green sm" onClick={() => { upd(isMd ? { body_markdown: ai.proposal } : { body_html: ai.proposal }); setAi({ ...ai, proposal: "", summary: "" }); setTab("write"); say("ok", "Applied. Save to keep it."); }}>Apply</button>
+                  <button className="a-btn green sm" onClick={() => { upd(isMd ? { body_markdown: ai.proposal } : { body_html: ai.proposal }); setAiApplied(true); setAi({ ...ai, proposal: "", summary: "" }); setTab("write"); say("ok", review?.required ? "Applied. Save to keep it. A clinician reviewer signs off Claude's text before it goes live." : "Applied. Save to keep it."); }}>Apply</button>
                   <button className="a-btn sm" onClick={() => { setAi({ ...ai, proposal: "", summary: "" }); setTab("write"); }}>Discard</button>
                 </div>
               </div>
@@ -152,6 +157,19 @@ export default function PostEditor({ id, canPublish }) {
               {canPublish && p.status === "published" ? <button className="a-btn" disabled={!!busy} onClick={() => act("unpublish")}>Unpublish</button> : null}
               {!canPublish && p.status === "pending" ? <p className="a-muted" style={{ margin: 0 }}>Waiting for a publisher to approve.</p> : null}
             </div>
+            {review?.required && (review.ai || aiApplied) ? (
+              <div style={{ margin: "10px 0", padding: 10, borderRadius: 10, border: `1px solid ${review.signedOff && !dirty ? "#86EFAC" : "#FCD34D"}`, background: review.signedOff && !dirty ? "#F0FDF4" : "#FFFBEB", fontSize: 13 }}>
+                <b>Clinician review</b><br />
+                {review.signedOff && !dirty ? <>✓ Signed off by {review.reviewedBy} on {fmtDate(review.reviewedAt)}.</> : <>Claude wrote or changed this post, so a clinician reviewer signs off this exact text before it is published.{review.reviewedBy && !review.signedOff ? <><br /><span className="a-muted">The last sign-off was for an earlier version.</span></> : null}</>}
+                {review.canSignOff && !(review.signedOff && !dirty) ? (
+                  <>
+                    <textarea className="a-in" rows={2} placeholder="Note (optional)" value={signNote} onChange={(e) => setSignNote(e.target.value)} style={{ margin: "6px 0" }} />
+                    <label style={{ display: "flex", gap: 8, fontWeight: 400 }}><input type="checkbox" checked={signCheck} onChange={(e) => setSignCheck(e.target.checked)} /> I reviewed the medical content of this post as written here.</label>
+                    <button className="a-btn green sm" style={{ marginTop: 6, width: "100%" }} disabled={!signCheck || !!busy} onClick={() => act(canPublish ? "publish" : "save", { signoff: true, review_note: signNote })}>{canPublish ? "Sign off & publish" : "Sign off"}</button>
+                  </>
+                ) : null}
+              </div>
+            ) : null}
             <Field label="Publish date" hint="(optional; a future date schedules it)"><input type="datetime-local" value={p.published_at || ""} onChange={set("published_at")} /></Field>
           </div>
           <div className="a-card">

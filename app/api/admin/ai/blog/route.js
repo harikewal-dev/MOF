@@ -37,8 +37,8 @@ Do not include the title as a heading in body_markdown.`;
   const base = slug;
   while (await one("SELECT 1 FROM posts WHERE site_id = $2 AND slug = $1", [slug, site.id])) slug = `${base}-${n++}`;
   const row = await one(
-    `INSERT INTO posts (slug, title, excerpt, body_format, body_markdown, body_html, author_name, categories, tags, meta_title, meta_description, status, source, created_by, site_id)
-     VALUES ($1,$2,$3,'markdown',$4,$5,$6,$7,$8,$9,$10,'draft','ai',$11,$12) RETURNING id`,
+    `INSERT INTO posts (slug, title, excerpt, body_format, body_markdown, body_html, author_name, categories, tags, meta_title, meta_description, status, source, created_by, site_id, ai_content)
+     VALUES ($1,$2,$3,'markdown',$4,$5,$6,$7,$8,$9,$10,'draft','ai',$11,$12,true) RETURNING id`,
     [slug, p.title, p.excerpt, p.body_markdown, p.body_html, p.author_name, p.categories, p.tags, p.meta_title, p.meta_description, user.email, site.id]
   );
   return json({ id: row.id, model });

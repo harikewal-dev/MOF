@@ -25,6 +25,12 @@ export default function Users() {
       load();
     } catch (x) { say("err", x.message); }
   }
+  async function reviewer(u, on) {
+    let title = u.reviewer_title || "";
+    if (on) { const t = prompt(`Credentials shown with ${u.name || u.email}'s sign-offs (for example "MD, FACC" or "RN")`, title); if (t === null) return; title = t; }
+    try { await api(`users/${u.id}`, { method: "PUT", data: { is_reviewer: on, reviewer_title: title } }); say("ok", on ? `${u.name || u.email} can now sign off AI-written pages and posts.` : "Reviewer role removed."); load(); } catch (x) { say("err", x.message); }
+  }
+  async function unlock(u) { try { await api(`users/${u.id}`, { method: "PUT", data: { unlock: true } }); say("ok", "Account unlocked."); load(); } catch (x) { say("err", x.message); } }
   async function role(u, r) { try { await api(`users/${u.id}`, { method: "PUT", data: { role: r } }); load(); } catch (x) { say("err", x.message); } }
   async function saveAccess(u, siteIds) { try { await api(`users/${u.id}`, { method: "PUT", data: { siteIds } }); setEditing(null); say("ok", "Access updated."); load(); } catch (x) { say("err", x.message); } }
   async function reset(u) { const pw = prompt(`New password for ${u.email} (10+ characters)`); if (!pw) return; try { await api(`users/${u.id}`, { method: "PUT", data: { password: pw } }); say("ok", "Password changed."); } catch (x) { say("err", x.message); } }
@@ -42,16 +48,21 @@ export default function Users() {
 
   return (
     <>
-      <div className="a-head"><div><h1>Users</h1><p>Who can sign in, what they can do, and which websites they can see. Client logins only ever see their own site.</p></div></div>
+      <div className="a-head"><div><h1>Users</h1><p>Who can sign in, what they can do, and which websites they can see. Client logins only ever see their own site. Clinician reviewers sign off pages and posts written or changed by Claude before they go live.</p></div></div>
       <Msg msg={msg} />
       <div className="a-grid a-g2">
         <div>
           {!users ? <p>Loading…</p> : (
-            <table className="a-table"><thead><tr><th>User</th><th>Role</th><th>Websites</th><th></th></tr></thead><tbody>
+            <table className="a-table"><thead><tr><th>User</th><th>Role</th><th>Clinician reviewer</th><th>Websites</th><th></th></tr></thead><tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td><b>{u.name || u.email}</b><div className="a-muted">{u.email} · since {fmtDate(u.created_at)}</div></td>
+                  <td><b>{u.name || u.email}</b><div className="a-muted">{u.email} · since {fmtDate(u.created_at)}</div>
+                    {u.locked_until && new Date(u.locked_until) > new Date() ? <div><span className="a-badge err">Locked until {new Date(u.locked_until).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span> <button className="a-btn sm" onClick={() => unlock(u)}>Unlock</button></div> : null}</td>
                   <td><select className="a-in" value={u.role} onChange={(e) => role(u, e.target.value)}>{ROLES.map(([r]) => <option key={r}>{r}</option>)}</select></td>
+                  <td style={{ minWidth: 150 }}>
+                    <label style={{ fontWeight: 400, display: "flex", gap: 6, alignItems: "center" }}><input type="checkbox" checked={!!u.is_reviewer} onChange={(e) => reviewer(u, e.target.checked)} /> Can sign off</label>
+                    {u.is_reviewer ? <div className="a-muted" style={{ fontSize: 12 }}>{u.reviewer_title || "no credentials set"} · <button className="a-link" style={{ background: "none", border: 0, padding: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontSize: 12 }} onClick={() => reviewer(u, true)}>edit</button></div> : null}
+                  </td>
                   <td style={{ minWidth: 200 }}>
                     {editing?.id === u.id ? (
                       <div>

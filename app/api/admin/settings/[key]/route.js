@@ -6,7 +6,7 @@ import { getAIConfig, DEFAULT_MODEL } from "@/lib/claude";
 import { blobEnabled } from "@/lib/blob";
 import { getMondayConfig } from "@/lib/monday";
 
-const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof", "branding"];
+const KEYS = ["tracking", "seo", "ai", "monday", "daisy", "guide", "proof", "branding", "compliance"];
 
 export const GET = handler(async (request, { params }) => {
   const { user, site } = await requireSite(request, "admin");
@@ -96,6 +96,11 @@ export const PUT = handler(async (request, { params }) => {
     if (!UUID.test(publicKey)) throw new HttpError(400, "The Vapi public key must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
     if (!UUID.test(assistantId)) throw new HttpError(400, "The Daisy assistant ID must look like 1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f.");
     await setSetting("daisy", { ...cur, enabled: !!b.enabled, publicKey, assistantId, supportPhone: String(b.supportPhone || "").slice(0, 30) }, site.id);
+    return json({ ok: true });
+  }
+  if (key === "compliance") {
+    if (!isTeam(user)) throw new HttpError(403, "Only the Medical Office Force team changes compliance rules.");
+    await setSetting("compliance", { medicalReview: b.medicalReview !== false }, site.id);
     return json({ ok: true });
   }
   if (key === "branding") {

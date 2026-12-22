@@ -49,11 +49,17 @@ export default function PageEditor({ id }) {
   const [siteId, setSiteId] = useState(null);
   const [device, setDevice] = useState("desktop");
   const [quality, setQuality] = useState(null);
+  const [review, setReview] = useState(null);
+  const [aiApplied, setAiApplied] = useState(false);
+  const [signNote, setSignNote] = useState("");
+  const [signCheck, setSignCheck] = useState(false);
   useEffect(() => { api("design").then((d) => { setTheme(d.theme); setSiteId(d.site.id); }).catch(() => {}); }, []);
 
   async function load() {
     const d = await api(`pages/${id}`);
-    setPage(d.page); setVersions(d.versions); setHtml(d.page.html); setDirty(false);
+    // Changes waiting for a clinician's sign-off are what the editor works on; the live page still shows d.page.html.
+    setPage(d.page); setVersions(d.versions); setHtml(d.page.pending_html ?? d.page.html); setDirty(false);
+    setReview(d.review); setAiApplied(false); setSignCheck(false); setSignNote("");
   }
   useEffect(() => { load().catch((e) => say("err", e.message)); }, [id]);
   useEffect(() => {
@@ -73,11 +79,14 @@ export default function PageEditor({ id }) {
     try { const { id: copy } = await api("pages", { method: "POST", data: { duplicateOf: id } }); window.location.href = `/admin/pages/${copy}`; } catch (e) { say("err", e.message); }
   }
 
-  async function save(note) {
-    setBusy("save"); say();
+  async function save(note, extra = {}) {
+    setBusy(extra.signoff ? "sign" : "save"); say();
     try {
-      const out = await api(`pages/${id}`, { method: "PUT", data: { ...page, html, note: note || "Before edit" } });
-      say("ok", out.slug !== page.slug ? `Saved. The page moved to /${out.slug} and the old address redirects there.` : "Saved and live.");
+      const out = await api(`pages/${id}`, { method: "PUT", data: { ...page, html, note: note || "Before edit", ai_applied: aiApplied, ...extra } });
+      const moved = out.slug !== page.slug ? ` The page moved to /${out.slug} and the old address redirects there.` : "";
+      if (out.waitingOnLivePage) say("info", `Saved. Claude's changes are waiting for a clinician reviewer's sign-off; the live page shows the previous version until then.${moved}`);
+      else if (out.held) say("info", `Saved as a draft. A clinician reviewer must sign off before this page can go live.${moved}`);
+      else say("ok", (extra.signoff ? "Signed off and live." : "Saved and live.") + moved);
       await load();
     } catch (e) { say("err", e.message); } finally { setBusy(""); }
   }
@@ -112,6 +121,7 @@ export default function PageEditor({ id }) {
         <div><a href="/admin/pages">← Pages</a><h1>{page.title}</h1><p><a href={href} target="_blank" rel="noopener">{path}</a> · <Badge v={page.status} /> · updated {fmtDate(page.updated_at)}</p></div>
         <div className="a-row">
           {dirty ? <span className="a-badge pending">Unsaved changes</span> : null}
+          {review?.waiting && !dirty ? <span className="a-badge warn">Waiting for clinician sign-off</span> : null}
           <button className="a-btn primary" disabled={!!busy} onClick={() => save()}>{busy === "save" ? "Saving…" : "Save & publish"}</button>
         </div>
       </div>
@@ -126,7 +136,7 @@ export default function PageEditor({ id }) {
                   <b>Claude's proposal — not saved yet.</b>
                   {ai.summary ? <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{ai.summary}</div> : null}
                   <div className="a-row" style={{ marginTop: 8 }}>
-                    <button className="a-btn green sm" onClick={() => { setHtml(ai.proposal); setDirty(true); setTab("preview"); say("ok", "Applied to the editor. Click Save & publish to make it live."); }}>Apply to editor</button>
+                    <button className="a-btn green sm" onClick={() => { setHtml(ai.proposal); setDirty(true); setAiApplied(true); setTab("preview"); say("ok", review?.required ? "Applied to the editor. Because Claude wrote it, a clinician reviewer signs it off before it goes live." : "Applied to the editor. Click Save & publish to make it live."); }}>Apply to editor</button>
                     <button className="a-btn sm" onClick={() => { setAi({ ...ai, proposal: "", summary: "" }); setTab("preview"); }}>Discard</button>
                   </div>
                 </div>
@@ -178,6 +188,24 @@ export default function PageEditor({ id }) {
           ) : null}
         </div>
         <div>
+          {review?.required && (review.ai || aiApplied) ? (
+            <div className="a-card" style={{ borderColor: review.signedOff && !dirty ? "#86EFAC" : "#FCD34D", background: review.signedOff && !dirty ? "#F0FDF4" : "#FFFBEB" }}>
+              <h3 style={{ marginTop: 0 }}>Clinician review</h3>
+              {review.signedOff && !dirty ? (
+                <p style={{ margin: "0 0 8px", fontSize: 13.5 }}>✓ Signed off by <b>{review.reviewedBy}</b> on {fmtDate(review.reviewedAt)}.{review.note ? <><br /><span className="a-muted">“{review.note}”</span></> : null}</p>
+              ) : (
+                <p style={{ margin: "0 0 8px", fontSize: 13.5 }}>Claude wrote or changed this page, so a clinician reviewer signs off this exact version before it goes live.{review.waiting ? <><br /><b>The live page still shows the previous version.</b></> : null}{review.reviewedBy && !review.signedOff ? <><br /><span className="a-muted">Last sign-off ({review.reviewedBy}) was for an earlier version.</span></> : null}</p>
+              )}
+              {review.canSignOff && !(review.signedOff && !dirty) ? (
+                <>
+                  <textarea className="a-in" rows={2} placeholder="Note (optional), e.g. Checked clinical statements and dosing references" value={signNote} onChange={(e) => setSignNote(e.target.value)} style={{ marginBottom: 6 }} />
+                  <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontWeight: 400, fontSize: 13 }}><input type="checkbox" checked={signCheck} onChange={(e) => setSignCheck(e.target.checked)} style={{ marginTop: 3 }} /> I reviewed the medical content of this page as it is shown in the editor.</label>
+                  <button className="a-btn green" style={{ width: "100%", marginTop: 8 }} disabled={!signCheck || !!busy} onClick={() => save("Before clinician sign-off", { signoff: true, review_note: signNote, status: "published" })}>{busy === "sign" ? "Signing off…" : "Sign off & publish"}</button>
+                </>
+              ) : !review.canSignOff && !(review.signedOff && !dirty) ? <p className="a-muted" style={{ margin: 0, fontSize: 13 }}>Save your changes, then ask a clinician reviewer to open this page and sign off. Reviewers are chosen under Users.</p> : null}
+              {review.waiting ? <button className="a-btn sm" style={{ marginTop: 8 }} disabled={!!busy} onClick={() => confirm("Discard the changes waiting for sign-off? The live version stays as it is.") && save("Discarded waiting changes", { discardPending: true, html: page.html })}>Discard waiting changes</button> : null}
+            </div>
+          ) : null}
           <div className="a-card a-ai">
             <h2>✦ Ask Claude to change this page</h2>
             <p className="a-muted" style={{ marginTop: 0, fontSize: ".85rem" }}>Claude proposes a new version. Nothing goes live until you apply it and save.</p>

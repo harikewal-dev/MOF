@@ -78,10 +78,10 @@ export const POST = handler(async (request) => {
     if (!page) throw new HttpError(404, "That page is not in the plan.");
     const out = await makePage({ brief, plan, theme: site.theme, page });
     await query(
-      `INSERT INTO pages (site_id, slug, title, meta_title, meta_description, html, status, source, updated_by)
-       VALUES ($1,$2,$3,$4,$5,$6,'published','ai',$7)
+      `INSERT INTO pages (site_id, slug, title, meta_title, meta_description, html, status, source, updated_by, ai_content)
+       VALUES ($1,$2,$3,$4,$5,$6,'published','ai',$7,true)
        ON CONFLICT (site_id, slug) DO UPDATE SET title = EXCLUDED.title, meta_title = EXCLUDED.meta_title, meta_description = EXCLUDED.meta_description,
-         html = EXCLUDED.html, updated_at = now(), updated_by = EXCLUDED.updated_by`,
+         html = EXCLUDED.html, updated_at = now(), updated_by = EXCLUDED.updated_by, ai_content = true`,
       [site.id, page.slug, page.slug === "home" ? brief.name : page.title, out.metaTitle, out.metaDescription, out.html, user.email]
     );
     return json({ ok: true, slug: page.slug });

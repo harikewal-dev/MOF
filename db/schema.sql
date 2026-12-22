@@ -209,3 +209,22 @@ ALTER TABLE pages ADD COLUMN IF NOT EXISTS page_css TEXT NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS audit_log_user_idx ON audit_log (user_email, at DESC);
+
+
+-- Clinician sign-off for AI-written content (healthcare compliance).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_reviewer BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS reviewer_title TEXT NOT NULL DEFAULT '';
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS ai_content BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS pending_html TEXT;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS review_hash TEXT;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS reviewed_by TEXT;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+ALTER TABLE pages ADD COLUMN IF NOT EXISTS review_note TEXT NOT NULL DEFAULT '';
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS ai_content BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS med_review_hash TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS med_reviewed_by TEXT;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS med_reviewed_at TIMESTAMPTZ;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS med_review_note TEXT NOT NULL DEFAULT '';
+-- AI drafts that are not live yet need sign-off before publishing; content already live is left as it is.
+UPDATE pages SET ai_content = true WHERE source = 'ai' AND status <> 'published' AND ai_content = false AND review_hash IS NULL;
+UPDATE posts SET ai_content = true WHERE source = 'ai' AND status <> 'published' AND ai_content = false AND med_review_hash IS NULL;

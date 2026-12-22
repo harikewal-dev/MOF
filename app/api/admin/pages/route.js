@@ -19,9 +19,10 @@ export const POST = handler(async (request) => {
     let slug = `${src.slug === "home" ? "home" : src.slug}-copy`.slice(0, 180);
     for (let i = 2; await one("SELECT 1 FROM pages WHERE site_id = $1 AND slug = $2", [site.id, slug]); i++) slug = `${src.slug}-copy-${i}`;
     const page = await one(
-      `INSERT INTO pages (slug, title, meta_title, meta_description, html, head_html, status, noindex, source, updated_by, site_id, focus_keyword, page_css)
-       VALUES ($1,$2,$3,$4,$5,$6,'draft',true,'copy',$7,$8,$9,$10) RETURNING id`,
-      [slug, `${src.title} (copy)`.slice(0, 200), src.meta_title, src.meta_description, src.html, src.head_html, user.email, site.id, src.focus_keyword || "", src.page_css || ""]
+      `INSERT INTO pages (slug, title, meta_title, meta_description, html, head_html, status, noindex, source, updated_by, site_id, focus_keyword, page_css, ai_content, review_hash, reviewed_by, reviewed_at, review_note)
+       VALUES ($1,$2,$3,$4,$5,$6,'draft',true,'copy',$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+      [slug, `${src.title} (copy)`.slice(0, 200), src.meta_title, src.meta_description, src.pending_html ?? src.html, src.head_html, user.email, site.id, src.focus_keyword || "", src.page_css || "",
+       !!src.ai_content, src.pending_html == null ? src.review_hash : null, src.reviewed_by, src.reviewed_at, src.review_note || ""]
     );
     return json({ id: page.id });
   }
@@ -31,8 +32,8 @@ export const POST = handler(async (request) => {
   const title = String(b.title || slug).slice(0, 200);
   const html = b.html || `<section class="page-hero"><div class="wrap"><div class="hero-text"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">${title.replace(/</g, "&lt;")}</li></ol></nav><h1>${title.replace(/</g, "&lt;")}</h1><p class="lead">Write the opening paragraph here.</p></div></div></section>`;
   const page = await one(
-    `INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source, updated_by, site_id, focus_keyword) VALUES ($1,$2,$3,$4,$5,'draft',$6,$7,$8,$9) RETURNING id`,
-    [slug, title, String(b.meta_title || title).slice(0, 200), String(b.meta_description || "").slice(0, 400), cleanPageHtml(html), b.source === "ai" ? "ai" : "manual", user.email, site.id, String(b.focus_keyword || "").slice(0, 120)]
+    `INSERT INTO pages (slug, title, meta_title, meta_description, html, status, source, updated_by, site_id, focus_keyword, ai_content) VALUES ($1,$2,$3,$4,$5,'draft',$6,$7,$8,$9,$10) RETURNING id`,
+    [slug, title, String(b.meta_title || title).slice(0, 200), String(b.meta_description || "").slice(0, 400), cleanPageHtml(html), b.source === "ai" ? "ai" : "manual", user.email, site.id, String(b.focus_keyword || "").slice(0, 120), b.source === "ai"]
   );
   return json({ id: page.id });
 });

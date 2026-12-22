@@ -1,6 +1,7 @@
+import { reviewRequired } from "@/lib/review";
 import { requireTeam, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
-import { one, query, getPool } from "@/lib/db";
+import { one, many, query, getPool } from "@/lib/db";
 import { clearSiteCache } from "@/lib/site";
 import { cleanDomains, assertDomainsFree } from "@/lib/site-admin";
 
@@ -22,6 +23,13 @@ export const PUT = handler(async (request, { params }) => {
     if (!["draft", "live", "archived"].includes(b.status)) throw new HttpError(400, "Unknown status.");
     if (cur.is_default && b.status !== "live") throw new HttpError(400, "Medical Office Force is the main site and stays live.");
     if (b.status === "live" && !cur.is_default && !domains.length) throw new HttpError(400, "Add the site's domain before making it live.");
+    if (b.status === "live" && cur.status !== "live" && (await reviewRequired(cur.id))) {
+      // Pages written by the AI website builder (or by Claude elsewhere) need a clinician's sign-off before the site goes public.
+      const unsigned = await many(
+        `SELECT title FROM pages WHERE site_id = $1 AND status = 'published' AND ai_content
+           AND (review_hash IS NULL OR review_hash <> encode(sha256(convert_to(html, 'UTF8')), 'hex')) ORDER BY slug LIMIT 50`, [cur.id]);
+      if (unsigned.length) throw new HttpError(409, `Before this site goes live, a clinician reviewer must sign off ${unsigned.length} page${unsigned.length > 1 ? "s" : ""} written by Claude: ${unsigned.slice(0, 6).map((p) => p.title).join(", ")}${unsigned.length > 6 ? "…" : ""}. Open each page (Pages) and use "Sign off & publish", or switch off the rule under Settings → Compliance.`);
+    }
     status = b.status;
   }
   const theme = { ...cur.theme };

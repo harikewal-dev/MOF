@@ -20,7 +20,8 @@ export const GET = handler(async (request) => {
   const site = parseInt(u.searchParams.get("site") || "", 10);
   if (site) add("a.site_id = ?", site);
   const kind = u.searchParams.get("kind") || "changes";
-  if (kind === "changes") where.push("a.method IN ('POST','PUT','PATCH','DELETE')");
+  if (kind === "changes") where.push("a.method IN ('POST','PUT','PATCH','DELETE','REVIEW')");
+  if (kind === "signoffs") where.push("a.method = 'REVIEW'");
   if (kind === "signins") where.push("a.method = 'AUTH'");
   if (kind === "problems") where.push("(a.status >= 400)");
   const from = u.searchParams.get("from");

@@ -5,7 +5,7 @@ import { many, one } from "@/lib/db";
 
 export const GET = handler(async (request) => {
   await requireTeam(request, "admin");
-  return json({ users: await many("SELECT id, email, name, role, site_ids, created_at FROM users ORDER BY id") });
+  return json({ users: await many("SELECT id, email, name, role, site_ids, created_at, is_reviewer, reviewer_title, locked_until FROM users ORDER BY id") });
 });
 
 export const POST = handler(async (request) => {

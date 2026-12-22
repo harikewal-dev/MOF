@@ -32,7 +32,7 @@ export default function AuditLog() {
       <div className="a-card" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "end" }}>
         <label style={{ display: "grid", gap: 4, fontSize: 13 }}>Show
           <select className="a-in" value={f.kind} onChange={set("kind")}>
-            <option value="changes">Changes</option><option value="signins">Sign-ins</option><option value="problems">Refused or failed</option><option value="all">Everything (incl. pages opened)</option>
+            <option value="changes">Changes</option><option value="signoffs">Clinician sign-offs</option><option value="signins">Sign-ins</option><option value="problems">Refused or failed</option><option value="all">Everything (incl. pages opened)</option>
           </select>
         </label>
         <label style={{ display: "grid", gap: 4, fontSize: 13 }}>Website
