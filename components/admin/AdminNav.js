@@ -100,6 +100,7 @@ export default function AdminNav({ user, site, sites = [] }) {
       <div className="a-user">
         <div style={{ color: "#fff" }}>{user.name || user.email}</div>
         <div style={{ marginBottom: 6 }}>{user.email} · {user.role}{user.team ? "" : " · client"}</div>
+        <a href="/admin/account" style={{ display: "inline-block", marginRight: 10, color: "#cbd5e1" }}>My account</a>
         <button type="button" onClick={logout}>Sign out</button>
       </div>
     </aside>
