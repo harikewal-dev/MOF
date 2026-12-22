@@ -3,11 +3,14 @@ import { getUser, adminSite, isTeam } from "@/lib/auth";
 import { getAIConfig } from "@/lib/claude";
 import { getSetting } from "@/lib/settings";
 import { blobEnabled } from "@/lib/blob";
+import { canSee } from "@/lib/sections";
 
 export default async function Overview() {
   const user = await getUser();
   const site = await adminSite(user);
   const S = [site.id];
+  const see = (k) => canSee(user, k);
+  if (Array.isArray(user.sections)) return <LimitedOverview user={user} site={site} see={see} />;
   const [posts, jobs, leads, apps, pages, recentLeads, pending, ai, tracking] = await Promise.all([
     many("SELECT status, count(*)::int AS n FROM posts WHERE site_id = $1 GROUP BY status", S),
     one("SELECT count(*) FILTER (WHERE status='open')::int AS open, count(*)::int AS total FROM jobs WHERE site_id = $1", S),
@@ -50,6 +53,35 @@ export default async function Overview() {
       <div className="a-card"><h2>Launch checklist</h2>
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>{checks.map(([ok, label, href]) => <li key={label} style={{ padding: "4px 0" }}>{ok ? "✅" : "⬜"} <a href={href}>{label}</a></li>)}</ul>
       </div>
+    </>
+  );
+}
+
+
+/** Overview for section-limited logins: only the parts they were given (never leads unless granted). */
+async function LimitedOverview({ user, site, see }) {
+  const S = [site.id];
+  const [posts, scheduled, jobs, apps] = await Promise.all([
+    see("blog") ? many("SELECT status, count(*)::int AS n FROM posts WHERE site_id = $1 GROUP BY status", S) : [],
+    see("blog") ? many("SELECT id, title, published_at FROM posts WHERE site_id = $1 AND status = 'published' AND published_at > now() ORDER BY published_at LIMIT 8", S) : [],
+    see("jobs") ? one("SELECT count(*) FILTER (WHERE status='open')::int AS open FROM jobs WHERE site_id = $1", S) : null,
+    see("jobs") ? one("SELECT count(*) FILTER (WHERE status='new')::int AS fresh FROM job_applications WHERE site_id = $1", S) : null,
+  ]);
+  const ps = Object.fromEntries(posts.map((p) => [p.status, p.n]));
+  const when = (d) => new Date(d).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return (
+    <>
+      <div className="a-head"><div><h1>Welcome, {user.name || user.email}</h1><p>Your part of <b>{site.name}</b>.</p></div>
+        <div className="a-row">{see("blog") ? <a className="a-btn ai" href="/admin/posts/new">✦ Write a post with Claude</a> : null}{see("jobs") ? <a className="a-btn" href="/admin/jobs">Job postings</a> : null}</div></div>
+      <div className="a-grid a-g2">
+        {see("blog") ? <a className="a-card" href="/admin/posts" style={{ textDecoration: "none", color: "inherit" }}><div className="a-stat">{ps.published || 0}</div><div className="a-stat-l">Published posts · {scheduled.length} scheduled · {ps.pending || 0} awaiting review · {ps.draft || 0} drafts</div></a> : null}
+        {see("jobs") ? <a className="a-card" href="/admin/jobs" style={{ textDecoration: "none", color: "inherit" }}><div className="a-stat">{jobs?.open || 0}</div><div className="a-stat-l">Open jobs · {apps?.fresh || 0} new applications</div></a> : null}
+      </div>
+      {see("blog") ? (
+        <div className="a-card"><h2>Scheduled posts</h2>
+          {scheduled.length ? <ul>{scheduled.map((p) => <li key={p.id}><a href={`/admin/posts/${p.id}`}>{p.title}</a> <span className="a-muted">· goes live {when(p.published_at)}</span></li>)}</ul> : <p className="a-muted">Nothing scheduled. In Blog posts, tick drafts and use "Schedule selected" to plan several at once.</p>}
+        </div>
+      ) : null}
     </>
   );
 }

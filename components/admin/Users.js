@@ -1,4 +1,5 @@
 "use client";
+import { SECTIONS } from "@/lib/sections";
 import { useEffect, useState } from "react";
 import { api, fmtDate } from "./api";
 import { Msg, useMsg } from "./ui";
@@ -9,7 +10,8 @@ const ROLES = [["admin", "Admin: everything, including settings"], ["publisher",
 export default function Users() {
   const [users, setUsers] = useState(null);
   const [sites, setSites] = useState([]);
-  const [f, setF] = useState({ email: "", name: "", password: "", role: "editor", access: "all", siteIds: [] });
+  const [f, setF] = useState({ email: "", name: "", password: "", role: "editor", access: "all", siteIds: [], parts: "all", sections: [] });
+  const [secEdit, setSecEdit] = useState(null);
   const [editing, setEditing] = useState(null);
   const [msg, say] = useMsg();
   const load = () => api("users").then((d) => setUsers(d.users)).catch((e) => say("err", e.message));
@@ -19,8 +21,8 @@ export default function Users() {
   async function add(e) {
     e.preventDefault();
     try {
-      await api("users", { method: "POST", data: { ...f, siteIds: f.access === "all" ? null : f.siteIds } });
-      setF({ email: "", name: "", password: "", role: "editor", access: "all", siteIds: [] });
+      await api("users", { method: "POST", data: { ...f, siteIds: f.access === "all" ? null : f.siteIds, sections: f.parts === "all" ? null : f.sections } });
+      setF({ email: "", name: "", password: "", role: "editor", access: "all", siteIds: [], parts: "all", sections: [] });
       say("ok", "User added. Share the password with them securely (not by email in the same message as the address).");
       load();
     } catch (x) { say("err", x.message); }
@@ -33,9 +35,22 @@ export default function Users() {
   async function unlock(u) { try { await api(`users/${u.id}`, { method: "PUT", data: { unlock: true } }); say("ok", "Account unlocked."); load(); } catch (x) { say("err", x.message); } }
   async function role(u, r) { try { await api(`users/${u.id}`, { method: "PUT", data: { role: r } }); load(); } catch (x) { say("err", x.message); } }
   async function saveAccess(u, siteIds) { try { await api(`users/${u.id}`, { method: "PUT", data: { siteIds } }); setEditing(null); say("ok", "Access updated."); load(); } catch (x) { say("err", x.message); } }
+  async function saveSections(u, sections) { try { await api(`users/${u.id}`, { method: "PUT", data: { sections } }); setSecEdit(null); say("ok", "Access updated. It applies the next time they open a page."); load(); } catch (x) { say("err", x.message); } }
+  const secLabel = (k) => SECTIONS.find(([key]) => key === k)?.[1] || k;
   async function reset(u) { const pw = prompt(`New password for ${u.email} (10+ characters)`); if (!pw) return; try { await api(`users/${u.id}`, { method: "PUT", data: { password: pw } }); say("ok", "Password changed."); } catch (x) { say("err", x.message); } }
   async function del(u) { if (!confirm(`Remove ${u.email}? They will no longer be able to sign in.`)) return; try { await api(`users/${u.id}`, { method: "DELETE" }); load(); } catch (x) { say("err", x.message); } }
 
+  const PartPicker = ({ value, onChange }) => (
+    <div style={{ display: "grid", gap: 4, padding: 8, border: "1px solid #E2E8F0", borderRadius: 8 }}>
+      {SECTIONS.map(([k, label, hint]) => (
+        <label key={k} style={{ fontWeight: 400, display: "flex", gap: 6, alignItems: "flex-start" }}>
+          <input type="checkbox" style={{ marginTop: 3 }} checked={value.includes(k)} onChange={(e) => onChange(e.target.checked ? [...value, k] : value.filter((x) => x !== k))} />
+          <span>{label}<br /><span className="a-muted" style={{ fontSize: 12 }}>{hint}</span></span>
+        </label>
+      ))}
+      <span className="a-muted" style={{ fontSize: 12 }}>Files & media is always included, for pictures. Settings, users and other websites are never included.</span>
+    </div>
+  );
   const SitePicker = ({ value, onChange }) => (
     <div style={{ display: "grid", gap: 4, maxHeight: 180, overflowY: "auto", padding: 8, border: "1px solid #E2E8F0", borderRadius: 8 }}>
       {sites.map((s) => (
@@ -53,7 +68,7 @@ export default function Users() {
       <div className="a-grid" style={{ gridTemplateColumns: "minmax(0,1.9fr) minmax(280px,1fr)", alignItems: "start" }}>
         <div style={{ overflowX: "auto" }}>
           {!users ? <p>Loading…</p> : (
-            <table className="a-table"><thead><tr><th>User</th><th>Role</th><th>Clinician reviewer</th><th>Websites</th><th></th></tr></thead><tbody>
+            <table className="a-table"><thead><tr><th>User</th><th>Role</th><th>Clinician reviewer</th><th>Access</th><th></th></tr></thead><tbody>
               {users.map((u) => (
                 <tr key={u.id}>
                   <td><b>{u.name || u.email}</b><div className="a-muted">{u.email} · since {fmtDate(u.created_at)}</div>
@@ -74,7 +89,16 @@ export default function Users() {
                     ) : (
                       <>
                         {u.site_ids == null ? <span className="a-badge ok">All sites · team</span> : u.site_ids.map((id) => <span key={id} className="a-badge" style={{ marginRight: 4 }}>{siteName(id)}</span>)}
-                        <div><button className="a-btn sm" style={{ marginTop: 4 }} onClick={() => setEditing({ id: u.id, all: u.site_ids == null, ids: (u.site_ids || []).map(Number) })}>Change</button></div>
+                        <div style={{ marginTop: 4, fontSize: 12.5 }}>{Array.isArray(u.sections) ? <>Only: {u.sections.map(secLabel).join(", ")}</> : <span className="a-muted">All parts of the dashboard</span>}</div>
+                        {secEdit?.id === u.id ? (
+                          <div style={{ marginTop: 6 }}>
+                            <label style={{ fontWeight: 400 }}><input type="radio" checked={secEdit.all} onChange={() => setSecEdit({ ...secEdit, all: true })} /> Everything their role allows</label>
+                            <label style={{ fontWeight: 400 }}><input type="radio" checked={!secEdit.all} onChange={() => setSecEdit({ ...secEdit, all: false })} /> Only some parts</label>
+                            {!secEdit.all ? <PartPicker value={secEdit.parts} onChange={(parts) => setSecEdit({ ...secEdit, parts })} /> : null}
+                            <div className="a-row" style={{ marginTop: 6 }}><button className="a-btn sm primary" onClick={() => saveSections(u, secEdit.all ? null : secEdit.parts)}>Save</button><button className="a-btn sm" onClick={() => setSecEdit(null)}>Cancel</button></div>
+                          </div>
+                        ) : null}
+                        <div className="a-row" style={{ gap: 6 }}><button className="a-btn sm" style={{ marginTop: 4 }} onClick={() => setEditing({ id: u.id, all: u.site_ids == null, ids: (u.site_ids || []).map(Number) })}>Change sites</button><button className="a-btn sm" style={{ marginTop: 4 }} onClick={() => setSecEdit({ id: u.id, all: !Array.isArray(u.sections), parts: u.sections || [] })}>Change parts</button></div>
                       </>
                     )}
                   </td>
@@ -93,6 +117,11 @@ export default function Users() {
             <label style={{ display: "block", fontWeight: 400 }}><input type="radio" checked={f.access === "all"} onChange={() => setF({ ...f, access: "all" })} /> All sites (a Medical Office Force team member)</label>
             <label style={{ display: "block", fontWeight: 400 }}><input type="radio" checked={f.access === "some"} onChange={() => setF({ ...f, access: "some" })} /> Only these sites (a client)</label>
             {f.access === "some" ? <SitePicker value={f.siteIds} onChange={(siteIds) => setF({ ...f, siteIds })} /> : null}
+          </div>
+          <div className="a-field"><label>What can they use?</label>
+            <label style={{ display: "block", fontWeight: 400 }}><input type="radio" checked={f.parts === "all"} onChange={() => setF({ ...f, parts: "all" })} /> Everything their role allows</label>
+            <label style={{ display: "block", fontWeight: 400 }}><input type="radio" checked={f.parts === "some"} onChange={() => setF({ ...f, parts: "some" })} /> Only some parts (for example blog posts only)</label>
+            {f.parts === "some" ? <PartPicker value={f.sections} onChange={(sections) => setF({ ...f, sections })} /> : null}
           </div>
           <div className="a-field"><label>Role</label>{ROLES.map(([r, d]) => <label key={r} style={{ display: "block", fontWeight: 400 }}><input type="radio" checked={f.role === r} onChange={() => setF({ ...f, role: r })} /> {d}</label>)}
             {f.access === "some" ? <p className="a-muted" style={{ fontSize: ".85rem" }}>A client admin manages their own site's pages, design, settings and leads. They can't see other sites, users or the Claude connection.</p> : null}

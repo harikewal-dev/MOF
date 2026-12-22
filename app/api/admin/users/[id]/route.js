@@ -1,5 +1,6 @@
 import { requireTeam, hashPassword, HttpError } from "@/lib/auth";
 import { cleanSiteIds } from "@/lib/users";
+import { SECTION_KEYS } from "@/lib/sections";
 import { handler, json, body } from "@/lib/api";
 import { one, query } from "@/lib/db";
 
@@ -23,6 +24,12 @@ export const PUT = handler(async (request, { params }) => {
   if (b.is_reviewer !== undefined || b.reviewer_title !== undefined) {
     await query("UPDATE users SET is_reviewer = COALESCE($2, is_reviewer), reviewer_title = COALESCE($3, reviewer_title) WHERE id = $1",
       [id, b.is_reviewer === undefined ? null : !!b.is_reviewer, b.reviewer_title === undefined ? null : String(b.reviewer_title).trim().slice(0, 80)]);
+  }
+  if (b.sections !== undefined) {
+    if (Number(id) === me.id && b.sections !== null) throw new HttpError(400, "You cannot limit your own access.");
+    const sections = Array.isArray(b.sections) ? [...new Set(b.sections.filter((k) => SECTION_KEYS.includes(k)))] : null;
+    if (sections && !sections.length) throw new HttpError(400, "Tick at least one part of the dashboard, or choose Everything.");
+    await query("UPDATE users SET sections = $2 WHERE id = $1", [id, sections]);
   }
   if (b.unlock) await query("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE id = $1", [id]);
   if (b.name !== undefined) await query("UPDATE users SET name = $2 WHERE id = $1", [id, String(b.name).slice(0, 100)]);

@@ -243,3 +243,6 @@ CREATE TABLE IF NOT EXISTS share_links (
   last_view   TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS share_links_site_idx ON share_links (site_id);
+
+-- Section-limited logins: NULL = every part of the dashboard; otherwise only the listed parts (pages, blog, jobs, leads, testimonials, menus).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sections TEXT[];

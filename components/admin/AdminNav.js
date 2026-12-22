@@ -8,17 +8,17 @@ const RANK = { editor: 1, publisher: 2, admin: 3 };
 const LINKS = [
   ["", [["/admin", "Overview"]]],
   ["Content", [
-    ["/admin/pages", "Pages"], ["/admin/posts", "Blog posts"], ["/admin/posts/new", "✦ New post (AI or manual)"],
-    ["/admin/testimonials", "Testimonials & case studies"], ["/admin/media", "Files & media"],
-    ["/admin/navigation", "Header & footer", { mofDesign: true }], ["/admin/design", "Design", { customOnly: true }],
+    ["/admin/pages", "Pages", { section: "pages" }], ["/admin/posts", "Blog posts", { section: "blog" }], ["/admin/posts/new", "✦ New post (AI or manual)", { section: "blog" }],
+    ["/admin/testimonials", "Testimonials & case studies", { section: "testimonials" }], ["/admin/media", "Files & media"],
+    ["/admin/navigation", "Header & footer", { mofDesign: true, section: "menus" }], ["/admin/design", "Design", { customOnly: true, section: "full" }],
   ]],
-  ["Careers", [["/admin/jobs", "Job postings"], ["/admin/applications", "Applications"]]],
-  ["Leads", [["/admin/leads", "Leads & demo requests"]]],
+  ["Careers", [["/admin/jobs", "Job postings", { section: "jobs" }], ["/admin/applications", "Applications", { section: "jobs" }]]],
+  ["Leads", [["/admin/leads", "Leads & demo requests", { section: "leads" }]]],
   ["Site", [
-    ["/admin/seo-migration", "SEO migration check", { role: "admin" }], ["/admin/redirects", "Redirects"],
-    ["/admin/import", "Import from WordPress", { role: "admin" }], ["/admin/settings", "Settings", { role: "admin" }],
+    ["/admin/seo-migration", "SEO migration check", { role: "admin", section: "full" }], ["/admin/redirects", "Redirects", { section: "full" }],
+    ["/admin/import", "Import from WordPress", { role: "admin", section: "full" }], ["/admin/settings", "Settings", { role: "admin", section: "full" }],
   ]],
-  ["All websites", [["/admin/sites", "Websites", { team: true }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin" }], ["/admin/sites/import", "Import an existing website", { team: true, role: "admin" }], ["/admin/users", "Users", { team: true, role: "admin" }], ["/admin/audit", "Audit log", { team: true, role: "admin" }]]],
+  ["All websites", [["/admin/sites", "Websites", { team: true, section: "full" }], ["/admin/sites/new", "✦ Build a website with AI", { team: true, role: "admin", section: "full" }], ["/admin/sites/import", "Import an existing website", { team: true, role: "admin", section: "full" }], ["/admin/users", "Users", { team: true, role: "admin", section: "full" }], ["/admin/audit", "Audit log", { team: true, role: "admin", section: "full" }]]],
 ];
 
 /** Website picker: a searchable list, so it stays usable with hundreds of sites. */
@@ -75,7 +75,8 @@ export default function AdminNav({ user, site, sites = [] }) {
     (!o.role || (RANK[user.role] || 0) >= RANK[o.role]) &&
     (!o.team || user.team) &&
     (!o.customOnly || site?.mode === "custom") &&
-    (!o.mofDesign || (site?.mode || "mof") === "mof");
+    (!o.mofDesign || (site?.mode || "mof") === "mof") &&
+    (!o.section || !Array.isArray(user.sections) || user.sections.includes(o.section));
   const active = (href) => (href === "/admin" ? path === "/admin" : path === href || (path.startsWith(href + "/") && href !== "/admin/posts") || (href === "/admin/posts" && /^\/admin\/posts\/\d+/.test(path)));
   const viewHref = !site || site.isDefault ? "/" : site.domain && site.status === "live" ? `https://${site.domain}/` : `/api/admin/sites/preview?id=${site.id}`;
 
@@ -99,7 +100,7 @@ export default function AdminNav({ user, site, sites = [] }) {
       </nav>
       <div className="a-user">
         <div style={{ color: "#fff" }}>{user.name || user.email}</div>
-        <div style={{ marginBottom: 6 }}>{user.email} · {user.role}{user.team ? "" : " · client"}</div>
+        <div style={{ marginBottom: 6 }}>{user.email} · {user.role}{user.team ? "" : " · client"}{Array.isArray(user.sections) ? " · limited access" : ""}</div>
         <a href="/admin/account" style={{ display: "inline-block", marginRight: 10, color: "#cbd5e1" }}>My account</a>
         <button type="button" onClick={logout}>Sign out</button>
       </div>

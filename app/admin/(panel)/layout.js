@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getUser, adminSite, isTeam } from "@/lib/auth";
 import { siteList, siteForHost } from "@/lib/site";
 import AdminNav from "@/components/admin/AdminNav";
+import SectionGate from "@/components/admin/SectionGate";
 import SetupNotice, { missingSetup } from "@/components/site/SetupNotice";
 
 export default async function Panel({ children }) {
@@ -19,7 +20,7 @@ export default async function Panel({ children }) {
   return (
     <div className="a-shell">
       <AdminNav user={{ ...user, team: isTeam(user) }} site={site ? { id: site.id, name: site.name, isDefault: site.is_default, mode: site.theme?.mode || "mof", domain: site.domains?.[0] || "", status: site.status } : null} sites={sites.map((s) => ({ id: s.id, name: s.name, domain: s.domains?.[0] || "" }))} />
-      <main className="a-main">{children}</main>
+      <main className="a-main"><SectionGate sections={user.sections ?? null}>{children}</SectionGate></main>
     </div>
   );
 }

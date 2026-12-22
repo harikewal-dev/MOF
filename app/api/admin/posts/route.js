@@ -1,20 +1,23 @@
-import { requireSite, HttpError } from "@/lib/auth";
+import { requireSite, hasRole, HttpError } from "@/lib/auth";
 import { handler, json, body } from "@/lib/api";
 import { many, one } from "@/lib/db";
 import { normalizePost } from "@/lib/posts";
 
 export const GET = handler(async (request) => {
-  const { site } = await requireSite(request, "editor");
+  const { site, user } = await requireSite(request, "editor");
   const sp = new URL(request.url).searchParams;
   const status = sp.get("status");
   const q = sp.get("q");
   const params = [site.id];
   let where = "site_id = $1";
-  if (["draft", "pending", "published"].includes(status)) { params.push(status); where += ` AND status = $${params.length}`; }
+  if (["draft", "pending"].includes(status)) { params.push(status); where += ` AND status = $${params.length}`; }
+  if (status === "published") where += " AND status = 'published' AND (published_at IS NULL OR published_at <= now())";
+  if (status === "scheduled") where += " AND status = 'published' AND published_at > now()";
   if (q) { params.push(`%${q}%`); where += ` AND (title ILIKE $${params.length} OR slug ILIKE $${params.length})`; }
-  const posts = await many(`SELECT id, slug, title, status, source, author_name, categories, published_at, updated_at FROM posts WHERE ${where} ORDER BY updated_at DESC LIMIT 500`, params);
-  const counts = await many("SELECT status, count(*)::int AS n FROM posts WHERE site_id = $1 GROUP BY status", [site.id]);
-  return json({ posts, counts: Object.fromEntries(counts.map((c) => [c.status, c.n])) });
+  const order = status === "scheduled" ? "published_at ASC" : "updated_at DESC";
+  const posts = await many(`SELECT id, slug, title, CASE WHEN status = 'published' AND published_at > now() THEN 'scheduled' ELSE status END AS status, source, author_name, categories, published_at, updated_at, ai_content FROM posts WHERE ${where} ORDER BY ${order} LIMIT 500`, params);
+  const counts = await many("SELECT CASE WHEN status = 'published' AND published_at > now() THEN 'scheduled' ELSE status END AS status, count(*)::int AS n FROM posts WHERE site_id = $1 GROUP BY 1", [site.id]);
+  return json({ posts, counts: Object.fromEntries(counts.map((c) => [c.status, c.n])), canPublish: hasRole(user, "publisher") });
 });
 
 export const POST = handler(async (request) => {
