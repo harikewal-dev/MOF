@@ -18,6 +18,7 @@ export default function Sites() {
   const [blank, setBlank] = useState(null);
   const [busy, setBusy] = useState(false);
   const [del, setDel] = useState(null);
+  const [shareFor, setShareFor] = useState(null);
   const [msg, say] = useMsg();
   const load = () => api("sites").then((d) => setSites(d.sites)).catch((e) => say("err", e.message));
   useEffect(() => { load(); }, []);
@@ -131,6 +132,7 @@ export default function Sites() {
                       {!s.is_default ? (
                         <>
                           <a className="a-btn sm" href={s.status === "live" && s.domains?.[0] ? `https://${s.domains[0]}/` : `/api/admin/sites/preview?id=${s.id}`} target="_blank" rel="noopener">{s.status === "live" ? "Visit" : "Preview"}</a>
+                          {s.status !== "live" ? <button className="a-btn sm" onClick={() => setShareFor(s)}>Share</button> : null}
                           <RowMenu label={`More for ${s.name}`}>
                             <button onClick={() => setDomainFor(s)}>Domain & DNS</button>
                             {s.theme?.mode === "custom" ? <button onClick={() => open(s, "/admin/design/")}>Design</button> : null}
@@ -184,6 +186,7 @@ export default function Sites() {
           </div>
         </div>
       ) : null}
+      {shareFor ? <SharePanel site={shareFor} onClose={() => setShareFor(null)} /> : null}
       {domainFor ? <DomainPanel site={domainFor} onClose={() => { setDomainFor(null); load(); }} /> : null}
     </>
   );
@@ -240,5 +243,62 @@ function RowMenu({ label, children }) {
         </div>
       ) : null}
     </>
+  );
+}
+
+
+/** Private preview links: anyone with the link can view this draft site, no sign-in, until it expires or is turned off. */
+function SharePanel({ site, onClose }) {
+  const [links, setLinks] = useState(null);
+  const [days, setDays] = useState(7);
+  const [label, setLabel] = useState("");
+  const [made, setMade] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [msg, say] = useMsg();
+  const load = () => api(`sites/${site.id}/share`).then((d) => setLinks(d.links)).catch((e) => say("err", e.message));
+  useEffect(() => { load(); }, []);
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  async function make() {
+    try { const d = await api(`sites/${site.id}/share`, { method: "POST", data: { days, label } }); setMade(d.url); setCopied(false); setLabel(""); load(); } catch (e) { say("err", e.message); }
+  }
+  async function copy() { try { await navigator.clipboard.writeText(made); setCopied(true); } catch { say("err", "Copy didn't work; select the link and copy it."); } }
+  async function revoke(l) {
+    if (!confirm("Turn this link off? Anyone using it will no longer see the site.")) return;
+    try { await api(`sites/${site.id}/share?link=${l.id}`, { method: "DELETE" }); load(); } catch (e) { say("err", e.message); }
+  }
+  const active = (l) => !l.revoked_at && new Date(l.expires_at) > new Date();
+  return (
+    <div className="a-modal" role="dialog" aria-modal="true" aria-label={`Share a preview of ${site.name}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="a-card" style={{ maxWidth: 640, width: "100%" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><h2 style={{ margin: 0 }}>Share a preview of {site.name}</h2><button className="a-btn sm" onClick={onClose}>Close</button></div>
+        <p className="a-muted">Anyone with the link can view this website before its domain is connected, without signing in. It isn't shown to search engines, tracking codes don't run, and you can turn the link off at any time.</p>
+        <Msg msg={msg} />
+        <div className="a-row" style={{ gap: 8, alignItems: "end", flexWrap: "wrap" }}>
+          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>Who is it for? (optional)<input className="a-in" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Dr. Patel, client review" style={{ minWidth: 230 }} /></label>
+          <label style={{ display: "grid", gap: 4, fontSize: 13 }}>Works for<select className="a-in" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[1, 3, 7, 14, 30].map((d) => <option key={d} value={d}>{d} day{d > 1 ? "s" : ""}</option>)}</select></label>
+          <button className="a-btn primary" onClick={make}>Make link</button>
+        </div>
+        {made ? (
+          <div className="a-msg ok" style={{ marginTop: 12 }}>
+            <b>New link (shown only now):</b>
+            <div className="a-row" style={{ gap: 8, marginTop: 6 }}><input className="a-in" readOnly value={made} onFocus={(e) => e.target.select()} style={{ flex: 1, fontFamily: "monospace", fontSize: 12.5 }} /><button className="a-btn sm" onClick={copy}>{copied ? "Copied" : "Copy"}</button></div>
+            <div style={{ fontSize: 12.5, marginTop: 6 }}>Send it by email or chat. Anyone who has it can open the site, so share it only with the people who should see it.</div>
+          </div>
+        ) : null}
+        <h3 style={{ marginTop: 16 }}>Links</h3>
+        {!links ? <p>Loading…</p> : !links.length ? <p className="a-muted">No links yet.</p> : (
+          <table className="a-table"><thead><tr><th>For</th><th>Status</th><th>Opened</th><th></th></tr></thead><tbody>
+            {links.map((l) => (
+              <tr key={l.id}>
+                <td>{l.label || <span className="a-muted">no name</span>}<div className="a-muted" style={{ fontSize: 12 }}>by {l.created_by} · {fmtDate(l.created_at)}</div></td>
+                <td>{l.revoked_at ? <span className="a-badge">Turned off</span> : active(l) ? <span className="a-badge ok">Works until {fmtDate(l.expires_at)}</span> : <span className="a-badge">Expired</span>}</td>
+                <td className="a-muted">{l.views} time{l.views === 1 ? "" : "s"}{l.last_view ? <div style={{ fontSize: 12 }}>last {fmtDate(l.last_view)}</div> : null}</td>
+                <td>{active(l) ? <button className="a-btn sm danger" onClick={() => revoke(l)}>Turn off</button> : null}</td>
+              </tr>
+            ))}
+          </tbody></table>
+        )}
+      </div>
+    </div>
   );
 }

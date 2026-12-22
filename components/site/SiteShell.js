@@ -64,7 +64,7 @@ export default async function SiteShell({ children }) {
       {tracking.bingVerification ? <meta name="msvalidate.01" content={tracking.bingVerification} /> : null}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
-      {site.previewing ? <div className="site-preview-bar" style={{ position: "sticky", top: 0, zIndex: 1000, background: "#111827", color: "#fff", fontSize: 14, padding: "8px 16px", textAlign: "center" }}>Preview of <b>{site.name}</b>. Only signed-in team members see this. <a style={{ color: "#93c5fd" }} href="/api/admin/sites/preview?id=0">Back to Medical Office Force</a></div> : null}
+      {site.previewing ? <div className="site-preview-bar" style={{ position: "sticky", top: 0, zIndex: 1000, background: "#111827", color: "#fff", fontSize: 14, padding: "8px 16px", textAlign: "center" }}>Preview of <b>{site.name}</b>. {site.shared ? <>This website isn't live yet; it was shared with you privately. <a style={{ color: "#93c5fd" }} href="/share/exit/">Close preview</a></> : <>Only signed-in team members see this. <a style={{ color: "#93c5fd" }} href="/api/admin/sites/preview?id=0">Back to Medical Office Force</a></>}</div> : null}
       <Header nav={nav} />
       {children}
       <Footer nav={nav} />

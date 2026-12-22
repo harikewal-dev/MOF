@@ -1,3 +1,4 @@
+import { validShare, SHARE_COOKIE } from "@/lib/share";
 import { headers, cookies } from "next/headers";
 import { one, query } from "@/lib/db";
 import { getUser, canUseSite } from "@/lib/auth";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  */
 const PREVIEW_CSP = "sandbox allow-forms allow-popups allow-popups-to-escape-sandbox; script-src 'none'; object-src 'none'; base-uri 'none'";
 const PREVIEW_STYLE = `<style id="mof-preview">.elementor-invisible,.wow{visibility:visible!important;opacity:1!important}.wpr-grid,.wpr-grid-item,.wpr-grid-item-inner,.eael-post-grid,[data-aos]{opacity:1!important;transform:none!important}[data-mof-hide-preview]{display:none!important}.wpr-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;height:auto!important}.wpr-grid-item{position:static!important;width:auto!important;left:auto!important;top:auto!important}</style>`;
-const previewBar = (name) => `<div style="position:sticky;top:0;z-index:2147483647;background:#111827;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Preview of <b>${name.replace(/[<>&]/g, "")}</b> (scripts are off in preview). <a style="color:#93c5fd" href="/api/admin/sites/preview?id=0" target="_top">Back to the dashboard site</a></div>`;
+const previewBar = (name, shared) => `<div style="position:sticky;top:0;z-index:2147483647;background:#111827;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 16px;text-align:center">Preview of <b>${name.replace(/[<>&]/g, "")}</b> ${shared ? `(not live yet; shared with you privately). <a style="color:#93c5fd" href="/share/exit/" target="_top">Close preview</a>` : `(scripts are off in preview). <a style="color:#93c5fd" href="/api/admin/sites/preview?id=0" target="_top">Back to the dashboard site</a>`}</div>`;
 
 function html(body, status = 200, extra = {}) {
   return new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": extra.noindex ? "noindex" : "all", ...(extra.headers || {}) } });
@@ -29,12 +30,16 @@ export async function GET(request) {
   const host = normalizeHost(h.get("x-forwarded-host") || h.get("host"));
   const onOwnDomain = (site.domains || []).some((d) => normalizeHost(d) === host);
   let preview = false;
+  let sharedView = false;
   if (!onOwnDomain) {
     // Only a signed-in user with access may preview; everyone else gets nothing.
     const jar = await cookies();
     const user = await getUser();
-    if (!user || !canUseSite(user, site.id) || Number(jar.get("mof_preview_site")?.value || 0) !== site.id) return html("Not found", 404);
+    const asked = Number(jar.get("mof_preview_site")?.value || 0) === site.id;
+    const shared = asked && !(user && canUseSite(user, site.id)) && (await validShare(jar.get(SHARE_COOKIE)?.value, site.id));
+    if (!asked || (!(user && canUseSite(user, site.id)) && !shared)) return html("Not found", 404);
     preview = true;
+    sharedView = !!shared;
   }
   const live = onOwnDomain && site.status === "live";
 
@@ -59,7 +64,7 @@ export async function GET(request) {
     if (preview) {
       // The sandboxed preview has no origin, so the browser sends it no cookies: its files are asked for by site number instead.
       out = out.replace(/(^|["'(\s,=])\/(wp-content|wp-includes)\//g, `$1/api/site-asset/${site.id}/$2/`);
-      out = out.replace(/<head([^>]*)>/i, `<head$1>${PREVIEW_STYLE}`).replace(/<body([^>]*)>/i, `<body$1>${previewBar(site.name)}`);
+      out = out.replace(/<head([^>]*)>/i, `<head$1>${PREVIEW_STYLE}`).replace(/<body([^>]*)>/i, `<body$1>${previewBar(site.name, sharedView)}`);
       return html(out, status, { noindex: true, headers: { "content-security-policy": PREVIEW_CSP, "cache-control": "private, no-store" } });
     }
     if (noindex && !/name=["']robots["']/i.test(out)) out = out.replace(/<head([^>]*)>/i, `<head$1><meta name="robots" content="noindex, nofollow">`);

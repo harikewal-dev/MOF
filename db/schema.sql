@@ -228,3 +228,18 @@ ALTER TABLE posts ADD COLUMN IF NOT EXISTS med_review_note TEXT NOT NULL DEFAULT
 -- AI drafts that are not live yet need sign-off before publishing; content already live is left as it is.
 UPDATE pages SET ai_content = true WHERE source = 'ai' AND status <> 'published' AND ai_content = false AND review_hash IS NULL;
 UPDATE posts SET ai_content = true WHERE source = 'ai' AND status <> 'published' AND ai_content = false AND med_review_hash IS NULL;
+
+-- Private preview links for draft websites: anyone with the link can view the site until it expires or is turned off.
+CREATE TABLE IF NOT EXISTS share_links (
+  id          SERIAL PRIMARY KEY,
+  site_id     INTEGER NOT NULL REFERENCES sites(id) ON DELETE CASCADE,
+  token_hash  TEXT NOT NULL UNIQUE,
+  label       TEXT NOT NULL DEFAULT '',
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_by  TEXT NOT NULL DEFAULT '',
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  revoked_at  TIMESTAMPTZ,
+  views       INTEGER NOT NULL DEFAULT 0,
+  last_view   TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS share_links_site_idx ON share_links (site_id);

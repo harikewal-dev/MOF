@@ -28,7 +28,9 @@ export default async function CustomShell({ site, children }) {
       {tracking.bingVerification ? <meta name="msvalidate.01" content={tracking.bingVerification} /> : null}
       {tracking.facebookVerification ? <meta name="facebook-domain-verification" content={tracking.facebookVerification} /> : null}
       {preview ? (
-        <div className="site-preview-bar">Preview of <b>{site.name}</b>. Only signed-in team members see this. <a href="/api/admin/sites/preview?id=0">Back to Medical Office Force</a></div>
+        site.shared
+          ? <div className="site-preview-bar">Preview of <b>{site.name}</b>. This website isn't live yet; it was shared with you privately. <a href="/share/exit/">Close preview</a></div>
+          : <div className="site-preview-bar">Preview of <b>{site.name}</b>. Only signed-in team members see this. <a href="/api/admin/sites/preview?id=0">Back to Medical Office Force</a></div>
       ) : null}
       <a className="skip-link" href="#main">Skip to content</a>
       {t.headerHtml ? <div className="site-header-html" dangerouslySetInnerHTML={{ __html: slashLinks(t.headerHtml) }} /> : null}
